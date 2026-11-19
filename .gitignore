@@ -19,7 +19,6 @@ supabase/.branches/
 # Datos personales (RNF-09): nunca versionar cédulas, teléfonos ni correos
 documentacion/data/personal/
 documentacion/data/base-2026/personas.csv
-documentacion/
 
 # Scaffold temporal
 .luma-scaffold/
@@ -31,6 +30,3 @@ documentacion/
 .DS_Store
 Thumbs.db
 *.log
-
-.env
-.agents

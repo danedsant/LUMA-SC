@@ -15,11 +15,11 @@
 
 ## 1. Estado general
 
-**Fase actual: Fase 4 (scaffold y migraciones) lista en código; falta conectar Supabase y Vercel** (Fases 0–3 cerradas).
+**Fase actual: Fase 4 (scaffold y migraciones) lista en código y configuración; faltan migraciones aplicadas y Vercel** (Fases 0–3 cerradas).
 
 **Cierre del 16/11/2026:** `node documentacion/scripts/validate-seed.mjs documentacion/data/base-2026` → **0 errores y 13 cuadres**. Se corrigieron los PB a `planta_baja`, se incorporó `activo` al modelo/validador (V-08) y V-01/V-02/V-03/V-07 quedaron como excepciones toleradas y documentadas. `personas.csv` sigue vacío por falta de datos (V-05). Detalle en [`Implementacion-2026-11-16.md`](Implementacion-2026-11-16.md).
 
-**Fase 4 (16/11/2026):** app Next.js 16.4.6 + **Material UI v9** en la raíz, migraciones `supabase/migrations/` con RLS, vistas y auditoría, scripts `import-seed.mjs` y `verify-cuadres.mjs`; `npm run lint`, `npm run typecheck` y `npm run build` correctos, `npm audit` en 0. Skills de agentes integradas con `npx autoskills` (+ MUI Skills). Detalle en [`Implementacion-Fase-4.md`](Implementacion-Fase-4.md) y pendientes en [`Pendientes.md`](Pendientes.md).
+**Fase 4 (16/11/2026 · verificación 19/11/2026):** app Next.js 16.4.6 + **Material UI v9** en la raíz, migraciones `supabase/migrations/` con RLS, vistas y auditoría, scripts `import-seed.mjs`, `verify-cuadres.mjs` y `check-supabase.mjs`; `npm run lint`, `npm run typecheck`, `npm run build`, `npm run validate` y `npm audit` correctos. Proyecto Supabase creado, URL y claves verificadas, buckets privados presentes; faltan `db:push`, seed y deploy. Skills de agentes (autoskills + MUI Skills) versionadas en `.agents/skills/`. Detalle en [`Implementacion-Fase-4.md`](Implementacion-Fase-4.md) y pendientes en [`Pendientes.md`](Pendientes.md).
 
 | Documento | Estado | Descripción |
 |---|---|---|
