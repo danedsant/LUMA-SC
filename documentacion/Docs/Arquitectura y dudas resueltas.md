@@ -1,6 +1,6 @@
 # Definición Técnica (Opción B), Cierre de Reglas de Negocio y Consultas Finales — LUMA
 
-> **Documento consolidado:** la versión canónica y vigente está en [`LUMA.md`](LUMA.md) (secciones 9, 10 y 11). Este archivo se conserva como fuente técnica. Correcciones incorporadas en `LUMA.md`: gas configurable por periodo, roles `ADMIN`/`VECINO`/`CONTADOR`, login por cédula, offline de solo lectura, 101 apartamentos y repositorio `danedsant/LUMA---Servicio-Comunitario`. **Corrección de periodo (21/10/2026):** la cobranza de `1.jpg`/`2.jpg` es de **junio 2026**, no de julio; el "corte base julio" se refiere solo a gas, locales, egresos e ingresos. El mapeo vigente de escaneos está en `LUMA.md` §12.1.
+> **Documento histórico.** La versión canónica y vigente está en [`LUMA.md`](LUMA.md) (secciones 9, 10 y 11); el estado técnico implementado está en [`Implementaciones.md`](Implementaciones.md). Este archivo se conserva como fuente técnica. Correcciones incorporadas en `LUMA.md`: gas configurable por periodo, roles `ADMIN`/`VECINO`/`CONTADOR`, autenticación por usuario de apartamento (reemplaza el login por cédula desde el 19/11/2026), offline de solo lectura, 101 apartamentos y repositorio `danedsant/LUMA---Servicio-Comunitario`. **Corrección de periodo (21/10/2026):** la cobranza de `1.jpg`/`2.jpg` es de **junio 2026**, no de julio; el "corte base julio" se refiere solo a gas, locales, egresos e ingresos. El mapeo vigente de escaneos está en `LUMA.md` §12.1.
 
 | Campo | Valor |
 |---|---|
@@ -40,7 +40,7 @@ A partir de las respuestas levantadas con Isabella (residente del conjunto) y la
 * **Lógica del Servicio de Gas (P-20, P-22, P-24):** Solo **58 apartamentos** cuentan con conexión de gas (los 43 restantes usan cocina eléctrica). Por tanto, los espacios en blanco dentro de la lista de 58 en `3.jpg` (ej. PB-6, 18, 64) **son impagos del mes**.
 
 ### 1.4 Usuarios, Roles y Privacidad
-* **Identificación (P-35, P-36):** **1 usuario titular por apartamento**, autenticado mediante su **Cédula de Identidad** (sin depender de que el vecino tenga correo electrónico activo).
+* **Identificación (P-35, P-36):** **1 usuario titular por apartamento**, autenticado con **usuario de apartamento + contraseña** (decisión actualizada el 19/11/2026). La cédula deja de ser el identificador de login; Supabase Auth usa un alias Gmail oculto y no envía correos.
 * **Roles simplificados (P-28, P-30, P-38):** Un único rol administrativo (`ADMIN`) para la Junta/Administración que gestiona condominio, gas, locales, cartelera y averías; un rol vecino (`VECINO`); y un rol de lectura/auditoría para contaduría (`CONTADOR`).
 * **Privacidad en reportes de morosidad (P-42):** En la vista pública para vecinos **solo se muestra el número de apartamento y el monto adeudado**, ocultando nombres y cédulas.
 

@@ -1,6 +1,6 @@
 # LUMA — Documento maestro del proyecto
 
-> **Documento canónico.** Este archivo contiene la versión consolidada y vigente del alcance, los requisitos, las reglas de negocio, las decisiones, la arquitectura, el modelo de datos y el plan de trabajo. Los demás documentos de `documentacion/Docs/` se conservan como fuentes de trabajo e insumos históricos.
+> **Documento canónico.** Este archivo contiene la versión consolidada y vigente del alcance, los requisitos, las reglas de negocio, las decisiones, la arquitectura, el modelo de datos y el plan de trabajo. El estado técnico implementado está en [`Implementaciones.md`](Implementaciones.md) y el siguiente paso en [`Siguiente-Paso-E2E-Auth-Storage.md`](Siguiente-Paso-E2E-Auth-Storage.md); los demás documentos de `documentacion/Docs/` se conservan como fuentes de trabajo e insumos históricos.
 
 | Campo | Valor |
 |---|---|
@@ -12,15 +12,17 @@
 | Equipo | Daniel Villalba Santamaría (27.506.542) · Isabella Rodríguez (31.521.612) · Luis Millán (30.040.213) |
 | Asesores | Académico: Prof. Germain Salazar Yépez · Comunitario: Lcda. Jheizzi Bethermy |
 | Documento | `documentacion/Docs/LUMA.md` |
-| Versión | **1.0** |
-| Fecha | 21/10/2026 |
-| Estado | **Consolidado para validación** |
+| Versión | **1.2** |
+| Fecha | 19/11/2026 |
+| Estado | **Fase 4 implementada en Supabase; auth por apartamento vigente y vistas con `security_invoker`** |
 
 ## Historial de versiones
 
 | Versión | Fecha | Cambio |
 |---|---|---|
 | 1.0 | 21/10/2026 | Consolidación inicial: alcance, 57 RF, 24 RNF, 52 preguntas, decisiones D-01 a D-20, arquitectura Opción B, modelo de datos y plan por fases |
+| 1.1 | 19/11/2026 | Auth por apartamento (D-09/P-35/RF-02 actualizados), 13 migraciones, 101 cuentas vecinales, tablas de seguridad y enlaces a `Implementaciones.md` |
+| 1.2 | 19/11/2026 | Seguridad de vistas: `v_estado_cuenta` con `security_invoker`, acceso solo ADMIN/CONTADOR y advisor sin `ERROR`; 15 migraciones |
 
 ---
 
@@ -70,7 +72,7 @@ Implementar un sistema de información web para la gestión comunicacional y el 
 
 | # | Módulo | Incluye | Prioridad |
 |---|---|---|---|
-| 1 | Usuarios y acceso | Registro, autenticación por cédula, roles, asociación propietario–apartamento | MVP |
+| 1 | Usuarios y acceso | Registro, autenticación por usuario de apartamento, roles, asociación propietario–apartamento | MVP |
 | 2 | Padrón | 101 apartamentos, propietarios, inquilinos como contacto, locales y contratos | MVP |
 | 3 | Cartelera digital | Anuncios, normativas, notas del recibo, lectura para vecinos | MVP |
 | 4 | Reporte de averías | Envío con foto, anonimato opcional, asignación, estados y bitácora | MVP |
@@ -110,7 +112,7 @@ Implementar un sistema de información web para la gestión comunicacional y el 
 | E-03 | Aplicación nativa iOS/Android | Se usa web responsive/PWA |
 | E-04 | Telemetría de ascensores, cámaras o accesos | Solo se reportan incidencias |
 | E-05 | Estacionamiento, áreas comunales o reservas | No solicitado |
-| E-06 | Otras torres o condominios | Solo Torre 4; escalabilidad futura |
+| E-06 | Otras torres o condominios | Solo Torre 4 |
 | E-07 | Medidores individuales de agua/gas | El agua no llega a todos; el gas se cobra por cuota de edificio |
 | E-08 | Portal de quejas anónimas o libro de reclamos formal | El reporte de averías es el canal previsto |
 | E-09 | Reemplazo total de Excel a corto plazo | Se conserva exportación a Excel/PDF |
@@ -167,7 +169,7 @@ Implementar un sistema de información web para la gestión comunicacional y el 
 
 - Un apartamento tiene **un propietario titular con cuenta** (D-09).
 - El inquilino y otros familiares se registran como contactos, sin acceso al sistema.
-- La autenticación usa **cédula + contraseña**; Supabase Auth se alimenta con un correo sintético interno.
+- La autenticación usa **usuario de apartamento + contraseña**; la cédula no es el identificador de acceso. Supabase Auth usa un alias Gmail oculto definido por `AUTH_EMAIL_TEMPLATE` y no envía correos.
 - El contador no modifica datos.
 - Los locales no tienen rol propio; el administrador gestiona su cuenta y su encargado es un dato de contacto.
 
@@ -182,7 +184,7 @@ Implementar un sistema de información web para la gestión comunicacional y el 
 | ID | Requisito | Prioridad |
 |---|---|---|
 | RF-01 | Registrar, editar y desactivar usuarios con rol `ADMIN`, `VECINO` o `CONTADOR` | M |
-| RF-02 | Autenticar con cédula y contraseña; cierre de sesión; reseteo de contraseña asistido por el administrador | M |
+| RF-02 | Autenticar con usuario y contraseña; cierre de sesión; recuperación con 2 preguntas y reset asistido por el administrador | M |
 | RF-03 | Asociar un propietario titular por apartamento; registrar inquilinos y contactos sin acceso; asociar locales a un encargado | M |
 | RF-04 | Control de acceso por rol: el vecino solo ve y opera sobre su apartamento; la Junta ve todos | M |
 | RF-05 | Registrar actividad básica de acceso (quién y cuándo) | F |
@@ -407,7 +409,7 @@ Implementar un sistema de información web para la gestión comunicacional y el 
 | P-32 | Categorías de avería | Sin clasificación fija; categoría libre | Cerrada |
 | P-33 | ¿Reporte identificado o anónimo? | Anonimato opcional; el detalle de la vista pública se define al implementar | Abierta |
 | P-34 | ¿Historial de averías? | Sí, se requiere | Cerrada |
-| P-35 | ¿Cómo se identifica al vecino? | Por cédula | Cerrada |
+| P-35 | ¿Cómo se identifica al vecino? | Por usuario de apartamento; la cédula deja de ser el login (19/11/2026) | Cerrada |
 | P-36 | ¿Varios usuarios por apartamento? | Solo el propietario tiene cuenta | Cerrada |
 | P-37 | ¿Acceso del contador? | Sí, solo lectura | Cerrada |
 | P-38 | ¿Uno o varios administradores? | Un solo tipo de usuario administrativo | Cerrada |
@@ -468,7 +470,7 @@ Implementar un sistema de información web para la gestión comunicacional y el 
 | D-06 | 21/10/2026 | Cada pago guarda la tasa BCV del día | Tomada |
 | D-07 | 21/10/2026 | Mora del condominio a los 15 días de emitido el recibo | Tomada |
 | D-08 | 21/10/2026 | Gas configurable por periodo (fija, consumo prorrateado o manual) | Tomada |
-| D-09 | 21/10/2026 | Solo el propietario titular tiene cuenta; login por cédula | Tomada |
+| D-09 | 21/10/2026 | Solo el propietario titular tiene cuenta; login por usuario de apartamento, no por cédula (actualizada 19/11/2026) | Tomada |
 | D-10 | 21/10/2026 | Roles `ADMIN`, `VECINO`, `CONTADOR`; locales administrados por `ADMIN` | Tomada |
 | D-11 | 21/10/2026 | Despliegue Vercel + Supabase Free; PWA con offline de lectura | Tomada |
 | D-12 | 21/10/2026 | P-02, P-07 y P-08 se implementan como provisionales y se validan con la contadora | Tomada |
@@ -625,9 +627,13 @@ erDiagram
 | Tabla | Campos principales | Reglas |
 |---|---|---|
 | `aptos` | `id`, `codigo`, `piso`, `tipo`, `balcon`, `alicuota`, `estado`, `activo` | 101 registros; `alicuota` fija; `CHECK` balcón ↔ alícuota |
-| `personas` | `cedula` PK, `nombre`, `telefono`, `email`, `created_at` | Cédula como identidad natural |
+| `personas` | `cedula` PK, `nombre`, `telefono`, `email`, `created_at` | Cédula como identidad de padrón; no se usa para login |
 | `apto_personas` | `apto_id`, `cedula`, `rol`, `es_titular`, `vigente_desde`, `vigente_hasta` | Varios contactos; un solo titular |
-| `perfiles` | `auth_uid`, `cedula`, `rol`, `apto_id`, `activo` | `UNIQUE(apto_id)` para `VECINO`; sin rol local |
+| `perfiles` | `auth_uid`, `usuario`, `cedula`, `rol`, `apto_id`, `activo`, `debe_cambiar_password`, `seguridad_configurada` | `usuario` único; `cedula` nullable; `UNIQUE(apto_id)` para `VECINO`; gate RLS hasta completar onboarding |
+| `perfil_seguridad` | `auth_uid`, `pregunta_1_id`, `respuesta_1_hash`, `pregunta_2_id`, `respuesta_2_hash`, `actualizado_en` | Solo service role; respuestas con scrypt |
+| `solicitudes_reset` | `usuario`, `apto_id`, `estado`, `motivo`, `creado_en`, `atendido_en` | Solicitud de clave temporal a la Junta |
+| `intentos_reset` | `usuario`, `ip_hash`, `exitoso`, `created_at` | Rate limit y auditoría |
+| `password_reset_log` | `usuario`, `ejecutado_por`, `origen`, `created_at` | Trazabilidad de resets |
 | `locales` | `id`, `nombre`, `cuota_usd`, `encargado`, `telefono`, `contrato_inicio`, `contrato_fin`, `activo` | 5 registros |
 | `periodos` | `anio`, `mes`, `fecha_emision`, `fecha_limite`, `egresos_usd_recibo`, `egresos_bs_banco`, `tasa_promedio`, `estado` | `UNIQUE(anio, mes)`; `abierto/cerrado` |
 | `recibos_condominio` | `apto_id`, `periodo_id`, `saldo_anterior_usd`, `cuota_usd`, `monto_ajustado_usd`, `motivo_ajuste`, `pagos_usd`, `saldo_actual_usd`, `estado` | `UNIQUE(apto, periodo)`; snapshot recalculable |
@@ -680,6 +686,9 @@ erDiagram
 | `v_conciliacion` | Diferencias entre pagos internos y movimientos bancarios |
 | `v_gas_mensual` | Recaudación, efectivo y pendiente por periodo |
 | `v_locales_mensual` | Ingresos/egresos y saldo de la cuenta 0908 |
+| `v_estado_cuenta` | Resumen financiero global por periodo; solo ADMIN/CONTADOR |
+
+> Todas las vistas usan `security_invoker = true`. `v_estado_cuenta` no expone filas a `VECINO` ni a `anon`; el estado de cuenta del vecino será una vista propia en Fase 5.
 
 ### 11.6 Matriz RLS
 
@@ -697,6 +706,7 @@ erDiagram
 | `anuncios` | CRUD | SELECT publicados | SELECT | SELECT publicados |
 | `incidencias` | CRUD | SELECT/INSERT propio | SELECT | SELECT estado sin datos |
 | `auditoria` | SELECT | — | SELECT | — |
+| `v_estado_cuenta` | SELECT | — | SELECT | — |
 
 ---
 
@@ -754,14 +764,14 @@ erDiagram
 | 1 | Documentos fuente marcados y sin contradicciones | Banners de consolidación y `Avance.md` actualizado | ✅ |
 | 2 | Modelo de datos implementable | ER, diccionario, RLS y reglas monetarias aprobadas | ✅ (en este documento) |
 | 3 | CSV base 2026 + script de validación | Reproduce los cuadres de la sección 12.3 | ✅ Validador con 0 errores y 13 cuadres (16/11/2026); diferencias V-01/V-02/V-03/V-07 toleradas y documentadas; `personas.csv` pendiente por falta de datos |
-| 4 | Scaffold y migraciones | Next.js + Supabase + RLS + Storage | 🟡 Scaffold Next.js 16 con MUI v9, migraciones, RLS, vistas, auditoría, importador y verificador listos (D-24/D-25); proyecto Supabase y claves verificados (19/11/2026); falta vincular CLI, ejecutar `db:push`/`seed` y desplegar |
+| 4 | Scaffold y migraciones | Next.js + Supabase + RLS + Storage | ✅ Scaffold Next.js 16 con MUI v9, 15 migraciones, RLS, vistas con `security_invoker`, auditoría, Storage y verificador; Supabase remoto migrado, admin y 101 cuentas vecinales creados, seed idempotente y `verify` OK (19/11/2026); `v_estado_cuenta` corregida y advisor sin `ERROR`; faltan E2E de auth, Storage RLS y Vercel. Detalle en [`Implementaciones.md`](Implementaciones.md) |
 | 5 | Módulos MVP | Padrón, cobranza, gas, locales, cartelera, averías, reportes | ⬜ |
 | 6 | Piloto en paralelo | Un mes con Excel y sistema; acta de validación | ⬜ |
 | 7 | Despliegue y traspaso | Keep-alive, respaldo probado, manual y cuentas transferidas | ⬜ |
 
 ### 13.1 Orden de implementación
 
-1. Autenticación por cédula + roles + padrón.
+1. Autenticación por usuario de apartamento + roles + padrón.
 2. Periodos, recibos y cobranza de condominio.
 3. Gas con modalidad configurable.
 4. Locales y cuenta 0908.
@@ -784,7 +794,7 @@ erDiagram
 | Datos solo en JPG | Alta | Alto | D-19: pedir Excel; doble digitación y validación de totales |
 | P-07/P-08 sin confirmar | Media | Alto | D-12: provisional + auditoría + recálculo |
 | Gas mal parametrizado | Media | Medio | D-08: modalidad por periodo y override por apto |
-| Login por cédula sin correo | Media | Medio | Email sintético + reseteo asistido por ADMIN |
+| Credenciales de vecinos sin correo | Media | Medio | Alias Gmail oculto + 2 preguntas de seguridad + reset asistido por ADMIN |
 | Escrituras offline duplicadas | Baja | Alto | Offline solo lectura; idempotencia en pagos |
 | Baja alfabetización digital | Alta | Medio | Mobile-first, ≤ 3 clics, manual y capacitación |
 | Publicación de morosos sin base legal | Media | Alto | P-40: no publicar hasta revisar el reglamento |
@@ -797,10 +807,11 @@ erDiagram
 
 ### 15.1 Fuente de verdad
 
-1. **`documentacion/Docs/LUMA.md`** es la fuente canónica.
-2. Los documentos de `documentacion/Docs/` son insumos; si contradicen a `LUMA.md`, prevalece `LUMA.md`.
-3. Precedencia para decisiones: **respuesta de la Junta/contadora → `LUMA.md` → evidencia aritmética → supuesto técnico**.
-4. Toda decisión nueva se registra como `D-xx` con la plantilla de la sección 9.2 y se refleja en las secciones afectadas en el mismo cambio.
+1. **`documentacion/Docs/LUMA.md`** es la fuente canónica de alcance y decisiones.
+2. **`documentacion/Docs/Implementaciones.md`** es la fuente del estado técnico implementado; si contradice a `LUMA.md` en detalles de implementación, prevalece `Implementaciones.md`.
+3. Los documentos de `documentacion/Docs/` son insumos; si contradicen a `LUMA.md`, prevalece `LUMA.md`.
+4. Precedencia para decisiones: **respuesta de la Junta/contadora → `LUMA.md` → evidencia aritmética → supuesto técnico**.
+5. Toda decisión nueva se registra como `D-xx` con la plantilla de la sección 9.2 y se refleja en las secciones afectadas en el mismo cambio.
 
 ### 15.2 Documentos fuente
 
@@ -811,6 +822,8 @@ erDiagram
 | `Alcance.md` | Primera definición de alcance | Fuente histórica |
 | `Preguntas y Dudas.md` | Registro único consolidado: P-01 a P-52, respuestas y V-01 a V-10 | Vigente |
 | `Arquitectura y dudas resueltas.md` | Definición técnica Opción B | Fuente técnica |
+| `Implementaciones.md` | Estado técnico consolidado de las fases 3 y 4, auth y verificaciones | Vigente |
+| `Siguiente-Paso-E2E-Auth-Storage.md` | Runbook de cierre de auth y Storage RLS | Vigente |
 | `Avance.md` | Estado del proyecto | Se actualiza como tablero |
 | `documentacion/Docs/Notas/*` | Anteproyecto, reunión y notas crudas | Fuente primaria |
 | `documentacion/Docs/Scaneos/*` | Reportes administrativos | Evidencia |
@@ -882,3 +895,14 @@ Antes del cierre:
 | RNF-01 a RNF-03, RNF-20 | Anteproyecto |
 | RNF-04 a RNF-19 | Análisis del equipo |
 | RNF-21 a RNF-24 | D-11, D-18, D-19, D-20 |
+
+## Autenticación vigente (19/11/2026)
+
+Esta sección resume el flujo vigente. D-09, P-35, RF-02 y las referencias anteriores a login por cédula ya fueron actualizadas. El detalle técnico está en [`Implementaciones.md`](Implementaciones.md).
+
+- El acceso es por usuario de apartamento (`apto11`, `aptopb2`) o `admin`, con una cuenta por apartamento.
+- Supabase Auth usa un alias Gmail oculto (`AUTH_EMAIL_TEMPLATE`, por defecto `admn.churuatatorre4+{usuario}@gmail.com`). No se envían correos; la cédula deja de ser el identificador de login.
+- El primer ingreso exige cambiar la clave (mínimo 8) y configurar 2 de 12 preguntas de seguridad.
+- La recuperación automática requiere acertar ambas respuestas; si no, la Junta entrega una clave temporal desde `/panel/claves`. Hay límite de intentos y auditoría.
+- El vecino puede actualizar sus preguntas en `/panel/seguridad` confirmando su contraseña actual.
+- Migraciones: `20261119000400_auth_apto_seguridad.sql` y `20261119000500_fix_auditoria_perfiles.sql`. Scripts: `npm run provision:aptos`; admin con `npm run seed -- --admin-user=admin --admin-password=...`.

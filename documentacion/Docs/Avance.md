@@ -9,17 +9,19 @@
 | Programa | Servicio Comunitario UNEG — Ingeniería Informática, Sede Puerto Ordaz (120 h, 03/07/2026 – 30/10/2026) |
 | Equipo | Daniel Villalba, Isabella Rodríguez, Luis Millán |
 | Asesores | Académico: Prof. Germain Salazar Yépez · Comunitario: Lcda. Jheizzi Bethermy |
-| Última actualización | 16/11/2026 |
+| Última actualización | 19/11/2026 |
 
 ---
 
 ## 1. Estado general
 
-**Fase actual: Fase 4 (scaffold y migraciones) lista en código y configuración; faltan migraciones aplicadas y Vercel** (Fases 0–3 cerradas).
+**Fase actual: Fase 4 aplicada en Supabase remoto y verificada; auth por apartamento, 101 cuentas vecinales y admin creados; seguridad de `v_estado_cuenta` corregida; faltan E2E de auth, Storage RLS y Vercel** (Fases 0–3 cerradas).
 
 **Cierre del 16/11/2026:** `node documentacion/scripts/validate-seed.mjs documentacion/data/base-2026` → **0 errores y 13 cuadres**. Se corrigieron los PB a `planta_baja`, se incorporó `activo` al modelo/validador (V-08) y V-01/V-02/V-03/V-07 quedaron como excepciones toleradas y documentadas. `personas.csv` sigue vacío por falta de datos (V-05). Detalle en [`Implementacion-2026-11-16.md`](Implementacion-2026-11-16.md).
 
-**Fase 4 (16/11/2026 · verificación 19/11/2026):** app Next.js 16.4.6 + **Material UI v9** en la raíz, migraciones `supabase/migrations/` con RLS, vistas y auditoría, scripts `import-seed.mjs`, `verify-cuadres.mjs` y `check-supabase.mjs`; `npm run lint`, `npm run typecheck`, `npm run build`, `npm run validate` y `npm audit` correctos. Proyecto Supabase creado, URL y claves verificadas, buckets privados presentes; faltan `db:push`, seed y deploy. Skills de agentes (autoskills + MUI Skills) versionadas en `.agents/skills/`. Detalle en [`Implementacion-Fase-4.md`](Implementacion-Fase-4.md) y pendientes en [`Pendientes.md`](Pendientes.md).
+**Fase 4 (16/11/2026 · cierre remoto 19/11/2026):** app Next.js 16.4.6 + **Material UI v9** en la raíz, 15 migraciones `supabase/migrations/` con RLS, vistas con `security_invoker` y auditoría, scripts `import-seed.mjs`, `provision-aptos.mjs`, `verify-cuadres.mjs` y `check-supabase.mjs`; `npm run lint`, `npm run typecheck`, `npm run build`, `npm run validate` y `npm audit` correctos. Proyecto Supabase migrado, seed idempotente ejecutado dos veces y `verify` con 0 fallos (V-01/V-03 toleradas); tipos regenerados. El admin y las 101 cuentas vecinales ya están creados; `v_estado_cuenta` corregida y advisor sin `ERROR`; faltan E2E de auth, Storage RLS y Vercel. Skills de agentes (autoskills + MUI Skills) versionadas en `.agents/skills/`. Detalle en [`Implementaciones.md`](Implementaciones.md) y pendientes en [`Pendientes.md`](Pendientes.md).
+
+**Seguridad de vistas (19/11/2026):** `v_estado_cuenta` pasó a `security_invoker`, quedó limitada a `ADMIN`/`CONTADOR`/servicio y `anon` quedó denegado. Supabase Advisors ya no reporta hallazgos `ERROR`; las advertencias de funciones `SECURITY DEFINER` y `search_path` quedan como deuda técnica documentada.
 
 | Documento | Estado | Descripción |
 |---|---|---|
@@ -28,11 +30,13 @@
 | [`Requisitos Funcionales .md`](<Requisitos Funcionales .md>) | ✅ Creado | 54 RF + 21 RNF organizados en 10 módulos, con trazabilidad |
 | [`Alcance.md`](Alcance.md) | ✅ Creado | Alcance funcional y de datos, exclusiones, supuestos, dependencias, éxito |
 | [`Preguntas y Dudas.md`](<Preguntas y Dudas.md>) | ✅ Consolidado | 52 preguntas + V-01 a V-10; sin bloqueantes para modelar (P-40 bloquea publicar morosos) |
-| [`Implementacion-2026-11-16.md`](Implementacion-2026-11-16.md) | ✅ Fase 3 | Base 2026 congelada, validador sin errores y repo versionado |
-| [`Implementacion-Fase-4.md`](Implementacion-Fase-4.md) | ✅ Fase 4 | Scaffold Next.js 16, migraciones Supabase, RLS, importador y verificador |
+| [`Implementaciones.md`](Implementaciones.md) | ✅ Vigente | Estado técnico consolidado de fases 3 y 4, auth, verificaciones y riesgos |
+| [`Siguiente-Paso-E2E-Auth-Storage.md`](Siguiente-Paso-E2E-Auth-Storage.md) | 🔜 Runbook | Prueba E2E de auth y Storage RLS antes de Vercel |
+| [`Implementacion-2026-11-16.md`](Implementacion-2026-11-16.md) | 📚 Histórico | Base 2026 congelada, validador sin errores y repo versionado |
+| [`Implementacion-Fase-4.md`](Implementacion-Fase-4.md) | 📚 Histórico | Scaffold Next.js 16, migraciones Supabase, RLS, importador y verificador |
 | [`Pendientes.md`](Pendientes.md) | 🔜 Tablero | Pendientes manuales, datos faltantes y deuda técnica priorizada |
 | `documentacion/data/` + `documentacion/scripts/` | ✅ Congelado | 101 aptos, cobranza junio, gas, locales y egresos; validador sin errores (16/11/2026) |
-| `Avance.md` | ✅ Este documento | Consolidado central |
+| `Avance.md` | ✅ Este documento | Tablero de estado |
 
 **Fuentes de entrada** (no modificadas): `documentacion/Docs/Notas/*` (anteproyecto, reunión día 1, notas raw) y `documentacion/Docs/Scaneos/Reunion 19-08/*` (7 reportes administrativos y 1 nota manuscrita).
 
@@ -45,7 +49,7 @@ Una **aplicación web responsive** que reemplaza el manejo manual en Excel y los
 1. **Gestión comunicacional e incidencias**: cartelera digital (anuncios, normativas, recibos) y reporte de averías con estados y seguimiento.
 2. **Gestión financiera y de cobranza** (el grueso real de los requisitos): cobranza de condominio por alícuota, cuota de gas aparte, locales comerciales con cuenta propia, verificación de comprobantes, histórico de saldos, impagos, ingresos/egresos y conciliación bancaria.
 
-**Usuarios**: Junta/Administración · Propietarios e Inquilinos · Locales comerciales · Contador (solo lectura, a confirmar).
+**Usuarios**: Junta/Administración · Propietarios titulares con cuenta · Inquilinos/contactos sin acceso · Locales comerciales sin login · Contador (solo lectura).
 
 **Datos maestros (de los escaneos)**: Padrón de apartamentos (PB-x … 128, con/sin balcón), 5 locales (Peluquería 25 USD, Spa 40, Depósito 30, Repuestos Motos 50, Antena 60), 58 usuarios de gas, alícuotas 0,982140 % / 0,998545 %, cuentas Banco Del Sur `0157-0013-1337-1301-3013` y locales `0908`, correo oficial `admn.churuatatorre4@gmail.com`.
 
@@ -117,7 +121,7 @@ Una **aplicación web responsive** que reemplaza el manejo manual en Excel y los
 | P-12 | Tasa por pago vs tasa promedio mensual | Conversión Bs/USD |
 | P-14/P-15/P-16 | Fecha límite, validación de capturas sin fecha y pagos fuera de plazo | Flujo de pagos |
 | P-20/P-24 | Cuota de gas: fija 6,40 USD vs facturación por litros | Módulo de gas |
-| P-35/P-36 | Identidad de los vecinos y usuarios por apartamento | Autenticación |
+| P-35/P-36 | Identidad de los vecinos y usuarios por apartamento | Resuelta: usuario de apartamento, no cédula (19/11/2026) |
 | P-43/P-44 | Stack tecnológico y hosting (no definidos en ningún doc) | Desarrollo |
 | P-51 | Orden real de módulos: ¿histórico financiero primero? | Cronograma |
 
@@ -151,9 +155,11 @@ Una **aplicación web responsive** que reemplaza el manejo manual en Excel y los
 ## 8. Próximos pasos
 
 1. Replantear el cronograma con los asesores: la ventana 03/07–30/10/2026 ya venció.
-2. ✅ Scaffold técnico (Fase 4): Next.js 16 + TypeScript + Tailwind v4 + shadcn/ui en la raíz.
-3. Crear el proyecto Supabase y ejecutar `npx supabase link` + `npm run db:push` (migraciones con RLS, vistas y auditoría ya escritas).
-4. Ejecutar `npm run seed -- --admin-cedula=… --admin-password=…` y `npm run verify` usando `expected-base-2026.json` como prueba de cuadres.
-5. Cargar `personas.csv`, los 3 aptos de gas y el apto 67 cuando la Junta entregue esos datos (V-02, V-03, V-05).
-6. Implementar por dependencias: padrón → cobranza → gas → locales → egresos → cartelera/averías → reportes (Fase 5).
-7. Ejecutar el mes de operación en paralelo con Excel y el traspaso de cuentas (D-18, D-20).
+2. ✅ Scaffold técnico (Fase 4): Next.js 16 + TypeScript + Material UI v9 en la raíz.
+3. ✅ Proyecto Supabase vinculado, `npm run db:push` y `db:types` ejecutados; 15 migraciones con RLS, vistas con `security_invoker` y auditoría.
+4. ✅ `npm run seed` idempotente y `npm run verify` OK (V-01/V-03 toleradas). Admin inicial y 101 cuentas vecinales creados.
+5. Ejecutar [`Siguiente-Paso-E2E-Auth-Storage.md`](Siguiente-Paso-E2E-Auth-Storage.md): flujo completo de auth y Storage RLS con `anon`, `VECINO`, `CONTADOR` y `ADMIN`.
+6. Desplegar en Vercel, cargar variables y verificar `/api/health` y el cron diario.
+7. Cargar `personas.csv`, los 3 aptos de gas y el apto 67 cuando la Junta entregue esos datos (V-02, V-03, V-05).
+8. Implementar por dependencias: padrón → cobranza → gas → locales → egresos → cartelera/averías → reportes (Fase 5), iniciando por Cobranza.
+9. Ejecutar el mes de operación en paralelo con Excel y el traspaso de cuentas (D-18, D-20).

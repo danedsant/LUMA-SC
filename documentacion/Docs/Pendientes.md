@@ -3,18 +3,23 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 19/11/2026 |
-| Fase | 4 cerrada en código y configuración · 5 por iniciar |
-| Referencia | [`Implementacion-Fase-4.md`](Implementacion-Fase-4.md) · [`LUMA.md`](LUMA.md) §13 |
+| Fase | 4 aplicada en Supabase remoto y verificada · 5 por iniciar |
+| Referencia | [`Implementaciones.md`](Implementaciones.md) · [`Siguiente-Paso-E2E-Auth-Storage.md`](Siguiente-Paso-E2E-Auth-Storage.md) · [`LUMA.md`](LUMA.md) §13 |
 | Regla | Nada de datos personales ni claves en el repo |
 
 ## 0. Estado verificado (19/11/2026)
 
 - Proyecto Supabase `sofxlgfmgosnbggcfbdw` activo; URL base corregida (sin `/rest/v1`).
-- Claves anon y service válidas; `npm run check:supabase` sin errores de configuración.
+- Claves anon y service válidas; `npm run check:supabase -- --strict` con 0 errores y 0 advertencias.
 - Auth: Email activo, registro público desactivado y autoconfirmación activa.
 - Buckets privados `comprobantes`, `fotos-averias` y `anuncios` presentes.
-- Tablas aún no existen en PostgREST: falta vincular el CLI y ejecutar `db:push`.
+- Migraciones aplicadas en remoto (8 base + 7 correctivas); tablas, vistas, RLS y triggers activos.
+- Seed idempotente ejecutado dos veces: 101 aptos, 100 recibos, 55 cuotas de gas, 5 locales y 19 egresos.
+- `npm run verify` en OK: 0 fallos y 2 advertencias toleradas (V-01 y V-03).
+- Auth por apartamento: admin y 101 cuentas creados; gate RLS probado a nivel de base.
+- `v_estado_cuenta` corregida: `security_invoker`, solo ADMIN/CONTADOR/servicio, `anon` denegado y advisor sin `ERROR`.
 - Vercel no importado; cron solo definido en `vercel.json`.
+- Siguiente paso inmediato: [`Siguiente-Paso-E2E-Auth-Storage.md`](Siguiente-Paso-E2E-Auth-Storage.md).
 
 ## 1. Ruta crítica (bloquea el piloto)
 
@@ -22,29 +27,34 @@
 |---|---|---|---|---|
 | 1 | Crear proyecto Supabase | Daniel | Hecho | Proyecto activo y `project-ref` anotado |
 | 2 | Cargar claves y corregir URL base en `.env.local`/`.env` | Daniel | Hecho | `npm run check:supabase` sin errores |
-| 3 | `npx supabase login` + `link --project-ref sofxlgfmgosnbggcfbdw` | Daniel | Pendiente | `supabase/.temp/project-ref` creado |
-| 4 | `npm run db:push` | Daniel | Pendiente | 8 migraciones aplicadas sin error |
-| 5 | `npm run seed -- --admin-cedula=<cedula> --admin-password=<clave>` | Daniel | Pendiente | Admin creado y datos importados |
-| 6 | `npm run verify` | Daniel | Pendiente | Cuadres dentro de tolerancia |
-| 7 | Políticas de Storage por rol | Daniel | Pendiente | Buckets versionados y RLS de Storage probada |
+| 3 | `npx supabase login` + `link --project-ref sofxlgfmgosnbggcfbdw` | Daniel | Hecho | `supabase/.temp/project-ref` creado |
+| 4 | `npm run db:push` | Daniel | Hecho | 15 migraciones aplicadas sin error |
+| 5 | `npm run seed -- --admin-user=admin --admin-password=<clave>` | Daniel | Hecho | Admin `admin` creado y login verificado |
+| 6 | `npm run verify` | Daniel | Hecho | 0 fallos; V-01 y V-03 toleradas |
+| 7 | Políticas de Storage por rol | Daniel | Parcial | 3 buckets y políticas versionados; falta probarlas con usuarios |
 | 8 | Crear proyecto Vercel, variables y deploy | Daniel | Pendiente | URL con `/`, `/login` y `/api/health` |
 | 9 | Verificar cron diario de `/api/health` | Daniel | Pendiente | Ejecución registrada en logs |
-| 10 | Cargar usuarios vecinos definitivos | Daniel + Junta | Pendiente | Cada vecino ve solo su apto |
+| 10 | Crear cuentas vecinales (101) | Daniel | Hecho | `npm run provision:aptos`; claves en `documentacion/data/personal/` |
+| 11 | Prueba E2E de auth y Storage RLS | Daniel | Pendiente | Runbook completo y evidencia registrada |
+| 12 | Corregir `v_estado_cuenta` (`security_invoker` y grants) | Daniel | Hecho | Advisor sin `ERROR`; `anon` 401; `VECINO` 0 filas |
+| 13 | Cargar `AUTH_EMAIL_TEMPLATE` y `RESET_IP_SALT` en `.env` local | Daniel | Pendiente | Login local y rate limit operativos |
 
-Guía: [`Checklist-Cuentas-Supabase-Vercel.md`](Checklist-Cuentas-Supabase-Vercel.md).
+Guía: [`Checklist.md`](Checklist.md).
 Verificación rápida: `npm run check:supabase` (usa `--strict` cuando las tablas ya existan).
 
 ## 2. Datos faltantes
 
 | ID | Falta | Impacto | Acción |
 |---|---|---|---|
-| V-01 | Criterio del corte de 11.255,68 Bs | Saldo anterior de recibos | Consultar a la contadora (P-09) y ajustar el importador |
+| V-01 | Criterio del corte de 11.255,68 Bs | Saldo anterior de recibos | Tolerada en `verify` (banco provisional 658.073,86); consultar a la contadora (P-09) |
 | V-02 | Cobranza del apto 67 | Estado de cuenta incompleto | Conseguir el reporte o registrar el pago |
 | V-03 | 3 cuotas de gas de 58 | Total de gas subestimado | Completar `gas_julio.csv` |
-| V-05 | `personas.csv` (cédulas y nombres) | Sin login vecinal ni padrón nominal | Entregar plantilla `personas.example.csv` a la Junta |
+| V-05 | `personas.csv` (cédulas y nombres) | Sin padrón nominal; no bloquea el login por apartamento | Entregar plantilla `personas.example.csv` a la Junta |
 | V-06 | Datos de contacto | Notificaciones | Definir si se usan correo/teléfono y su consentimiento |
-| V-07 | Centavos en hasta 17 recibos | Diferencias ≤ 1,33 USD | Toleradas; revisar solo si la Junta lo exige |
+| V-07 | Centavos en 17 recibos | Diferencias ≤ 1,33 USD | Toleradas; umbral del verificador > 0,02 USD |
 | V-09/V-10 | Reglas de negocio abiertas | Reportes y morosidad | Cerrar con la Junta antes de Fase 5 |
+| V-11 | 9 egresos sin fecha en la fuente | Fecha nula en `egresos` | Se conserva `null`; no inventar fecha contable |
+| V-12 | Categorías de egreso ampliadas | `servicio`, `compra`, `gasto`, etc. | Check de `tipo` actualizado en migración `20261119000200` |
 | P-40 | Revisión legal del reporte público de morosos | Bloquea publicar `v_morosos_publico` | Validar con asesoría legal; hoy sin grant a `anon` |
 
 ## 3. Fase 5 — módulos MVP (orden propuesto)
@@ -52,7 +62,7 @@ Verificación rápida: `npm run check:supabase` (usa `--strict` cuando las tabla
 | Orden | Módulo | RF | Entregable mínimo |
 |---|---|---|---|
 | 1 | Padrón y usuarios | RF-06–RF-09 | CRUD de aptos/personas, roles, activar/desactivar |
-| 2 | Cobranza de condominio | RF-19–RF-30 | Periodos, recibos, pagos, aplicaciones, estado de cuenta y morosos |
+| 2 | Cobranza de condominio | RF-19–RF-30 | Periodos, recibos, pagos, aplicaciones, estado de cuenta (`v_estado_cuenta` para ADMIN/CONTADOR y `v_mi_estado_cuenta` para el vecino) y morosos |
 | 3 | Gas | RF-31–RF-35 | Periodo mensual, cuota USD, pagos y reporte |
 | 4 | Locales | RF-36–RF-40 | Cuenta por local, cuotas y pagos |
 | 5 | Ingresos, egresos y conciliación | RF-41–RF-47 | Movimientos, egresos, otros ingresos y conciliación bancaria |
@@ -62,14 +72,15 @@ Verificación rápida: `npm run check:supabase` (usa `--strict` cuando las tabla
 | 9 | Mensajes y notas | RF-53–RF-54 | Notas internas por apto y observaciones |
 
 Decisión del 19/11/2026: iniciar Fase 5 por **Cobranza** (hay datos 2026 y es el
-núcleo del sistema). Padrón queda como soporte para altas y login vecinal.
+núcleo del sistema). Padrón queda como soporte para altas, datos de contacto y
+gestión de cuentas; el login por apartamento ya está operativo.
 
 Cada módulo debe incluir: Server Actions/route handlers, validación Zod, RLS
 probada, estados de carga/error y al menos un caso de prueba manual documentado.
 
 ## 4. Deuda técnica y calidad
 
-- [ ] Regenerar `src/types/db.ts` con `npm run db:types` tras `db:push` y eliminar tipos manuales.
+- [x] Regenerar `src/types/db.ts` con `npm run db:types` tras `db:push` y eliminar tipos manuales.
 - [ ] Añadir pruebas automatizadas (Vitest + Testing Library) para montos, cuadres y RLS.
 - [ ] Configurar CI en GitHub Actions: `lint`, `typecheck`, `build`, `validate`, `check:supabase --strict`.
 - [ ] Añadir `error.tsx`, `loading.tsx` y `not-found.tsx` por segmento.
@@ -79,13 +90,15 @@ probada, estados de carga/error y al menos un caso de prueba manual documentado.
 - [ ] Revisar límites de Vercel Hobby (cron, tiempo de función, ancho de banda).
 - [ ] Rotar claves si alguna se expone y documentar el procedimiento.
 - [ ] Añadir `supabase/tests/` con pruebas SQL de RLS si el plan lo permite.
+- [ ] Fijar `search_path` de `fn_set_updated_at` y revisar los `SECURITY DEFINER` restantes.
+- [ ] Activar Leaked Password Protection en Supabase Auth.
 
 ## 5. Documentación y cierre
 
 - [ ] Capturar inventario de `documentacion/Docs/Scaneos/` en `Inventario.md` (si falta).
 - [ ] Redactar manual de usuario y de administración (RNF-20).
 - [ ] Preparar acta de validación del piloto en paralelo (D-20).
-- [ ] Actualizar `Avance.md`, `LUMA.md` y este archivo al cerrar cada módulo.
+- [ ] Actualizar `Implementaciones.md`, `Avance.md`, `LUMA.md` y este archivo al cerrar cada módulo.
 - [ ] Transferir cuentas de Supabase/Vercel a la Junta al finalizar.
 
 ## 6. Definition of done de la Fase 4
@@ -97,20 +110,42 @@ probada, estados de carga/error y al menos un caso de prueba manual documentado.
 - [x] `npm audit` en 0 vulnerabilidades.
 - [x] autoskills + MUI Skills versionadas en `.agents/skills` (`.claude/` ignorado).
 - [x] Proyecto Supabase creado y claves verificadas con `npm run check:supabase`.
-- [ ] Migraciones aplicadas en Supabase.
-- [ ] Seed ejecutado y verificado en la nube (idempotencia incluida).
+- [x] Migraciones aplicadas en Supabase.
+- [x] `v_estado_cuenta` corregida y advisor de seguridad sin `ERROR`.
+- [x] Seed ejecutado y verificado en la nube (idempotencia incluida).
+- [x] Admin inicial creado con `npm run seed -- --admin-user=admin --admin-password=...`.
+- [ ] Flujo E2E de auth probado en navegador y documentado.
+- [ ] Storage RLS probado con `anon`, `VECINO`, `CONTADOR` y `ADMIN`.
 - [ ] `/api/health` responde 200 contra la base.
 - [ ] Deploy en Vercel con variables y cron.
-- [ ] Datos base verificados y usuarios vecinos cargados.
+- [x] Datos base verificados y 101 cuentas vecinales cargadas.
 
 ## 7. Riesgos vigentes
 
 | Riesgo | Mitigación |
 |---|---|
-| CLI sin vincular y tablas ausentes | Ejecutar `login` → `link` → `db:push` en una sola sesión |
+| Auth sin prueba E2E en navegador | Ejecutar el runbook y registrar evidencia antes de Vercel |
+| Credenciales en OneDrive | Moverlas a un gestor de contraseñas y borrar los archivos locales |
+| Migraciones nuevas sin aplicar | Usar `npm run db:push` (ya incluye `--remote`) y revisar el historial |
 | Clave de servicio con alcance limitado | Repetir `check:supabase`; si falla, usar `service_role` legacy |
 | Datos personales incompletos (V-05) | No bloquear el modelo; cargar después con RLS probada |
 | Reporte público de morosos sin base legal | Mantenerlo deshabilitado hasta P-40 |
+| Advertencias de `SECURITY DEFINER` y `search_path` | Revisar `EXECUTE`, fijar `search_path` y documentar las excepciones |
+| Protección de contraseñas filtradas desactivada | Activar Leaked Password Protection en Auth |
+| `AUTH_EMAIL_TEMPLATE` y `RESET_IP_SALT` ausentes en `.env` | Cargarlas antes del E2E local y en Vercel; no versionarlas |
 | Diferencias de centavos | Tolerancias documentadas y verificador reproducible |
 | Dependencia de un solo administrador | Crear al menos dos admins y documentar recuperación |
 | Repo en OneDrive sincronizado desde dos equipos | Revisar `git status` antes de editar o commitear |
+
+## 8. Auth por apartamento (19/11/2026)
+
+- [x] Admin `admin` creado y login verificado.
+- [x] 101 cuentas vecinales creadas; CSV de claves en `documentacion/data/personal/` (gitignored).
+- [x] Migraciones `20261119000400_auth_apto_seguridad.sql` y `20261119000500_fix_auditoria_perfiles.sql` aplicadas.
+- [x] Gate RLS probado: `current_rol()` nulo antes del primer ingreso y `VECINO` después.
+- [x] Alias `+apto11` aceptado por Supabase Auth; sin usuarios `@luma.local`.
+- [x] `/panel/seguridad` permite al vecino actualizar sus preguntas.
+- [ ] Ejecutar [`Siguiente-Paso-E2E-Auth-Storage.md`](Siguiente-Paso-E2E-Auth-Storage.md): onboarding, recuperación, reset admin, rate limit y Storage RLS.
+- [ ] Entregar credenciales por canal privado y trasladarlas a un gestor de contraseñas.
+- [ ] Probar el flujo desplegado en Vercel.
+- [ ] Crear un segundo administrador y documentar la recuperación.

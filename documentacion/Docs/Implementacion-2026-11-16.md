@@ -1,5 +1,7 @@
 # Implementación — 16/11/2026
 
+> **Registro histórico.** El estado técnico vigente, incluidas las implementaciones posteriores del 19/11/2026, está consolidado en [`Implementaciones.md`](Implementaciones.md). Si hay contradicción, prevalece el documento central.
+
 > **Documento de cierre de jornada.** Registra qué se encontró, qué se cambió, cómo se verificó y qué queda pendiente. Complementa [`LUMA.md`](LUMA.md) §12–§13 y el tablero [`Avance.md`](Avance.md).
 
 | Campo | Valor |

@@ -96,7 +96,7 @@
 
 | ID | Pregunta | Respuesta actualizada | Estado |
 |---|---|---|---|
-| P-35 | ¿Cómo se identifica cada vecino? | Por cédula. | Cerrada |
+| P-35 | ¿Cómo se identifica cada vecino? | Por usuario de apartamento; la cédula deja de ser el login (19/11/2026). | Cerrada |
 | P-36 | ¿Un apartamento puede tener varios usuarios? | Solo el propietario tiene cuenta. | Cerrada |
 | P-37 | ¿La contadora externa tendrá acceso? | Sí, solo lectura. | Cerrada |
 | P-38 | ¿Uno o varios administradores? | Un solo tipo de usuario administrativo. | Cerrada |

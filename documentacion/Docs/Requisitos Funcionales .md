@@ -1,6 +1,6 @@
 # Requisitos Funcionales y No Funcionales — LUMA (Estado actual)
 
-> **Documento consolidado:** la versión canónica y vigente está en [`LUMA.md`](LUMA.md) (secciones 5 y 6). Este archivo se conserva como fuente histórica. Cambios vigentes: 101 apartamentos, login solo del propietario por cédula, sin rol `R-LOC`, gas configurable por periodo y PWA con offline de solo lectura.
+> **Documento histórico.** La versión canónica y vigente está en [`LUMA.md`](LUMA.md) (secciones 5 y 6); el estado técnico implementado está en [`Implementaciones.md`](Implementaciones.md). Este archivo se conserva como fuente histórica. Cambios vigentes: 101 apartamentos, login solo del propietario por usuario de apartamento (reemplaza la cédula desde el 19/11/2026), sin rol `R-LOC`, gas configurable por periodo y PWA con offline de solo lectura.
 
 | Campo | Valor |
 |---|---|
