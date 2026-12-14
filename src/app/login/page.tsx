@@ -43,8 +43,9 @@ export default function LoginPage() {
                   Acceso a tu cuenta
                 </Typography>
                 <Typography color="text.secondary">
-                  Entra con tu cédula y contraseña. La junta te entrega las
-                  credenciales.
+                  Entra con el usuario de tu apartamento y la contraseña que te
+                  entregó la Junta. Si es tu primer ingreso, deberás cambiarla y
+                  configurar tus preguntas de seguridad.
                 </Typography>
               </Stack>
 

@@ -19,7 +19,7 @@ enabled = false
 enabled = true
 port = 54323
 
-[inbucket]
+[local_smtp]
 enabled = false
 
 [auth]
@@ -30,7 +30,7 @@ jwt_expiry = 3600
 enable_signup = false
 
 [auth.email]
-enable_signup = false
+enabled = true
 double_confirm_changes = true
 enable_confirmations = false
 

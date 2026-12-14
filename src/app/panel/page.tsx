@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import KeyIcon from "@mui/icons-material/Key";
 import LogoutIcon from "@mui/icons-material/Logout";
+import SecurityIcon from "@mui/icons-material/Security";
 import AppBar from "@mui/material/AppBar";
 import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
@@ -14,6 +16,7 @@ import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
 import { redirect } from "next/navigation";
 
+import NextLink from "@/components/next-link";
 import { ROLE_LABELS } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
@@ -42,9 +45,22 @@ export default async function PanelPage() {
 
   const { data: perfil } = await supabase
     .from("perfiles")
-    .select("rol, apto_id, activo")
+    .select(
+      "rol, apto_id, activo, debe_cambiar_password, seguridad_configurada",
+    )
     .eq("auth_uid", user.id)
     .maybeSingle();
+
+  if (!perfil || !perfil.activo) {
+    redirect("/login");
+  }
+
+  if (
+    perfil.rol === "VECINO" &&
+    (perfil.debe_cambiar_password || !perfil.seguridad_configurada)
+  ) {
+    redirect("/primer-ingreso");
+  }
 
   let apto: { codigo: string } | null = null;
   if (perfil?.apto_id) {
@@ -72,6 +88,28 @@ export default async function PanelPage() {
               color={perfil?.activo ? "primary" : "default"}
               variant="outlined"
             />
+            {perfil?.rol === "ADMIN" ? (
+              <Button
+                component={NextLink}
+                href="/panel/claves"
+                variant="outlined"
+                size="small"
+                startIcon={<KeyIcon />}
+              >
+                Claves
+              </Button>
+            ) : null}
+            {perfil?.rol === "VECINO" ? (
+              <Button
+                component={NextLink}
+                href="/panel/seguridad"
+                variant="outlined"
+                size="small"
+                startIcon={<SecurityIcon />}
+              >
+                Seguridad
+              </Button>
+            ) : null}
             <form action={logout}>
               <Button type="submit" variant="outlined" size="small" startIcon={<LogoutIcon />}>
                 Salir
@@ -88,7 +126,7 @@ export default async function PanelPage() {
           </Avatar>
           <Box>
             <Typography variant="overline" color="text.secondary">
-              Panel del vecino
+              {perfil.rol === "ADMIN" ? "Panel de administración" : "Panel del vecino"}
             </Typography>
             <Typography variant="h4" component="h1">
               {apto ? `Apartamento ${apto.codigo}` : "Hola de nuevo"}
