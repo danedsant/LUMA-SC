@@ -3,10 +3,14 @@
  * Valida la matriz de Storage RLS con anon, VECINO, CONTADOR y ADMIN.
  *
  * Uso:
- *   E2E_VECINO_PASSWORD=... E2E_CONTADOR_PASSWORD=... node scripts/check-storage-rls.mjs
+ *   node scripts/check-storage-rls.mjs
+ *
+ * Credenciales (en .env.e2e, .env.local o .env — .env.e2e tiene prioridad):
+ *   E2E_VECINO_PASSWORD=...
+ *   E2E_CONTADOR_PASSWORD=...
+ *   E2E_ADMIN_PASSWORD=...        opcional; prueba el rol ADMIN con sesión real
  *
  * Opcionales:
- *   E2E_ADMIN_PASSWORD=...        prueba el rol ADMIN con sesión real
  *   --vecino=apto11               usuario del vecino piloto
  *   --contador=aptocontador       usuario CONTADOR (si no, toma el primero activo)
  *   --admin=admin
@@ -22,11 +26,10 @@ import { createClient } from "@supabase/supabase-js";
 
 const root = resolve(import.meta.dirname, "..");
 
-for (const file of [".env.local", ".env"]) {
+for (const file of [".env.local", ".env", ".env.e2e"]) {
   const path = resolve(root, file);
   if (existsSync(path)) {
     process.loadEnvFile(path);
-    break;
   }
 }
 

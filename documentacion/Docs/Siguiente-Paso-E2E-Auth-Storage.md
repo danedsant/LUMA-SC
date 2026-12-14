@@ -170,6 +170,7 @@ No bloquear `apto11` durante el resto de la prueba. Usar una cuenta de prueba ad
 - [ ] Obtener el `apto_id` de `apto11`.
 - [ ] Obtener el `auth_uid` de `apto11`.
 - [ ] Crear la cuenta `CONTADOR` temporal con `npm run provision:contador`.
+- [ ] Crear `.env.e2e` local (ignorado por git) con `E2E_VECINO_PASSWORD`, `E2E_CONTADOR_PASSWORD` y, opcionalmente, `E2E_ADMIN_PASSWORD`; ejecutar `npm run check:storage` con `apto11` ya onboarded.
 - [ ] Preparar tres archivos de texto/imagen sin datos personales.
 
 Rutas de prueba:

@@ -72,7 +72,8 @@ Datos del proyecto (no son secretos):
 - [ ] Eliminar la cuenta al terminar con `npm run provision:contador -- --cleanup`.
 
 ### 1.4 Probar Storage RLS
-- [ ] Ejecutar `npm run check:storage` con `E2E_VECINO_PASSWORD`, `E2E_CONTADOR_PASSWORD` y, si se quiere probar el rol `ADMIN`, `E2E_ADMIN_PASSWORD`.
+- [ ] Crear `.env.e2e` local (ignorado por git) con `E2E_VECINO_PASSWORD`, `E2E_CONTADOR_PASSWORD` y, si se quiere probar el rol `ADMIN`, `E2E_ADMIN_PASSWORD`.
+- [ ] Ejecutar `npm run check:storage` cuando `apto11` ya completó el primer ingreso.
 - [ ] `anon`: sin acceso a los tres buckets.
 - [ ] `VECINO`: solo su carpeta en `comprobantes` y `fotos-averias`; lectura de `anuncios`.
 - [ ] `CONTADOR`: lectura, sin escritura.
