@@ -31,13 +31,13 @@ Datos del proyecto (no son secretos):
 | Proyecto Supabase | Listo | `project-ref` y URL verificados |
 | Migraciones | Listo | 15 aplicadas en remoto |
 | Auth por apartamento | Listo | Admin + 101 cuentas vecinales; 102 perfiles |
-| Seguridad de `v_estado_cuenta` | Parcial | `security_invoker`, solo ADMIN/CONTADOR/servicio; `anon` 401; `CONTADOR` sin probar |
+| Seguridad de `v_estado_cuenta` | Listo | `security_invoker`, solo ADMIN/CONTADOR/servicio; `anon` 401; `CONTADOR` verificado con 2 filas |
 | Advisors de Supabase | Parcial | Sin hallazgos `ERROR`; quedan advertencias de funciones y Leaked Password Protection |
 | Validación local | Listo | `lint`, `typecheck`, `build`, `validate`, `verify` y `check:supabase --strict` |
 | Variables locales de auth | Pendiente | Faltan `AUTH_EMAIL_TEMPLATE` y `RESET_IP_SALT`; el código usa fallback, pero el salt por defecto no sirve para producción |
 | E2E de auth | Pendiente | Runbook sin ejecutar en navegador |
 | Storage RLS | Pendiente | Políticas creadas, sin probar por rol |
-| Cuenta `CONTADOR` | Pendiente | No existe en producción |
+| Cuenta `CONTADOR` | Listo | Temporal `aptocontador` creada y verificada; eliminar al cerrar E2E |
 | Vercel | Pendiente | Sin importar ni desplegar |
 | Respaldo y restauración | Pendiente | Sin probar |
 | Credenciales | Pendiente | Archivos locales en OneDrive; mover a gestor y borrar |
@@ -159,7 +159,7 @@ Datos del proyecto (no son secretos):
 
 | Caso | Estado | Nota |
 |---|---|---|
-| Login temporal de `apto11` | Pendiente | Redirigir a `/primer-ingreso` |
+| Login temporal de `apto11` | Parcial | Clave temporal válida y flags correctos; falta navegador |
 | Acceso directo a `/panel` sin onboarding | Pendiente | Bloqueado |
 | Onboarding completo | Pendiente | Clave y 2 preguntas |
 | RLS del apartamento | Pendiente | Solo datos propios |
@@ -171,10 +171,10 @@ Datos del proyecto (no son secretos):
 | `v_estado_cuenta` con `anon` | Listo | 401 |
 | `v_estado_cuenta` con `VECINO` | Listo | 0 filas |
 | `v_estado_cuenta` con `ADMIN`/servicio | Listo | Filas |
-| `v_estado_cuenta` con `CONTADOR` | Pendiente | Requiere cuenta temporal |
+| `v_estado_cuenta` con `CONTADOR` | Listo | 2 filas con sesión real |
 | Limpieza de auth | Pendiente | `apto11` y `CONTADOR` |
 
-La vista ya fue probada con clientes reales para `anon`, `VECINO`, `ADMIN` y `service_role`. La matriz completa de navegador, el `CONTADOR` y Storage siguen pendientes.
+La vista fue probada con clientes reales para `anon`, `VECINO`, `ADMIN`, `CONTADOR` y `service_role`. La matriz completa de navegador y Storage siguen pendientes.
 
 ---
 
@@ -258,9 +258,11 @@ Configurar en Production, Preview y Development:
 | 19/11/2026 | Datos verificados | Hecho | `verify` OK; V-01 banco provisional y V-03 gas toleradas |
 | 19/11/2026 | Admin inicial | Hecho | Creado y login verificado |
 | 23/11/2026 | Checklist renombrado | Hecho | Ahora es `Checklist.md` y refleja el estado real |
-| Pendiente | E2E de auth | Pendiente | Runbook sin ejecutar |
+| 14/12/2026 | CONTADOR temporal | Hecho | `aptocontador` activo; `v_estado_cuenta` 2 filas; escritura denegada por RLS |
+| 14/12/2026 | Credenciales E2E | Hecho | `.env.e2e` local ignorado; `check:storage` lo carga |
+| 14/12/2026 | Vista por rol | Hecho | `anon` denegado; `VECINO` 0 filas; `ADMIN` y `CONTADOR` 2 filas |
+| Pendiente | E2E de auth | Pendiente | Runbook sin ejecutar en navegador |
 | Pendiente | Políticas de Storage | Pendiente | Matriz de roles |
-| Pendiente | Cuenta `CONTADOR` | Pendiente | Crear, probar y eliminar |
 | Pendiente | Vercel importado | Pendiente | Sin desplegar |
 | Pendiente | Health + RLS en producción | Pendiente | Depende de Vercel |
 | Pendiente | Respaldo restaurado | Pendiente | Antes del piloto |
