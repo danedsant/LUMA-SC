@@ -229,6 +229,8 @@ No hay políticas para `anon`; el acceso público queda denegado.
 |---|---|
 | `scripts/import-seed.mjs` | Importación idempotente y `ensureAdmin()` con `--admin-user` |
 | `scripts/provision-aptos.mjs` | Crea las 101 cuentas y el CSV temporal |
+| `scripts/provision-contador.mjs` | Crea o elimina una cuenta temporal `CONTADOR` |
+| `scripts/check-storage-rls.mjs` | Prueba la matriz de Storage RLS con `anon`, `VECINO`, `CONTADOR` y `ADMIN` |
 | `scripts/verify-cuadres.mjs` | Verifica totales contra `expected-base-2026.json` |
 | `scripts/check-supabase.mjs` | Verifica URL, claves, Auth, tablas y buckets |
 

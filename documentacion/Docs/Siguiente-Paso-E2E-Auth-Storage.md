@@ -140,7 +140,7 @@ No bloquear `apto11` durante el resto de la prueba. Usar una cuenta de prueba ad
 - [ ] Resetear `apto11` a una clave temporal nueva.
 - [ ] Dejar `apto11` en estado de primer ingreso.
 - [ ] Actualizar su fila en el CSV de credenciales.
-- [ ] Eliminar la cuenta `CONTADOR` temporal.
+- [ ] Eliminar la cuenta `CONTADOR` temporal con `npm run provision:contador -- --cleanup`.
 - [ ] Eliminar solicitudes de prueba que no deban quedar en la bandeja.
 - [ ] Conservar los logs de auditoría necesarios como evidencia.
 - [ ] Confirmar que no quedaron cuentas de prueba adicionales.
@@ -169,7 +169,7 @@ No bloquear `apto11` durante el resto de la prueba. Usar una cuenta de prueba ad
 
 - [ ] Obtener el `apto_id` de `apto11`.
 - [ ] Obtener el `auth_uid` de `apto11`.
-- [ ] Crear la cuenta `CONTADOR` temporal y su perfil.
+- [ ] Crear la cuenta `CONTADOR` temporal con `npm run provision:contador`.
 - [ ] Preparar tres archivos de texto/imagen sin datos personales.
 
 Rutas de prueba:
@@ -233,7 +233,7 @@ fotos-averias/<otro_uid>/e2e-19-11-2026.txt
 
 - [ ] Borrar todos los objetos con prefijo `e2e-19-11-2026`.
 - [ ] Verificar que los buckets quedan sin archivos de prueba.
-- [ ] Eliminar la cuenta `CONTADOR` temporal.
+- [ ] Eliminar la cuenta `CONTADOR` temporal con `npm run provision:contador -- --cleanup`.
 - [ ] Confirmar que no se expusieron datos reales.
 
 ---

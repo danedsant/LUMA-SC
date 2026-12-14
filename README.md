@@ -103,6 +103,8 @@ node documentacion/scripts/validate-seed.mjs documentacion/data/base-2026
 | `npm run validate` | Valida los CSV de la base 2026 |
 | `npm run seed` | Importa la base 2026 a Supabase (idempotente) |
 | `npm run provision:aptos` | Crea las cuentas de apartamento y su CSV de claves |
+| `npm run provision:contador` | Crea o elimina (`--cleanup`) una cuenta temporal `CONTADOR` |
+| `npm run check:storage` | Prueba la matriz de Storage RLS por rol (requiere claves E2E) |
 | `npm run verify` | Verifica los cuadres contra `expected-base-2026.json` |
 | `npm run check:supabase` | Verifica URL, claves, Auth, tablas, buckets y que `v_estado_cuenta` no sea pública (sin escribir) |
 | `npm run db:push` | Aplica migraciones al proyecto vinculado |

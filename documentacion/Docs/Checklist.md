@@ -66,12 +66,13 @@ Datos del proyecto (no son secretos):
 - [ ] Registrar evidencia y limpiar cuentas/archivos de prueba.
 
 ### 1.3 Crear y probar `CONTADOR`
-- [ ] Crear una cuenta temporal con `service_role`.
+- [ ] Crear una cuenta temporal con `npm run provision:contador` (service role).
 - [ ] Asignarle perfil `CONTADOR`.
 - [ ] Verificar que lee `v_estado_cuenta` y los comprobantes, pero no escribe.
-- [ ] Eliminar la cuenta al terminar.
+- [ ] Eliminar la cuenta al terminar con `npm run provision:contador -- --cleanup`.
 
 ### 1.4 Probar Storage RLS
+- [ ] Ejecutar `npm run check:storage` con `E2E_VECINO_PASSWORD`, `E2E_CONTADOR_PASSWORD` y, si se quiere probar el rol `ADMIN`, `E2E_ADMIN_PASSWORD`.
 - [ ] `anon`: sin acceso a los tres buckets.
 - [ ] `VECINO`: solo su carpeta en `comprobantes` y `fotos-averias`; lectura de `anuncios`.
 - [ ] `CONTADOR`: lectura, sin escritura.
