@@ -14,6 +14,8 @@
     "validate": "node documentacion/scripts/validate-seed.mjs documentacion/data/base-2026",
     "seed": "node scripts/import-seed.mjs",
     "provision:aptos": "node scripts/provision-aptos.mjs",
+    "provision:contador": "node scripts/provision-contador.mjs",
+    "check:storage": "node scripts/check-storage-rls.mjs",
     "verify": "node scripts/verify-cuadres.mjs",
     "check:supabase": "node scripts/check-supabase.mjs",
     "db:push": "supabase db push --remote",
