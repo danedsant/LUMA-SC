@@ -4,7 +4,7 @@
  *
  * Uso:
  *   node scripts/import-seed.mjs
- *   node scripts/import-seed.mjs --admin-cedula=27506542 --admin-password=...
+ *   node scripts/import-seed.mjs --admin-user=admin --admin-password=...
  *
  * Requiere en .env.local:
  *   NEXT_PUBLIC_SUPABASE_URL
@@ -51,6 +51,35 @@ const args = Object.fromEntries(
       return [key, rest.join("=") || true];
     }),
 );
+
+const AUTH_EMAIL_TEMPLATE =
+  process.env.AUTH_EMAIL_TEMPLATE?.trim() ||
+  "admn.churuatatorre4+{usuario}@gmail.com";
+
+function normalizeUsuario(value) {
+  const compact = String(value)
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]/g, "");
+
+  if (!compact) return "";
+  if (compact === "admin") return "admin";
+  if (compact.startsWith("apto")) return compact;
+  return `apto${compact}`;
+}
+
+function usuarioToEmail(value) {
+  const usuario = normalizeUsuario(value);
+  if (!/^(admin|apto[a-z0-9]+)$/.test(usuario)) {
+    throw new Error(`Usuario inválido: ${value}`);
+  }
+  if (!AUTH_EMAIL_TEMPLATE.includes("{usuario}")) {
+    throw new Error("AUTH_EMAIL_TEMPLATE debe incluir {usuario}");
+  }
+  return AUTH_EMAIL_TEMPLATE.replaceAll("{usuario}", usuario);
+}
 
 function parseCsv(text) {
   const clean = text.replace(/^\uFEFF/, "");
@@ -250,7 +279,15 @@ async function main() {
     recibos += 1;
 
     const pagado = money(row.pagos_usd);
-    if (pagado <= 0 || !row.referencia) continue;
+    const pagadoBs = money(row.pagos_bs);
+    if ((pagado <= 0 && pagadoBs <= 0) || !row.referencia) continue;
+
+    // Fila 77: la fuente trae Bs sin USD ni tasa. Se infiere la tasa del saldo
+    // para no perder el abono del corte (V-01); queda sin aplicar al recibo.
+    const tasa = num(row.tasa) ||
+      (pagado > 0
+        ? pagadoBs / pagado
+        : pagadoBs / Math.max(num(row.saldo_actual_usd), 1));
 
     const pago = await upsert(
       "pagos",
@@ -258,29 +295,35 @@ async function main() {
         apto_id: aptoId,
         periodo_id: cobranzaPeriodo,
         concepto: "condominio",
-        monto_bs: money(row.pagos_bs),
-        tasa_bcv: num(row.tasa) || 1,
+        monto_bs: pagadoBs,
+        tasa_bcv: Math.round(tasa * 100) / 100,
         fecha_pago: row.fecha || `${expected.cobranza.periodo}-01`,
         metodo: row.clasificacion === "efectivo" ? "efectivo" : "transferencia",
         referencia: row.referencia || null,
         clasificacion: row.clasificacion || null,
-        estado: "validado",
-        idempotency_key: `seed:cobranza:${row.apto_codigo}:${row.referencia}:${money(row.pagos_bs)}`,
-        detalles: { origen: "seed", periodo: expected.cobranza.periodo },
+        estado: pagado > 0 ? "validado" : "sin_asignar",
+        idempotency_key: `seed:cobranza:${row.apto_codigo}:${row.referencia}:${pagadoBs}`,
+        detalles: {
+          origen: "seed",
+          periodo: expected.cobranza.periodo,
+          ...(pagado <= 0 ? { nota: "abono solo en Bs, sin USD en la fuente" } : {}),
+        },
       },
       "idempotency_key",
       `pago ${row.apto_codigo}`,
     );
     pagos += 1;
 
-    await supabase.from("pago_aplicaciones").delete().eq("pago_id", pago.id);
-    const { error: appError } = await supabase.from("pago_aplicaciones").insert({
-      pago_id: pago.id,
-      recibo_condominio_id: record.id,
-      monto_usd: pagado,
-    });
-    if (appError) fail(`aplicación ${row.apto_codigo}`, appError);
-    aplicaciones += 1;
+    if (pagado > 0) {
+      await supabase.from("pago_aplicaciones").delete().eq("pago_id", pago.id);
+      const { error: appError } = await supabase.from("pago_aplicaciones").insert({
+        pago_id: pago.id,
+        recibo_condominio_id: record.id,
+        monto_usd: pagado,
+      });
+      if (appError) fail(`aplicaci��n ${row.apto_codigo}`, appError);
+      aplicaciones += 1;
+    }
   }
   console.log(`✓ ${recibos} recibos de condominio (${pagos} pagos, ${aplicaciones} aplicaciones)`);
 
@@ -433,7 +476,7 @@ async function main() {
     const { error } = await supabase.from("egresos").insert({
       periodo_id: gasPeriodo,
       cuenta_origen: row.cuenta,
-      fecha: row.fecha,
+      fecha: row.fecha || null,
       descripcion: row.descripcion,
       factura: row.factura || null,
       monto_bs: money(row.monto_bs),
@@ -451,7 +494,6 @@ async function main() {
     .filter((row) => row.imputado_a === "recibo_condominio")
     .reduce((sum, row) => sum + num(row.monto_usd), 0);
   const egresosBanco = egresosCsv
-    .filter((row) => row.cuenta === "condominio")
     .reduce((sum, row) => sum + num(row.monto_bs), 0);
   await supabase
     .from("periodos")
@@ -496,8 +538,8 @@ async function main() {
   }
   console.log(`✓ ${personas} personas`);
 
-  if (args["admin-cedula"] && args["admin-password"]) {
-    await ensureAdmin(String(args["admin-cedula"]), String(args["admin-password"]));
+  if (args["admin-user"] && args["admin-password"]) {
+    await ensureAdmin(String(args["admin-user"]), String(args["admin-password"]));
   }
 
   const { data: pagosDb } = await supabase
@@ -511,22 +553,32 @@ async function main() {
     .filter((row) => row.concepto === "gas")
     .reduce((sum, row) => sum + Number(row.monto_bs), 0);
 
-  console.log("\nTotales en base (pagos validados):");
+  console.log("\nTotales en base (pagos):");
   console.log(`  condominio: ${money(totalCobranza).toFixed(2)} Bs (esperado ${expected.cobranza.total_bs.toFixed(2)})`);
-  console.log(`  gas:        ${money(totalGas).toFixed(2)} Bs (esperado ${expected.gas.total_bs.toFixed(2)})`);
+  console.log(
+    `  gas:        ${money(totalGas).toFixed(2)} Bs (esperado ${(expected.gas.banco_bs + expected.gas.efectivo_bs).toFixed(2)})`,
+  );
   console.log(`  pagos:      ${pagos} · aplicaciones: ${aplicaciones}`);
   console.log("\nListo.");
 }
 
-async function ensureAdmin(cedula, password) {
-  const email = `${cedula}@luma.local`;
-  console.log(`\nBootstrap admin ${cedula}…`);
+async function ensureAdmin(usuarioValue, password) {
+  const usuario = normalizeUsuario(usuarioValue);
+  if (usuario !== "admin") {
+    fail("crear admin", new Error("El usuario admin debe ser exactamente admin"));
+  }
+  if (password.length < 8) {
+    fail("crear admin", new Error("La contraseña debe tener al menos 8 caracteres"));
+  }
+
+  const email = usuarioToEmail(usuario);
+  console.log(`\nBootstrap admin ${usuario}...`);
 
   const { data: created, error } = await supabase.auth.admin.createUser({
     email,
     password,
     email_confirm: true,
-    user_metadata: { cedula },
+    user_metadata: { usuario },
   });
 
   let userId = created?.user?.id;
@@ -550,16 +602,19 @@ async function ensureAdmin(cedula, password) {
   const { error: profileError } = await supabase.from("perfiles").upsert(
     {
       auth_uid: userId,
-      cedula,
+      cedula: null,
+      usuario,
       rol: "ADMIN",
       apto_id: null,
       activo: true,
+      debe_cambiar_password: false,
+      seguridad_configurada: true,
     },
     { onConflict: "auth_uid" },
   );
   if (profileError) fail("perfil admin", profileError);
 
-  console.log(`✓ admin ${cedula}`);
+  console.log(`OK admin ${usuario}`);
 }
 
 main().catch((error) => {

@@ -13,10 +13,11 @@
     "typecheck": "tsc --noEmit",
     "validate": "node documentacion/scripts/validate-seed.mjs documentacion/data/base-2026",
     "seed": "node scripts/import-seed.mjs",
+    "provision:aptos": "node scripts/provision-aptos.mjs",
     "verify": "node scripts/verify-cuadres.mjs",
     "check:supabase": "node scripts/check-supabase.mjs",
-    "db:push": "supabase db push",
-    "db:types": "supabase gen types typescript --linked > src/types/db.ts"
+    "db:push": "supabase db push --remote",
+    "db:types": "supabase gen types typescript --remote > src/types/db.ts"
   },
   "dependencies": {
     "@emotion/cache": "^11.14.0",
@@ -42,6 +43,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "supabase": "3.2.0",
     "typescript": "^5"
   },
   "overrides": {

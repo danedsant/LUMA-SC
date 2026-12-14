@@ -132,14 +132,14 @@ async function checkTables() {
 
   let missing = 0;
   for (const [table, expectedCount] of expected) {
-    const { response, headers } = await request(
+    const { response } = await request(
       `/rest/v1/${table}?select=*&limit=1`,
       serviceKey,
       { headers: { Prefer: "count=exact" } },
     );
 
-    if (response.status === 200) {
-      const contentRange = headers.get("content-range") ?? "";
+    if (response.status === 200 || response.status === 206) {
+      const contentRange = response.headers.get("content-range") ?? "";
       const count = Number(contentRange.split("/").at(-1));
       if (Number.isFinite(count)) {
         if (expectedCount > 0 && count !== expectedCount) {
@@ -210,12 +210,29 @@ async function checkPublicMorosos() {
   }
 }
 
+async function checkEstadoCuentaAnon() {
+  if (!anonKey || !baseUrl) return;
+  const { response } = await request(
+    "/rest/v1/v_estado_cuenta?select=periodo_id&limit=1",
+    anonKey,
+  );
+
+  if (response.status === 200) {
+    fail("v_estado_cuenta es accesible para anon; debe ser privada.");
+  } else if (response.status === 404) {
+    fail("v_estado_cuenta no existe o no está expuesta en la API.");
+  } else {
+    pass(`v_estado_cuenta no accesible para anon (${response.status}).`);
+  }
+}
+
 async function main() {
   await checkAuthSettings();
   await checkServiceAuth();
   await checkTables();
   await checkBuckets();
   await checkPublicMorosos();
+  await checkEstadoCuentaAnon();
 
   console.log("LUMA · chequeo de Supabase");
   console.log(lines.join("\n"));
