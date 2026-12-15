@@ -36,14 +36,14 @@ Datos del proyecto (no son secretos):
 | Validación local | Listo | `lint`, `typecheck`, `build`, `validate`, `verify` y `check:supabase --strict` |
 | Variables locales de auth | Pendiente | Faltan `AUTH_EMAIL_TEMPLATE` y `RESET_IP_SALT`; el código usa fallback, pero el salt por defecto no sirve para producción |
 | E2E de auth | Pendiente | Runbook sin ejecutar en navegador |
-| Storage RLS | Pendiente | Políticas creadas, sin probar por rol |
+| Storage RLS | Listo | `check:storage` 32/32 con `anon`, `VECINO`, `CONTADOR` y `ADMIN` |
 | Cuenta `CONTADOR` | Listo | Temporal `aptocontador` creada y verificada; eliminar al cerrar E2E |
 | Vercel | Pendiente | Sin importar ni desplegar |
 | Respaldo y restauración | Pendiente | Sin probar |
 | Credenciales | Pendiente | Archivos locales en OneDrive; mover a gestor y borrar |
 | Fase 5 | Pendiente | Inicia por Cobranza |
 
-**Conclusión:** la base y la corrección crítica de la vista están listas. Para cerrar la Fase 4 no hace falta tocar el esquema; faltan variables de entorno, E2E, `CONTADOR`, Storage, Vercel y operación.
+**Conclusión:** la base, la vista y Storage están listos. Para cerrar la Fase 4 faltan el E2E de auth en navegador, Vercel y la operación.
 
 **No avanzar a Vercel hasta completar 1.1–1.4.** El esquema de Fase 5 agregará `v_mi_estado_cuenta`.
 
@@ -62,23 +62,23 @@ Datos del proyecto (no son secretos):
 - [ ] Probar `apto11`: clave temporal, primer ingreso, panel, cambio de preguntas y recuperación.
 - [ ] Probar solicitud de reset y reset administrativo.
 - [ ] Probar rate limit con una cuenta de prueba.
-- [ ] Confirmar que `v_estado_cuenta` no devuelve filas a `VECINO`.
+- [x] Confirmar que `v_estado_cuenta` no devuelve filas a `VECINO`.
 - [ ] Registrar evidencia y limpiar cuentas/archivos de prueba.
 
 ### 1.3 Crear y probar `CONTADOR`
-- [ ] Crear una cuenta temporal con `npm run provision:contador` (service role).
-- [ ] Asignarle perfil `CONTADOR`.
-- [ ] Verificar que lee `v_estado_cuenta` y los comprobantes, pero no escribe.
+- [x] Crear una cuenta temporal con `npm run provision:contador` (service role).
+- [x] Asignarle perfil `CONTADOR`.
+- [x] Verificar que lee `v_estado_cuenta` y los comprobantes, pero no escribe.
 - [ ] Eliminar la cuenta al terminar con `npm run provision:contador -- --cleanup`.
 
 ### 1.4 Probar Storage RLS
-- [ ] Crear `.env.e2e` local (ignorado por git) con `E2E_VECINO_PASSWORD`, `E2E_CONTADOR_PASSWORD` y, si se quiere probar el rol `ADMIN`, `E2E_ADMIN_PASSWORD`.
-- [ ] Ejecutar `npm run check:storage` cuando `apto11` ya completó el primer ingreso.
-- [ ] `anon`: sin acceso a los tres buckets.
-- [ ] `VECINO`: solo su carpeta en `comprobantes` y `fotos-averias`; lectura de `anuncios`.
-- [ ] `CONTADOR`: lectura, sin escritura.
-- [ ] `ADMIN`: lectura, escritura y borrado.
-- [ ] Borrar todos los archivos con prefijo de prueba.
+- [x] Crear `.env.e2e` local (ignorado por git) con `E2E_VECINO_PASSWORD`, `E2E_CONTADOR_PASSWORD` y, si se quiere probar el rol `ADMIN`, `E2E_ADMIN_PASSWORD`.
+- [x] Ejecutar `npm run check:storage` cuando `apto11` ya completó el primer ingreso.
+- [x] `anon`: sin acceso a los tres buckets.
+- [x] `VECINO`: solo su carpeta en `comprobantes` y `fotos-averias`; lectura de `anuncios`.
+- [x] `CONTADOR`: lectura, sin escritura.
+- [x] `ADMIN`: lectura, escritura y borrado.
+- [x] Borrar todos los archivos con prefijo de prueba.
 
 ### 1.5 Desplegar en Vercel
 - [ ] Importar `danedsant/LUMA-SC` con root directory `.`.
@@ -174,22 +174,24 @@ Datos del proyecto (no son secretos):
 | `v_estado_cuenta` con `CONTADOR` | Listo | 2 filas con sesión real |
 | Limpieza de auth | Pendiente | `apto11` y `CONTADOR` |
 
-La vista fue probada con clientes reales para `anon`, `VECINO`, `ADMIN`, `CONTADOR` y `service_role`. La matriz completa de navegador y Storage siguen pendientes.
+La vista fue probada con clientes reales para `anon`, `VECINO`, `ADMIN`, `CONTADOR` y `service_role`. Storage RLS está verificado (32/32); falta la matriz de navegador.
 
 ---
 
-## 4. Storage RLS — matriz pendiente
+## 4. Storage RLS — matriz verificada
+
+`npm run check:storage` del 14/12/2026: **32 OK, 0 fallos** (los archivos de prueba se crean y eliminan automáticamente).
 
 | Bucket | `anon` | `VECINO` propio | `VECINO` ajeno | `CONTADOR` | `ADMIN` |
 |---|---|---|---|---|---|
-| `comprobantes` lectura | Pendiente | Pendiente | Pendiente | Pendiente | Pendiente |
-| `comprobantes` escritura | Pendiente | Pendiente | Pendiente | Pendiente | Pendiente |
-| `fotos-averias` lectura | Pendiente | Pendiente | Pendiente | Pendiente | Pendiente |
-| `fotos-averias` escritura | Pendiente | Pendiente | Pendiente | Pendiente | Pendiente |
-| `anuncios` lectura | Pendiente | Pendiente | Pendiente | Pendiente | Pendiente |
-| `anuncios` escritura | Pendiente | Pendiente | Pendiente | Pendiente | Pendiente |
+| `comprobantes` lectura | OK | OK | OK | OK | OK |
+| `comprobantes` escritura | OK | OK | OK | OK | OK |
+| `fotos-averias` lectura | OK | OK | OK | OK | OK |
+| `fotos-averias` escritura | OK | OK | OK | OK | OK |
+| `anuncios` lectura | OK | OK | OK | OK | OK |
+| `anuncios` escritura | OK | OK | OK | OK | OK |
 
-Resultado esperado: el vecino solo opera en su carpeta, puede leer `anuncios`, `CONTADOR` solo lee, `ADMIN` gestiona todo y `anon` queda denegado.
+Resultado: el vecino solo opera en su carpeta, puede leer `anuncios`, `CONTADOR` solo lee, `ADMIN` gestiona todo y `anon` queda denegado. También se verificó que `VECINO` no puede actualizar ni borrar sus propios archivos.
 
 ---
 
@@ -233,7 +235,7 @@ Configurar en Production, Preview y Development:
 - [x] `v_estado_cuenta`: `anon` denegado, `VECINO` sin filas globales, `ADMIN`/servicio con acceso.
 - [ ] E2E de auth: primer ingreso, recuperación, solicitud y reset administrativo.
 - [ ] Rate limit: bloqueo después de 5 fallos.
-- [ ] Storage: políticas probadas con `anon`, `VECINO`, `CONTADOR` y `ADMIN`.
+- [x] Storage: políticas probadas con `anon`, `VECINO`, `CONTADOR` y `ADMIN`.
 - [ ] `CONTADOR` lee `v_estado_cuenta` y no escribe.
 - [ ] `/api/health` responde 200 en producción.
 - [ ] RLS: `VECINO` solo ve su apartamento; `CONTADOR` solo lectura; `ADMIN` total.
@@ -261,8 +263,8 @@ Configurar en Production, Preview y Development:
 | 14/12/2026 | CONTADOR temporal | Hecho | `aptocontador` activo; `v_estado_cuenta` 2 filas; escritura denegada por RLS |
 | 14/12/2026 | Credenciales E2E | Hecho | `.env.e2e` local ignorado; `check:storage` lo carga |
 | 14/12/2026 | Vista por rol | Hecho | `anon` denegado; `VECINO` 0 filas; `ADMIN` y `CONTADOR` 2 filas |
+| 14/12/2026 | Storage RLS | Hecho | `check:storage` 32 OK, 0 fallos; borrado de vecino denegado |
 | Pendiente | E2E de auth | Pendiente | Runbook sin ejecutar en navegador |
-| Pendiente | Políticas de Storage | Pendiente | Matriz de roles |
 | Pendiente | Vercel importado | Pendiente | Sin desplegar |
 | Pendiente | Health + RLS en producción | Pendiente | Depende de Vercel |
 | Pendiente | Respaldo restaurado | Pendiente | Antes del piloto |
@@ -279,6 +281,6 @@ Configurar en Production, Preview y Development:
 - [x] Gate RLS: el vecino no accede hasta cambiar clave y configurar 2 preguntas.
 - [x] Recuperación con preguntas, límite de intentos y reset administrativo en `/panel/claves`.
 - [ ] Crear una cuenta `CONTADOR` temporal y eliminarla al terminar.
-- [ ] Probar Storage RLS con `anon`, `VECINO`, `CONTADOR` y `ADMIN`.
+- [x] Probar Storage RLS con `anon`, `VECINO`, `CONTADOR` y `ADMIN`.
 - [ ] Probar el flujo completo de auth en navegador y registrar evidencia.
 - [ ] Probar el flujo completo en Vercel y entregar credenciales por canal privado.

@@ -15,13 +15,15 @@
 
 ## 1. Estado general
 
-**Fase actual: Fase 4 aplicada en Supabase remoto y verificada; auth por apartamento, 101 cuentas vecinales y admin creados; seguridad de `v_estado_cuenta` corregida; faltan E2E de auth, Storage RLS y Vercel** (Fases 0–3 cerradas).
+**Fase actual: Fase 4 aplicada en Supabase remoto y verificada; auth por apartamento, 101 cuentas vecinales y admin creados; `v_estado_cuenta`, Storage RLS y `CONTADOR` verificados; faltan E2E de auth en navegador y Vercel** (Fases 0–3 cerradas).
 
 **Cierre del 16/11/2026:** `node documentacion/scripts/validate-seed.mjs documentacion/data/base-2026` → **0 errores y 13 cuadres**. Se corrigieron los PB a `planta_baja`, se incorporó `activo` al modelo/validador (V-08) y V-01/V-02/V-03/V-07 quedaron como excepciones toleradas y documentadas. `personas.csv` sigue vacío por falta de datos (V-05). Detalle en [`Implementacion-2026-11-16.md`](Implementacion-2026-11-16.md).
 
-**Fase 4 (16/11/2026 · cierre remoto 19/11/2026):** app Next.js 16.4.6 + **Material UI v9** en la raíz, 15 migraciones `supabase/migrations/` con RLS, vistas con `security_invoker` y auditoría, scripts `import-seed.mjs`, `provision-aptos.mjs`, `verify-cuadres.mjs` y `check-supabase.mjs`; `npm run lint`, `npm run typecheck`, `npm run build`, `npm run validate` y `npm audit` correctos. Proyecto Supabase migrado, seed idempotente ejecutado dos veces y `verify` con 0 fallos (V-01/V-03 toleradas); tipos regenerados. El admin y las 101 cuentas vecinales ya están creados; `v_estado_cuenta` corregida y advisor sin `ERROR`; faltan E2E de auth, Storage RLS y Vercel. Skills de agentes (autoskills + MUI Skills) versionadas en `.agents/skills/`. Detalle en [`Implementaciones.md`](Implementaciones.md) y pendientes en [`Pendientes.md`](Pendientes.md).
+**Fase 4 (16/11/2026 · cierre remoto 19/11/2026):** app Next.js 16.4.6 + **Material UI v9** en la raíz, 15 migraciones `supabase/migrations/` con RLS, vistas con `security_invoker` y auditoría, scripts `import-seed.mjs`, `provision-aptos.mjs`, `verify-cuadres.mjs` y `check-supabase.mjs`; `npm run lint`, `npm run typecheck`, `npm run build`, `npm run validate` y `npm audit` correctos. Proyecto Supabase migrado, seed idempotente ejecutado dos veces y `verify` con 0 fallos (V-01/V-03 toleradas); tipos regenerados. El admin y las 101 cuentas vecinales ya están creados; `v_estado_cuenta` corregida, Storage RLS 32/32 y advisor sin `ERROR`; faltan E2E de auth en navegador y Vercel. Skills de agentes (autoskills + MUI Skills) versionadas en `.agents/skills/`. Detalle en [`Implementaciones.md`](Implementaciones.md) y pendientes en [`Pendientes.md`](Pendientes.md).
 
 **Seguridad de vistas (19/11/2026):** `v_estado_cuenta` pasó a `security_invoker`, quedó limitada a `ADMIN`/`CONTADOR`/servicio y `anon` quedó denegado. Supabase Advisors ya no reporta hallazgos `ERROR`; las advertencias de funciones `SECURITY DEFINER` y `search_path` quedan como deuda técnica documentada.
+
+**Verificación del 14/12/2026:** cuenta `CONTADOR` temporal (`aptocontador`) creada y con lectura de `v_estado_cuenta` (2 filas); `anon` denegado, `VECINO` 0 filas; Storage RLS 32/32 con `anon`, `VECINO`, `CONTADOR` y `ADMIN`; `apto11` completó el onboarding. Pendiente: E2E de auth en navegador y Vercel.
 
 | Documento | Estado | Descripción |
 |---|---|---|
@@ -158,7 +160,7 @@ Una **aplicación web responsive** que reemplaza el manejo manual en Excel y los
 2. ✅ Scaffold técnico (Fase 4): Next.js 16 + TypeScript + Material UI v9 en la raíz.
 3. ✅ Proyecto Supabase vinculado, `npm run db:push` y `db:types` ejecutados; 15 migraciones con RLS, vistas con `security_invoker` y auditoría.
 4. ✅ `npm run seed` idempotente y `npm run verify` OK (V-01/V-03 toleradas). Admin inicial y 101 cuentas vecinales creados.
-5. Ejecutar [`Siguiente-Paso-E2E-Auth-Storage.md`](Siguiente-Paso-E2E-Auth-Storage.md): flujo completo de auth y Storage RLS con `anon`, `VECINO`, `CONTADOR` y `ADMIN`.
+5. Completar el E2E de auth en navegador con `apto11` (onboarding, recuperación, reset y rate limit); Storage ya verificado.
 6. Desplegar en Vercel, cargar variables y verificar `/api/health` y el cron diario.
 7. Cargar `personas.csv`, los 3 aptos de gas y el apto 67 cuando la Junta entregue esos datos (V-02, V-03, V-05).
 8. Implementar por dependencias: padrón → cobranza → gas → locales → egresos → cartelera/averías → reportes (Fase 5), iniciando por Cobranza.

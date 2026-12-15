@@ -6,7 +6,7 @@
 |---|---|
 | Última actualización | 19/11/2026 |
 | Fase actual | Fase 4 aplicada en Supabase remoto y seguridad corregida; Fase 5 por iniciar |
-| Estado | Auth por apartamento y 101 cuentas vecinales operativas; crítico de `v_estado_cuenta` corregido; faltan E2E, Storage RLS y Vercel |
+| Estado | Auth por apartamento y 101 cuentas vecinales operativas; `v_estado_cuenta`, Storage RLS y `CONTADOR` verificados; faltan E2E de auth en navegador y Vercel |
 | Referencias | [`LUMA.md`](LUMA.md) §3–§13 · [`Pendientes.md`](Pendientes.md) · [`Siguiente-Paso-E2E-Auth-Storage.md`](Siguiente-Paso-E2E-Auth-Storage.md) |
 | Regla | No versionar claves, contraseñas ni datos personales |
 
@@ -22,7 +22,7 @@
 - Existen **102 perfiles**: 1 admin y 101 vecinos; **102 usuarios Auth**; 0 alias incorrectos y 0 usuarios `@luma.local`.
 - El primer ingreso exige cambiar la clave y configurar **2 de 12 preguntas de seguridad**.
 - La recuperación automática requiere las 2 respuestas correctas; el administrador puede emitir una clave temporal desde `/panel/claves`.
-- Pendientes inmediatos: prueba E2E en navegador, Storage RLS con roles y despliegue en Vercel.
+- Pendientes inmediatos: prueba E2E de auth en navegador y despliegue en Vercel.
 
 ---
 
@@ -38,7 +38,8 @@
 | 19/11/2026 | Auth por apartamento, preguntas de seguridad y resets implementados |
 | 19/11/2026 | Gate RLS y políticas de administración probados a nivel de base |
 | 19/11/2026 | Corregido el crítico de `v_estado_cuenta`: `security_invoker`, acceso ADMIN/CONTADOR y grants de solo lectura |
-| Pendiente | E2E de auth, Storage RLS y Vercel |
+| 14/12/2026 | Storage RLS y `CONTADOR` verificados: 32/32 y vista con 2 filas |
+| Pendiente | E2E de auth en navegador y Vercel |
 
 ---
 
@@ -289,13 +290,13 @@ npm run build
 | RLS de admin | Solicitudes y logs accesibles; `perfil_seguridad` bloqueado para `authenticated` |
 | Auth admin | Login verificado |
 | Cuentas vecinales | 101 creadas; flags correctos |
-| `v_estado_cuenta` | `security_invoker=true`; `anon` 401; `VECINO` 0 filas; `ADMIN` y `service_role` con filas |
+| `v_estado_cuenta` | `security_invoker=true`; `anon` 401; `VECINO` 0 filas; `ADMIN`, `CONTADOR` y `service_role` con filas |
+| Storage RLS | `check:storage` 32/32 con `anon`, `VECINO`, `CONTADOR` y `ADMIN`; borrado de vecino denegado |
 | Advisor de seguridad | 0 hallazgos `ERROR`; quedan advertencias de funciones `SECURITY DEFINER` y `search_path` |
 
 No se ejecutó todavía:
 
-- Prueba E2E en navegador del flujo completo.
-- Prueba de Storage RLS con `anon`, `VECINO`, `CONTADOR` y `ADMIN`.
+- Prueba E2E de auth en navegador del flujo completo.
 - Despliegue en Vercel ni verificación de `/api/health` contra producción.
 - Restauración de respaldo.
 
@@ -306,8 +307,6 @@ No se ejecutó todavía:
 | Riesgo | Mitigación |
 |---|---|
 | No hay prueba E2E del flujo completo | Ejecutar el runbook de siguiente paso antes de Vercel |
-| Storage RLS sin probar | Validar cada bucket con cada rol y limpiar archivos de prueba |
-| No existe cuenta `CONTADOR` | Crear una temporal para pruebas y eliminarla al terminar |
 | Vercel sin desplegar | Importar, cargar variables y verificar health/cron |
 | Credenciales en OneDrive | Trasladar a gestor de contraseñas y borrar archivos locales |
 | `AUTH_EMAIL_TEMPLATE` y `RESET_IP_SALT` ausentes en `.env` | Cargarlas antes del E2E local y en Vercel; no versionarlas |
@@ -323,11 +322,10 @@ No se ejecutó todavía:
 
 ## 11. Siguiente paso
 
-La corrección de `v_estado_cuenta` ya está aplicada en remoto y verificada. El siguiente trabajo está detallado en [`Siguiente-Paso-E2E-Auth-Storage.md`](Siguiente-Paso-E2E-Auth-Storage.md):
+La corrección de `v_estado_cuenta` y la matriz de Storage ya están aplicadas y verificadas. El siguiente trabajo está detallado en [`Siguiente-Paso-E2E-Auth-Storage.md`](Siguiente-Paso-E2E-Auth-Storage.md):
 
-1. Ejecutar la prueba E2E de auth con `apto11`.
-2. Probar Storage RLS con `anon`, `VECINO`, `CONTADOR` y `ADMIN`.
-3. Registrar evidencias y corregir lo que falle.
-4. Solo después, desplegar en Vercel y verificar `/api/health`.
+1. Ejecutar la prueba E2E de auth con `apto11` en navegador.
+2. Registrar evidencias y limpiar `apto11` y la cuenta `CONTADOR` temporal.
+3. Desplegar en Vercel y verificar `/api/health`.
 
 La Fase 5 inicia por **Cobranza**, según la decisión del 19/11/2026, una vez cerrados los pendientes de auth y despliegue.

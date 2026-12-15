@@ -390,9 +390,18 @@ async function main() {
       }
 
       await vecinoClient.storage.from(bucket).remove([path]);
-      const { error: stillThere } = await readText(service, bucket, path);
-      if (stillThere) pass(`vecino borra ${bucket} propio`, "sin efecto");
-      else fail(`vecino borra ${bucket} propio`, "se borró el archivo");
+      const { error: readError } = await readText(service, bucket, path);
+      const deleted =
+        Boolean(readError) &&
+        (String(readError.statusCode) === "404" ||
+          /not found/i.test(readError.message));
+      if (!readError) pass(`vecino borra ${bucket} propio`, "sin efecto");
+      else if (deleted) fail(`vecino borra ${bucket} propio`, "se borró el archivo");
+      else
+        fail(
+          `vecino borra ${bucket} propio`,
+          `no se pudo verificar: ${readError.message}`,
+        );
     }
 
     console.log("\nCasos CONTADOR");

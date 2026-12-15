@@ -31,11 +31,11 @@
 | 4 | `npm run db:push` | Daniel | Hecho | 15 migraciones aplicadas sin error |
 | 5 | `npm run seed -- --admin-user=admin --admin-password=<clave>` | Daniel | Hecho | Admin `admin` creado y login verificado |
 | 6 | `npm run verify` | Daniel | Hecho | 0 fallos; V-01 y V-03 toleradas |
-| 7 | Políticas de Storage por rol | Daniel | Parcial | 3 buckets y políticas versionados; falta probarlas con usuarios |
+| 7 | Políticas de Storage por rol | Daniel | Hecho | 3 buckets privados; `check:storage` 32/32 con `anon`, `VECINO`, `CONTADOR` y `ADMIN` |
 | 8 | Crear proyecto Vercel, variables y deploy | Daniel | Pendiente | URL con `/`, `/login` y `/api/health` |
 | 9 | Verificar cron diario de `/api/health` | Daniel | Pendiente | Ejecución registrada en logs |
 | 10 | Crear cuentas vecinales (101) | Daniel | Hecho | `npm run provision:aptos`; claves en `documentacion/data/personal/` |
-| 11 | Prueba E2E de auth y Storage RLS | Daniel | Pendiente | Runbook completo y evidencia registrada |
+| 11 | Prueba E2E de auth y Storage RLS | Daniel | Parcial | Storage 32/32; falta el flujo de auth en navegador |
 | 12 | Corregir `v_estado_cuenta` (`security_invoker` y grants) | Daniel | Hecho | Advisor sin `ERROR`; `anon` 401; `VECINO` 0 filas |
 | 13 | Cargar `AUTH_EMAIL_TEMPLATE` y `RESET_IP_SALT` en `.env` local | Daniel | Pendiente | Login local y rate limit operativos |
 
@@ -115,7 +115,7 @@ probada, estados de carga/error y al menos un caso de prueba manual documentado.
 - [x] Seed ejecutado y verificado en la nube (idempotencia incluida).
 - [x] Admin inicial creado con `npm run seed -- --admin-user=admin --admin-password=...`.
 - [ ] Flujo E2E de auth probado en navegador y documentado.
-- [ ] Storage RLS probado con `anon`, `VECINO`, `CONTADOR` y `ADMIN`.
+- [x] Storage RLS probado con `anon`, `VECINO`, `CONTADOR` y `ADMIN`.
 - [ ] `/api/health` responde 200 contra la base.
 - [ ] Deploy en Vercel con variables y cron.
 - [x] Datos base verificados y 101 cuentas vecinales cargadas.
