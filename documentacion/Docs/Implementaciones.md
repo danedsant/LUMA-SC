@@ -4,9 +4,9 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 19/11/2026 |
-| Fase actual | Fase 4 aplicada en Supabase remoto y seguridad corregida; Fase 5 por iniciar |
-| Estado | Auth por apartamento y 101 cuentas vecinales operativas; `v_estado_cuenta`, Storage RLS y `CONTADOR` verificados; faltan E2E de auth en navegador y Vercel |
+| Última actualización | 16/12/2026 |
+| Fase actual | Fase 4 con auth, Storage y E2E cerrados; falta Vercel · Fase 5 por iniciar |
+| Estado | Auth por apartamento y 101 cuentas vecinales operativas; `v_estado_cuenta`, Storage RLS y E2E de auth verificados; falta Vercel |
 | Referencias | [`LUMA.md`](LUMA.md) §3–§13 · [`Pendientes.md`](Pendientes.md) · [`Siguiente-Paso-E2E-Auth-Storage.md`](Siguiente-Paso-E2E-Auth-Storage.md) |
 | Regla | No versionar claves, contraseñas ni datos personales |
 
@@ -15,14 +15,14 @@
 ## 1. Resumen ejecutivo
 
 - La aplicación usa **Next.js 16.4.6**, React 19.3 y Material UI v9.
-- Supabase remoto `sofxlgfmgosnbggcfbdw` tiene **15 migraciones** aplicadas, RLS, vistas con `security_invoker`, triggers y tres buckets privados.
+- Supabase remoto `sofxlgfmgosnbggcfbdw` tiene **16 migraciones** aplicadas, RLS, vistas con `security_invoker`, triggers y tres buckets privados.
 - La base 2026 está importada de forma idempotente: **101 aptos, 100 recibos, 55 cuotas de gas, 5 locales y 19 egresos**.
 - El acceso es por **usuario de apartamento** (`apto11`, `aptopb2`, etc.) o `admin`; no por cédula.
 - Supabase Auth usa un **alias Gmail oculto** definido por `AUTH_EMAIL_TEMPLATE`; no se envían correos.
 - Existen **102 perfiles**: 1 admin y 101 vecinos; **102 usuarios Auth**; 0 alias incorrectos y 0 usuarios `@luma.local`.
 - El primer ingreso exige cambiar la clave y configurar **2 de 12 preguntas de seguridad**.
 - La recuperación automática requiere las 2 respuestas correctas; el administrador puede emitir una clave temporal desde `/panel/claves`.
-- Pendientes inmediatos: prueba E2E de auth en navegador y despliegue en Vercel.
+- Pendientes inmediatos: despliegue en Vercel y operación (respaldo, credenciales, segundo admin).
 
 ---
 
@@ -39,7 +39,8 @@
 | 19/11/2026 | Gate RLS y políticas de administración probados a nivel de base |
 | 19/11/2026 | Corregido el crítico de `v_estado_cuenta`: `security_invoker`, acceso ADMIN/CONTADOR y grants de solo lectura |
 | 14/12/2026 | Storage RLS y `CONTADOR` verificados: 32/32 y vista con 2 filas |
-| Pendiente | E2E de auth en navegador y Vercel |
+| 16/12/2026 | E2E de auth 4.1–4.9 completado; rate limit corregido; `apto11` en primer ingreso; `CONTADOR` temporal eliminada |
+| Pendiente | Despliegue en Vercel |
 
 ---
 
@@ -104,8 +105,9 @@ supabase/
 | `20261119000500_fix_auditoria_perfiles.sql` | Corrige la auditoría de `perfiles` usando `auth_uid` |
 | `20261119000600_fix_v_estado_cuenta_security.sql` | `security_invoker` y acceso financiero solo para ADMIN/CONTADOR/servicio |
 | `20261119000700_fix_v_estado_cuenta_grants.sql` | Revoca privilegios de escritura y deja solo `SELECT` para `authenticated` |
+| `20261216000100_fix_perfil_seguridad_updated_at.sql` | Trigger de `perfil_seguridad` usa `actualizado_en` y `search_path` fijo |
 
-Total: **15 migraciones** (8 base + 7 correctivas).
+Total: **16 migraciones** (8 base + 7 correctivas + 1 fix de trigger).
 
 ### 4.2 Cambios de autenticación
 
@@ -151,7 +153,7 @@ La migración `20261119000400_auth_apto_seguridad.sql` agrega o modifica:
 
 ### 5.3 Recuperación
 
-- `/olvide-clave`: el vecino responde sus 2 preguntas; si ambas son correctas, define una nueva clave.
+- `/olvide-clave`: el vecino responde sus 2 preguntas; si ambas son correctas, define una nueva clave y `/login?cambio=1` muestra la confirmación.
 - `/solicitar-reset`: si no recuerda las respuestas, solicita una clave temporal a la Junta.
 - `/panel/claves`: el administrador revisa solicitudes y emite una clave temporal.
 - La clave temporal obliga a pasar por `/primer-ingreso`.
@@ -166,13 +168,15 @@ La migración `20261119000400_auth_apto_seguridad.sql` agrega o modifica:
 | `CONTADOR` | Solo lectura financiera y de comprobantes |
 | `anon` | Solo contenido público; sin acceso a Storage privado |
 
+La cuenta temporal `aptocontador` se usó para verificar el rol `CONTADOR` y se eliminó el 16/12/2026; el rol queda para la contadora real.
+
 ---
 
 ## 6. Seguridad
 
 - Respuestas de seguridad con **scrypt**, salt individual y comparación `timingSafeEqual`.
 - Normalización de respuestas: mayúsculas, tildes y espacios.
-- Rate limit: **5 fallos en 15 minutos** por usuario e IP.
+- Rate limit: **5 fallos en 15 minutos** por usuario o IP; se corrigió el doble conteo cuando usuario e IP coincidían (commit `8d06a4e`).
 - Bloqueo: **30 minutos** desde el último fallo.
 - Errores de recuperación genéricos para no revelar si el usuario existe.
 - Intentos, solicitudes y resets quedan auditados.
@@ -268,7 +272,7 @@ npm run build
 ### 8.2 Credenciales
 
 - Admin: `documentacion/data/personal/admin-inicial.txt` (ignorado por git).
-- Vecinos: `documentacion/data/personal/credenciales-aptos-*.csv` (ignorado por git).
+- Vecinos: `documentacion/data/personal/credenciales-aptos-*.csv` (ignorado por git). La clave temporal de `apto11` se actualizó el 16/12/2026; hay un respaldo `.bak-2026-12-16T21-15-08-967Z.csv` en la misma carpeta.
 - No pegar estos valores en documentos, issues, chat ni commits.
 - Al cerrar la entrega, moverlos a un gestor de contraseñas y borrar los archivos locales.
 
@@ -283,20 +287,22 @@ npm run build
 | `npm run lint` | 0 errores; 2 warnings preexistentes en `documentacion/scripts/validate-seed.mjs` |
 | `npm run verify` | 0 fallos; V-01 y V-03 toleradas |
 | `npm run check:supabase -- --strict` | 0 errores y 0 advertencias |
-| Migraciones remotas | 15 aplicadas |
+| Migraciones remotas | 16 aplicadas |
 | Conteos | 102 perfiles, 101 vecinos, 102 usuarios Auth |
 | Alias | 0 incorrectos; 0 usuarios `@luma.local` |
 | Gate RLS | `current_rol()` null antes del onboarding; `VECINO` después |
 | RLS de admin | Solicitudes y logs accesibles; `perfil_seguridad` bloqueado para `authenticated` |
 | Auth admin | Login verificado |
 | Cuentas vecinales | 101 creadas; flags correctos |
+| E2E de auth | 4.1–4.9 completados: onboarding, panel, RLS del apto, preguntas, recuperación, solicitud/reset admin, rate limit y limpieza |
+| Rate limit | 5 fallos consecutivos → 6.º intento bloqueado 30 min; sin doble conteo |
 | `v_estado_cuenta` | `security_invoker=true`; `anon` 401; `VECINO` 0 filas; `ADMIN`, `CONTADOR` y `service_role` con filas |
 | Storage RLS | `check:storage` 32/32 con `anon`, `VECINO`, `CONTADOR` y `ADMIN`; borrado de vecino denegado |
+| Limpieza E2E | `apto11` en primer ingreso con clave temporal y CSV actualizado; 1 solicitud, 6 intentos y 4 logs borrados; `aptocontador` y `.env.e2e` eliminados |
 | Advisor de seguridad | 0 hallazgos `ERROR`; quedan advertencias de funciones `SECURITY DEFINER` y `search_path` |
 
 No se ejecutó todavía:
 
-- Prueba E2E de auth en navegador del flujo completo.
 - Despliegue en Vercel ni verificación de `/api/health` contra producción.
 - Restauración de respaldo.
 
@@ -306,10 +312,9 @@ No se ejecutó todavía:
 
 | Riesgo | Mitigación |
 |---|---|
-| No hay prueba E2E del flujo completo | Ejecutar el runbook de siguiente paso antes de Vercel |
+| Auth validada solo en local | Repetir login y RLS en Vercel tras el primer deploy |
 | Vercel sin desplegar | Importar, cargar variables y verificar health/cron |
 | Credenciales en OneDrive | Trasladar a gestor de contraseñas y borrar archivos locales |
-| `AUTH_EMAIL_TEMPLATE` y `RESET_IP_SALT` ausentes en `.env` | Cargarlas antes del E2E local y en Vercel; no versionarlas |
 | Un solo administrador | Crear un segundo admin y documentar recuperación |
 | `service_role` expuesta en un canal inseguro | Rotarla y actualizar `.env`/Vercel |
 | Advertencias de funciones `SECURITY DEFINER` | Mantener `search_path` fijo y revisar `EXECUTE`; no convertirlas a invoker sin rediseñar RLS |
@@ -322,10 +327,10 @@ No se ejecutó todavía:
 
 ## 11. Siguiente paso
 
-La corrección de `v_estado_cuenta` y la matriz de Storage ya están aplicadas y verificadas. El siguiente trabajo está detallado en [`Siguiente-Paso-E2E-Auth-Storage.md`](Siguiente-Paso-E2E-Auth-Storage.md):
+El E2E de auth (4.1–4.9), la limpieza y la matriz de Storage ya están completados. El siguiente trabajo es el despliegue:
 
-1. Ejecutar la prueba E2E de auth con `apto11` en navegador.
-2. Registrar evidencias y limpiar `apto11` y la cuenta `CONTADOR` temporal.
-3. Desplegar en Vercel y verificar `/api/health`.
+1. Importar `danedsant/LUMA-SC` en Vercel con root `.` y Node 22.
+2. Cargar las cinco variables en Production, Preview y Development; configurar Site URL y Redirect URLs en Supabase.
+3. Verificar `/api/health` (200), el cron diario y login/RLS con `ADMIN` y `VECINO`.
 
-La Fase 5 inicia por **Cobranza**, según la decisión del 19/11/2026, una vez cerrados los pendientes de auth y despliegue.
+La Fase 5 inicia por **Cobranza**, según la decisión del 19/11/2026, una vez cerrado el despliegue.

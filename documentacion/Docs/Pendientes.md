@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha | 19/11/2026 |
-| Fase | 4 aplicada en Supabase remoto y verificada · 5 por iniciar |
+| Fecha | 16/12/2026 |
+| Fase | Fase 4 con auth, Storage y E2E cerrados; falta Vercel · 5 por iniciar |
 | Referencia | [`Implementaciones.md`](Implementaciones.md) · [`Siguiente-Paso-E2E-Auth-Storage.md`](Siguiente-Paso-E2E-Auth-Storage.md) · [`LUMA.md`](LUMA.md) §13 |
 | Regla | Nada de datos personales ni claves en el repo |
 
@@ -13,13 +13,15 @@
 - Claves anon y service válidas; `npm run check:supabase -- --strict` con 0 errores y 0 advertencias.
 - Auth: Email activo, registro público desactivado y autoconfirmación activa.
 - Buckets privados `comprobantes`, `fotos-averias` y `anuncios` presentes.
-- Migraciones aplicadas en remoto (8 base + 7 correctivas); tablas, vistas, RLS y triggers activos.
+- Migraciones aplicadas en remoto: 16 (8 base + 7 correctivas + fix de trigger `perfil_seguridad`); tablas, vistas, RLS y triggers activos.
 - Seed idempotente ejecutado dos veces: 101 aptos, 100 recibos, 55 cuotas de gas, 5 locales y 19 egresos.
 - `npm run verify` en OK: 0 fallos y 2 advertencias toleradas (V-01 y V-03).
 - Auth por apartamento: admin y 101 cuentas creados; gate RLS probado a nivel de base.
 - `v_estado_cuenta` corregida: `security_invoker`, solo ADMIN/CONTADOR/servicio, `anon` denegado y advisor sin `ERROR`.
+- E2E de auth completado (4.1–4.9): onboarding, recuperación, reset admin, rate limit y limpieza; `apto11` en primer ingreso con clave temporal y CSV actualizado.
+- Storage RLS 32/32; cuenta `CONTADOR` temporal verificada y eliminada (0 perfiles `CONTADOR`).
 - Vercel no importado; cron solo definido en `vercel.json`.
-- Siguiente paso inmediato: [`Siguiente-Paso-E2E-Auth-Storage.md`](Siguiente-Paso-E2E-Auth-Storage.md).
+- Siguiente paso inmediato: desplegar en Vercel y verificar `/api/health` y el cron.
 
 ## 1. Ruta crítica (bloquea el piloto)
 
@@ -28,16 +30,16 @@
 | 1 | Crear proyecto Supabase | Daniel | Hecho | Proyecto activo y `project-ref` anotado |
 | 2 | Cargar claves y corregir URL base en `.env.local`/`.env` | Daniel | Hecho | `npm run check:supabase` sin errores |
 | 3 | `npx supabase login` + `link --project-ref sofxlgfmgosnbggcfbdw` | Daniel | Hecho | `supabase/.temp/project-ref` creado |
-| 4 | `npm run db:push` | Daniel | Hecho | 15 migraciones aplicadas sin error |
+| 4 | `npm run db:push` | Daniel | Hecho | 16 migraciones aplicadas sin error |
 | 5 | `npm run seed -- --admin-user=admin --admin-password=<clave>` | Daniel | Hecho | Admin `admin` creado y login verificado |
 | 6 | `npm run verify` | Daniel | Hecho | 0 fallos; V-01 y V-03 toleradas |
 | 7 | Políticas de Storage por rol | Daniel | Hecho | 3 buckets privados; `check:storage` 32/32 con `anon`, `VECINO`, `CONTADOR` y `ADMIN` |
 | 8 | Crear proyecto Vercel, variables y deploy | Daniel | Pendiente | URL con `/`, `/login` y `/api/health` |
 | 9 | Verificar cron diario de `/api/health` | Daniel | Pendiente | Ejecución registrada en logs |
 | 10 | Crear cuentas vecinales (101) | Daniel | Hecho | `npm run provision:aptos`; claves en `documentacion/data/personal/` |
-| 11 | Prueba E2E de auth y Storage RLS | Daniel | Parcial | Storage 32/32; falta el flujo de auth en navegador |
+| 11 | Prueba E2E de auth y Storage RLS | Daniel | Hecho | Storage 32/32 y flujo de auth 4.1–4.9 completados |
 | 12 | Corregir `v_estado_cuenta` (`security_invoker` y grants) | Daniel | Hecho | Advisor sin `ERROR`; `anon` 401; `VECINO` 0 filas |
-| 13 | Cargar `AUTH_EMAIL_TEMPLATE` y `RESET_IP_SALT` en `.env` local | Daniel | Pendiente | Login local y rate limit operativos |
+| 13 | Cargar `AUTH_EMAIL_TEMPLATE` y `RESET_IP_SALT` en `.env` local | Daniel | Hecho | Login local y rate limit operativos |
 
 Guía: [`Checklist.md`](Checklist.md).
 Verificación rápida: `npm run check:supabase` (usa `--strict` cuando las tablas ya existan).
@@ -114,7 +116,7 @@ probada, estados de carga/error y al menos un caso de prueba manual documentado.
 - [x] `v_estado_cuenta` corregida y advisor de seguridad sin `ERROR`.
 - [x] Seed ejecutado y verificado en la nube (idempotencia incluida).
 - [x] Admin inicial creado con `npm run seed -- --admin-user=admin --admin-password=...`.
-- [ ] Flujo E2E de auth probado en navegador y documentado.
+- [x] Flujo E2E de auth probado en navegador y documentado (4.1–4.9).
 - [x] Storage RLS probado con `anon`, `VECINO`, `CONTADOR` y `ADMIN`.
 - [ ] `/api/health` responde 200 contra la base.
 - [ ] Deploy en Vercel con variables y cron.
@@ -124,7 +126,7 @@ probada, estados de carga/error y al menos un caso de prueba manual documentado.
 
 | Riesgo | Mitigación |
 |---|---|
-| Auth sin prueba E2E en navegador | Ejecutar el runbook y registrar evidencia antes de Vercel |
+| Auth validada solo en local | Repetir login y RLS en Vercel tras el primer deploy |
 | Credenciales en OneDrive | Moverlas a un gestor de contraseñas y borrar los archivos locales |
 | Migraciones nuevas sin aplicar | Usar `npm run db:push` (ya incluye `--remote`) y revisar el historial |
 | Clave de servicio con alcance limitado | Repetir `check:supabase`; si falla, usar `service_role` legacy |
@@ -132,7 +134,6 @@ probada, estados de carga/error y al menos un caso de prueba manual documentado.
 | Reporte público de morosos sin base legal | Mantenerlo deshabilitado hasta P-40 |
 | Advertencias de `SECURITY DEFINER` y `search_path` | Revisar `EXECUTE`, fijar `search_path` y documentar las excepciones |
 | Protección de contraseñas filtradas desactivada | Activar Leaked Password Protection en Auth |
-| `AUTH_EMAIL_TEMPLATE` y `RESET_IP_SALT` ausentes en `.env` | Cargarlas antes del E2E local y en Vercel; no versionarlas |
 | Diferencias de centavos | Tolerancias documentadas y verificador reproducible |
 | Dependencia de un solo administrador | Crear al menos dos admins y documentar recuperación |
 | Repo en OneDrive sincronizado desde dos equipos | Revisar `git status` antes de editar o commitear |
@@ -145,7 +146,7 @@ probada, estados de carga/error y al menos un caso de prueba manual documentado.
 - [x] Gate RLS probado: `current_rol()` nulo antes del primer ingreso y `VECINO` después.
 - [x] Alias `+apto11` aceptado por Supabase Auth; sin usuarios `@luma.local`.
 - [x] `/panel/seguridad` permite al vecino actualizar sus preguntas.
-- [ ] Ejecutar [`Siguiente-Paso-E2E-Auth-Storage.md`](Siguiente-Paso-E2E-Auth-Storage.md): onboarding, recuperación, reset admin, rate limit y Storage RLS.
+- [x] Ejecutar [`Siguiente-Paso-E2E-Auth-Storage.md`](Siguiente-Paso-E2E-Auth-Storage.md): onboarding, recuperación, reset admin, rate limit y Storage RLS. *(Completado el 16/12/2026; ver Checklist §3 y §7.)*
 - [ ] Entregar credenciales por canal privado y trasladarlas a un gestor de contraseñas.
 - [ ] Probar el flujo desplegado en Vercel.
 - [ ] Crear un segundo administrador y documentar la recuperación.

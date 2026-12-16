@@ -5,10 +5,12 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 19/11/2026 |
-| Estado | Pendiente de ejecución |
+| Estado | Completado el 16/12/2026 (evidencia en [`Checklist.md`](Checklist.md) §3 y §7) |
 | Responsable | Daniel / equipo LUMA |
 | Referencias | [`Implementaciones.md`](Implementaciones.md) · [`Pendientes.md`](Pendientes.md) · [`Checklist.md`](Checklist.md) |
 | Regla | No pegar claves, contraseñas ni datos personales en este documento |
+
+> **Ejecutado el 16/12/2026.** Las casillas se conservan como guía del procedimiento; el resultado consolidado está en [`Checklist.md`](Checklist.md) §3 y §7.
 
 ---
 
@@ -21,7 +23,7 @@
 
 ## 2. Precondiciones
 
-- [ ] Proyecto Supabase remoto activo y 15 migraciones aplicadas.
+- [ ] Proyecto Supabase remoto activo y 16 migraciones aplicadas.
 - [ ] `npm run check:supabase -- --strict` con 0 errores y 0 advertencias.
 - [ ] App local levantada con `npm run dev`.
 - [ ] Variables `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `AUTH_EMAIL_TEMPLATE` y `RESET_IP_SALT` cargadas.
@@ -137,13 +139,13 @@ No bloquear `apto11` durante el resto de la prueba. Usar una cuenta de prueba ad
 
 ### 4.9 Limpieza de auth
 
-- [ ] Resetear `apto11` a una clave temporal nueva.
-- [ ] Dejar `apto11` en estado de primer ingreso.
-- [ ] Actualizar su fila en el CSV de credenciales.
-- [ ] Eliminar la cuenta `CONTADOR` temporal con `npm run provision:contador -- --cleanup`.
-- [ ] Eliminar solicitudes de prueba que no deban quedar en la bandeja.
-- [ ] Conservar los logs de auditoría necesarios como evidencia.
-- [ ] Confirmar que no quedaron cuentas de prueba adicionales.
+- [x] Resetear `apto11` a una clave temporal nueva.
+- [x] Dejar `apto11` en estado de primer ingreso.
+- [x] Actualizar su fila en el CSV de credenciales.
+- [x] Eliminar la cuenta `CONTADOR` temporal con `npm run provision:contador -- --cleanup`.
+- [x] Eliminar solicitudes de prueba que no deban quedar en la bandeja.
+- [x] Conservar los logs de auditoría necesarios como evidencia.
+- [x] Confirmar que no quedaron cuentas de prueba adicionales.
 
 ---
 
