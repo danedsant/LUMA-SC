@@ -18,7 +18,16 @@ export const metadata: Metadata = {
   title: "Acceso | LUMA",
 };
 
-export default function LoginPage() {
+type Props = {
+  searchParams: Promise<{ cambio?: string | string[] }>;
+};
+
+export default async function LoginPage({ searchParams }: Props) {
+  const params = await searchParams;
+  const cambio = Array.isArray(params.cambio)
+    ? params.cambio[0]
+    : params.cambio;
+
   return (
     <Box
       component="main"
@@ -48,6 +57,13 @@ export default function LoginPage() {
                   configurar tus preguntas de seguridad.
                 </Typography>
               </Stack>
+
+              {cambio === "1" ? (
+                <Alert severity="success">
+                  Tu contraseña se cambió correctamente. Ya puedes iniciar
+                  sesión con la nueva.
+                </Alert>
+              ) : null}
 
               {isSupabaseConfigured ? (
                 <LoginForm />

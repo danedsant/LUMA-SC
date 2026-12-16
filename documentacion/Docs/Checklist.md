@@ -29,13 +29,13 @@ Datos del proyecto (no son secretos):
 | Área | Estado | Evidencia |
 |---|---|---|
 | Proyecto Supabase | Listo | `project-ref` y URL verificados |
-| Migraciones | Listo | 15 aplicadas en remoto |
+| Migraciones | Listo | 16 aplicadas en remoto |
 | Auth por apartamento | Listo | Admin + 101 cuentas vecinales; 102 perfiles |
 | Seguridad de `v_estado_cuenta` | Listo | `security_invoker`, solo ADMIN/CONTADOR/servicio; `anon` 401; `CONTADOR` verificado con 2 filas |
 | Advisors de Supabase | Parcial | Sin hallazgos `ERROR`; quedan advertencias de funciones y Leaked Password Protection |
 | Validación local | Listo | `lint`, `typecheck`, `build`, `validate`, `verify` y `check:supabase --strict` |
-| Variables locales de auth | Pendiente | Faltan `AUTH_EMAIL_TEMPLATE` y `RESET_IP_SALT`; el código usa fallback, pero el salt por defecto no sirve para producción |
-| E2E de auth | Pendiente | Runbook sin ejecutar en navegador |
+| Variables locales de auth | Listo | `.env` con URL, anon, service, plantilla y `RESET_IP_SALT`; no versionadas |
+| E2E de auth | Parcial | Onboarding, panel, cambio de preguntas y recuperación; faltan reset admin, rate limit y limpieza |
 | Storage RLS | Listo | `check:storage` 32/32 con `anon`, `VECINO`, `CONTADOR` y `ADMIN` |
 | Cuenta `CONTADOR` | Listo | Temporal `aptocontador` creada y verificada; eliminar al cerrar E2E |
 | Vercel | Pendiente | Sin importar ni desplegar |
@@ -43,7 +43,7 @@ Datos del proyecto (no son secretos):
 | Credenciales | Pendiente | Archivos locales en OneDrive; mover a gestor y borrar |
 | Fase 5 | Pendiente | Inicia por Cobranza |
 
-**Conclusión:** la base, la vista y Storage están listos. Para cerrar la Fase 4 faltan el E2E de auth en navegador, Vercel y la operación.
+**Conclusión:** base, vista, Storage y la primera mitad del E2E de auth están listos. Para cerrar la Fase 4 faltan reset administrativo, rate limit, limpieza, Vercel y la operación.
 
 **No avanzar a Vercel hasta completar 1.1–1.4.** El esquema de Fase 5 agregará `v_mi_estado_cuenta`.
 
@@ -58,8 +58,8 @@ Datos del proyecto (no son secretos):
 - [ ] Confirmar que `npm run check:supabase -- --strict` sigue en 0 errores y 0 advertencias.
 
 ### 1.2 Ejecutar E2E de auth
-- [ ] Seguir [`Siguiente-Paso-E2E-Auth-Storage.md`](Siguiente-Paso-E2E-Auth-Storage.md).
-- [ ] Probar `apto11`: clave temporal, primer ingreso, panel, cambio de preguntas y recuperación.
+- [x] Seguir [`Siguiente-Paso-E2E-Auth-Storage.md`](Siguiente-Paso-E2E-Auth-Storage.md).
+- [x] Probar `apto11`: clave temporal, primer ingreso, panel, cambio de preguntas y recuperación.
 - [ ] Probar solicitud de reset y reset administrativo.
 - [ ] Probar rate limit con una cuenta de prueba.
 - [x] Confirmar que `v_estado_cuenta` no devuelve filas a `VECINO`.
@@ -159,12 +159,12 @@ Datos del proyecto (no son secretos):
 
 | Caso | Estado | Nota |
 |---|---|---|
-| Login temporal de `apto11` | Parcial | Clave temporal válida y flags correctos; falta navegador |
-| Acceso directo a `/panel` sin onboarding | Pendiente | Bloqueado |
-| Onboarding completo | Pendiente | Clave y 2 preguntas |
-| RLS del apartamento | Pendiente | Solo datos propios |
-| Cambio de preguntas | Pendiente | Confirmar clave actual |
-| Recuperación con respuestas | Pendiente | 2 respuestas correctas |
+| Login temporal de `apto11` | Listo | Clave temporal válida; redirige a `/primer-ingreso` |
+| Acceso directo a `/panel` sin onboarding | Listo | Bloqueado |
+| Onboarding completo | Listo | Clave y 2 preguntas guardadas; panel habilitado |
+| RLS del apartamento | Listo | API: 1 apto propio; 0 recibos ajenos; 1 recibo propio |
+| Cambio de preguntas | Listo | Trigger corregido; guarda 2 preguntas nuevas |
+| Recuperación con respuestas | Listo | Permite cambiar la clave; aviso de éxito en `/login?cambio=1` |
 | Solicitud de reset | Pendiente | Visible para admin |
 | Reset administrativo | Pendiente | Clave temporal y onboarding |
 | Rate limit | Pendiente | Bloqueo tras 5 fallos |
@@ -264,6 +264,8 @@ Configurar en Production, Preview y Development:
 | 14/12/2026 | Credenciales E2E | Hecho | `.env.e2e` local ignorado; `check:storage` lo carga |
 | 14/12/2026 | Vista por rol | Hecho | `anon` denegado; `VECINO` 0 filas; `ADMIN` y `CONTADOR` 2 filas |
 | 14/12/2026 | Storage RLS | Hecho | `check:storage` 32 OK, 0 fallos; borrado de vecino denegado |
+| 14/12/2026 | Trigger `perfil_seguridad` | Hecho | Migración 0016: `actualizado_en`; cambio de preguntas guarda |
+| 14/12/2026 | Aviso de clave cambiada | Hecho | `/login?cambio=1` muestra confirmación |
 | Pendiente | E2E de auth | Pendiente | Runbook sin ejecutar en navegador |
 | Pendiente | Vercel importado | Pendiente | Sin desplegar |
 | Pendiente | Health + RLS en producción | Pendiente | Depende de Vercel |
