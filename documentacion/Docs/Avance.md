@@ -36,6 +36,7 @@
 | [`Preguntas y Dudas.md`](<Preguntas y Dudas.md>) | ✅ Consolidado | 52 preguntas + V-01 a V-10; sin bloqueantes para modelar (P-40 bloquea publicar morosos) |
 | [`Implementaciones.md`](Implementaciones.md) | ✅ Vigente | Estado técnico consolidado de fases 3 y 4, auth, verificaciones y riesgos |
 | [`Siguiente-Paso-E2E-Auth-Storage.md`](Siguiente-Paso-E2E-Auth-Storage.md) | ✅ Completado | Runbook E2E de auth y Storage RLS ejecutado (4.1–4.9) |
+| [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md) | 🔜 Runbook | Despliegue paso a paso en Vercel, variables, Auth URLs, verificación y rollback |
 | [`Implementacion-2026-11-16.md`](Implementacion-2026-11-16.md) | 📚 Histórico | Base 2026 congelada, validador sin errores y repo versionado |
 | [`Implementacion-Fase-4.md`](Implementacion-Fase-4.md) | 📚 Histórico | Scaffold Next.js 16, migraciones Supabase, RLS, importador y verificador |
 | [`Pendientes.md`](Pendientes.md) | 🔜 Tablero | Pendientes manuales, datos faltantes y deuda técnica priorizada |
@@ -163,7 +164,7 @@ Una **aplicación web responsive** que reemplaza el manejo manual en Excel y los
 3. ✅ Proyecto Supabase vinculado, `npm run db:push` y `db:types` ejecutados; 16 migraciones con RLS, vistas con `security_invoker` y auditoría.
 4. ✅ `npm run seed` idempotente y `npm run verify` OK (V-01/V-03 toleradas). Admin inicial y 101 cuentas vecinales creados.
 5. ✅ E2E de auth 4.1–4.9 completado con `apto11` (onboarding, recuperación, reset, rate limit y limpieza); Storage 32/32.
-6. ⬜ Desplegar en Vercel, cargar variables y verificar `/api/health` y el cron diario.
+6. ⬜ Desplegar en Vercel siguiendo [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md); cargar variables y verificar `/api/health` y el cron diario.
 7. Cargar `personas.csv`, los 3 aptos de gas y el apto 67 cuando la Junta entregue esos datos (V-02, V-03, V-05).
 8. Implementar por dependencias: padrón → cobranza → gas → locales → egresos → cartelera/averías → reportes (Fase 5), iniciando por Cobranza.
 9. Ejecutar el mes de operación en paralelo con Excel y el traspaso de cuentas (D-18, D-20).

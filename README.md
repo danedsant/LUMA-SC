@@ -139,10 +139,11 @@ documentacion/    Docs, datos y validador de la Fase 3
 
 ## Despliegue
 
-Antes de Vercel, ejecuta [`documentacion/Docs/Siguiente-Paso-E2E-Auth-Storage.md`](documentacion/Docs/Siguiente-Paso-E2E-Auth-Storage.md)
-para cerrar auth y Storage RLS. Luego sigue
-[`documentacion/Docs/Checklist.md`](documentacion/Docs/Checklist.md)
-para crear las cuentas, cargar variables en Vercel y verificar el despliegue.
+El E2E de auth y Storage RLS ya fue ejecutado (ver [`documentacion/Docs/Siguiente-Paso-E2E-Auth-Storage.md`](documentacion/Docs/Siguiente-Paso-E2E-Auth-Storage.md)).
+El siguiente paso es el despliegue en Vercel: sigue paso a paso
+[`documentacion/Docs/Siguiente-Paso-Vercel.md`](documentacion/Docs/Siguiente-Paso-Vercel.md)
+y registra la evidencia en
+[`documentacion/Docs/Checklist.md`](documentacion/Docs/Checklist.md).
 
 Variables requeridas en Vercel: `NEXT_PUBLIC_SUPABASE_URL`,
 `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,

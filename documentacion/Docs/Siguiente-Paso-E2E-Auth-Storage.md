@@ -33,7 +33,7 @@
 - [ ] Buckets `comprobantes`, `fotos-averias` y `anuncios` privados.
 - [ ] Cuenta `CONTADOR` de prueba disponible o creada para esta sesión.
 
-> **Variables locales:** el `.env` actual no contiene `AUTH_EMAIL_TEMPLATE` ni `RESET_IP_SALT`; cargarlas antes de probar login y rate limit. No versionarlas.
+> **Variables locales:** las cinco variables ya están cargadas en `.env`; no versionarlas ni pegarlas en documentos.
 
 > **Cuenta `CONTADOR`:** hoy no hay una cuenta de contador en producción. Crear una temporal con service role, asignarle un perfil `CONTADOR` y eliminarla al final. No usar datos reales de la contadora.
 
@@ -288,6 +288,6 @@ Registrar en esta tabla:
 ## 8. Después de cerrar
 
 1. Actualizar [`Pendientes.md`](Pendientes.md) y [`Implementaciones.md`](Implementaciones.md).
-2. Desplegar en Vercel con las variables completas.
+2. Desplegar en Vercel siguiendo [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md) con las variables completas.
 3. Verificar `/api/health` y el cron diario.
 4. Iniciar Fase 5 por Cobranza.

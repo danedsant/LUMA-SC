@@ -11,7 +11,7 @@
 | Costo | $0 (planes Free/Hobby) |
 | Decisión | D-18 (cuentas a nombre de los estudiantes con traspaso final) |
 | Estado técnico | [`Implementaciones.md`](Implementaciones.md) |
-| Siguiente paso | Vercel (§1.5 y §5) |
+| Siguiente paso | [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md) (§1.5 y §5) |
 
 Datos del proyecto (no son secretos):
 
@@ -81,6 +81,7 @@ Datos del proyecto (no son secretos):
 - [x] Borrar todos los archivos con prefijo de prueba.
 
 ### 1.5 Desplegar en Vercel
+Seguir paso a paso [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md).
 - [ ] Importar `danedsant/LUMA-SC` con root directory `.`.
 - [ ] Configurar Node 22 y `npm run build`.
 - [ ] Cargar las cinco variables en Production, Preview y Development.
@@ -197,6 +198,8 @@ Resultado: el vecino solo opera en su carpeta, puede leer `anuncios`, `CONTADOR`
 
 ## 5. Vercel — pendientes
 
+**Runbook:** [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md) (paso a paso, variables, verificación y rollback).
+
 ### Cuenta y proyecto
 - [ ] Crear cuenta con GitHub (plan Hobby).
 - [ ] Importar `danedsant/LUMA-SC`.
@@ -216,7 +219,7 @@ Configurar en Production, Preview y Development:
 - [ ] Desactivar Deployment Protection para el dominio público.
 - [ ] Verificar `vercel.json` y el cron diario.
 - [ ] Verificar `GET /api/health` → 200.
-- [ ] Probar login y RLS con `ADMIN`, `VECINO` y `CONTADOR`.
+- [ ] Probar login y RLS con `ADMIN`, `VECINO` y `CONTADOR`. *(El `CONTADOR` temporal se crea, prueba y elimina en el runbook; la cuenta real de la contadora queda pendiente de los datos de la Junta.)*
 
 ### Traspaso
 - [ ] Documentar que Hobby no es para uso comercial; plan B: Cloudflare Pages.

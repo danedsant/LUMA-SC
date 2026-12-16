@@ -4,7 +4,7 @@
 |---|---|
 | Fecha | 16/12/2026 |
 | Fase | Fase 4 con auth, Storage y E2E cerrados; falta Vercel · 5 por iniciar |
-| Referencia | [`Implementaciones.md`](Implementaciones.md) · [`Siguiente-Paso-E2E-Auth-Storage.md`](Siguiente-Paso-E2E-Auth-Storage.md) · [`LUMA.md`](LUMA.md) §13 |
+| Referencia | [`Implementaciones.md`](Implementaciones.md) · [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md) · [`LUMA.md`](LUMA.md) §13 |
 | Regla | Nada de datos personales ni claves en el repo |
 
 ## 0. Estado verificado (19/11/2026)
@@ -21,7 +21,7 @@
 - E2E de auth completado (4.1–4.9): onboarding, recuperación, reset admin, rate limit y limpieza; `apto11` en primer ingreso con clave temporal y CSV actualizado.
 - Storage RLS 32/32; cuenta `CONTADOR` temporal verificada y eliminada (0 perfiles `CONTADOR`).
 - Vercel no importado; cron solo definido en `vercel.json`.
-- Siguiente paso inmediato: desplegar en Vercel y verificar `/api/health` y el cron.
+- Siguiente paso inmediato: desplegar en Vercel siguiendo [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md) y verificar `/api/health` y el cron.
 
 ## 1. Ruta crítica (bloquea el piloto)
 
@@ -34,7 +34,7 @@
 | 5 | `npm run seed -- --admin-user=admin --admin-password=<clave>` | Daniel | Hecho | Admin `admin` creado y login verificado |
 | 6 | `npm run verify` | Daniel | Hecho | 0 fallos; V-01 y V-03 toleradas |
 | 7 | Políticas de Storage por rol | Daniel | Hecho | 3 buckets privados; `check:storage` 32/32 con `anon`, `VECINO`, `CONTADOR` y `ADMIN` |
-| 8 | Crear proyecto Vercel, variables y deploy | Daniel | Pendiente | URL con `/`, `/login` y `/api/health` |
+| 8 | Crear proyecto Vercel, variables y deploy | Daniel | Pendiente | URL con `/`, `/login` y `/api/health`; seguir [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md) |
 | 9 | Verificar cron diario de `/api/health` | Daniel | Pendiente | Ejecución registrada en logs |
 | 10 | Crear cuentas vecinales (101) | Daniel | Hecho | `npm run provision:aptos`; claves en `documentacion/data/personal/` |
 | 11 | Prueba E2E de auth y Storage RLS | Daniel | Hecho | Storage 32/32 y flujo de auth 4.1–4.9 completados |
@@ -149,4 +149,5 @@ probada, estados de carga/error y al menos un caso de prueba manual documentado.
 - [x] Ejecutar [`Siguiente-Paso-E2E-Auth-Storage.md`](Siguiente-Paso-E2E-Auth-Storage.md): onboarding, recuperación, reset admin, rate limit y Storage RLS. *(Completado el 16/12/2026; ver Checklist §3 y §7.)*
 - [ ] Entregar credenciales por canal privado y trasladarlas a un gestor de contraseñas.
 - [ ] Probar el flujo desplegado en Vercel.
+- [ ] Crear la cuenta `CONTADOR` real cuando la Junta entregue los datos de la contadora. *(La prueba temporal de producción se crea y elimina en el runbook; no reemplaza esta cuenta.)*
 - [ ] Crear un segundo administrador y documentar la recuperación.

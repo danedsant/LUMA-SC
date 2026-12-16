@@ -7,7 +7,7 @@
 | Última actualización | 16/12/2026 |
 | Fase actual | Fase 4 con auth, Storage y E2E cerrados; falta Vercel · Fase 5 por iniciar |
 | Estado | Auth por apartamento y 101 cuentas vecinales operativas; `v_estado_cuenta`, Storage RLS y E2E de auth verificados; falta Vercel |
-| Referencias | [`LUMA.md`](LUMA.md) §3–§13 · [`Pendientes.md`](Pendientes.md) · [`Siguiente-Paso-E2E-Auth-Storage.md`](Siguiente-Paso-E2E-Auth-Storage.md) |
+| Referencias | [`LUMA.md`](LUMA.md) §3–§13 · [`Pendientes.md`](Pendientes.md) · [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md) |
 | Regla | No versionar claves, contraseñas ni datos personales |
 
 ---
@@ -327,10 +327,11 @@ No se ejecutó todavía:
 
 ## 11. Siguiente paso
 
-El E2E de auth (4.1–4.9), la limpieza y la matriz de Storage ya están completados. El siguiente trabajo es el despliegue:
+El E2E de auth (4.1–4.9), la limpieza y la matriz de Storage ya están completados. El siguiente trabajo es el despliegue, detallado paso a paso en [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md):
 
 1. Importar `danedsant/LUMA-SC` en Vercel con root `.` y Node 22.
 2. Cargar las cinco variables en Production, Preview y Development; configurar Site URL y Redirect URLs en Supabase.
-3. Verificar `/api/health` (200), el cron diario y login/RLS con `ADMIN` y `VECINO`.
+3. Verificar `/api/health` (200 con `db: "ok"`), el cron diario y login/RLS con `ADMIN`, `VECINO` y `CONTADOR` temporal.
+4. La cuenta `CONTADOR` real queda pendiente de los datos de la contadora; la temporal se elimina al terminar la prueba.
 
 La Fase 5 inicia por **Cobranza**, según la decisión del 19/11/2026, una vez cerrado el despliegue.

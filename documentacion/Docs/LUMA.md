@@ -1,6 +1,6 @@
 # LUMA — Documento maestro del proyecto
 
-> **Documento canónico.** Este archivo contiene la versión consolidada y vigente del alcance, los requisitos, las reglas de negocio, las decisiones, la arquitectura, el modelo de datos y el plan de trabajo. El estado técnico implementado está en [`Implementaciones.md`](Implementaciones.md) y el siguiente paso en [`Siguiente-Paso-E2E-Auth-Storage.md`](Siguiente-Paso-E2E-Auth-Storage.md); los demás documentos de `documentacion/Docs/` se conservan como fuentes de trabajo e insumos históricos.
+> **Documento canónico.** Este archivo contiene la versión consolidada y vigente del alcance, los requisitos, las reglas de negocio, las decisiones, la arquitectura, el modelo de datos y el plan de trabajo. El estado técnico implementado está en [`Implementaciones.md`](Implementaciones.md) y el siguiente paso en [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md); los demás documentos de `documentacion/Docs/` se conservan como fuentes de trabajo e insumos históricos.
 
 | Campo | Valor |
 |---|---|
@@ -764,7 +764,7 @@ erDiagram
 | 1 | Documentos fuente marcados y sin contradicciones | Banners de consolidación y `Avance.md` actualizado | ✅ |
 | 2 | Modelo de datos implementable | ER, diccionario, RLS y reglas monetarias aprobadas | ✅ (en este documento) |
 | 3 | CSV base 2026 + script de validación | Reproduce los cuadres de la sección 12.3 | ✅ Validador con 0 errores y 13 cuadres (16/11/2026); diferencias V-01/V-02/V-03/V-07 toleradas y documentadas; `personas.csv` pendiente por falta de datos |
-| 4 | Scaffold y migraciones | Next.js + Supabase + RLS + Storage | ✅ Scaffold Next.js 16 con MUI v9, 15 migraciones, RLS, vistas con `security_invoker`, auditoría, Storage y verificador; Supabase remoto migrado, admin y 101 cuentas vecinales creados, seed idempotente y `verify` OK (19/11/2026); `v_estado_cuenta` corregida y advisor sin `ERROR`; faltan E2E de auth, Storage RLS y Vercel. Detalle en [`Implementaciones.md`](Implementaciones.md) |
+| 4 | Scaffold y migraciones | Next.js + Supabase + RLS + Storage | ✅ Scaffold Next.js 16 con MUI v9, 16 migraciones, RLS, vistas con `security_invoker`, auditoría, Storage y verificador; Supabase remoto migrado, admin y 101 cuentas vecinales creados, seed idempotente y `verify` OK (19/11/2026); `v_estado_cuenta` corregida y advisor sin `ERROR`; E2E de auth 4.1–4.9 y Storage RLS 32/32 completados (16/12/2026); falta Vercel. Detalle en [`Implementaciones.md`](Implementaciones.md) |
 | 5 | Módulos MVP | Padrón, cobranza, gas, locales, cartelera, averías, reportes | ⬜ |
 | 6 | Piloto en paralelo | Un mes con Excel y sistema; acta de validación | ⬜ |
 | 7 | Despliegue y traspaso | Keep-alive, respaldo probado, manual y cuentas transferidas | ⬜ |
@@ -823,7 +823,8 @@ erDiagram
 | `Preguntas y Dudas.md` | Registro único consolidado: P-01 a P-52, respuestas y V-01 a V-10 | Vigente |
 | `Arquitectura y dudas resueltas.md` | Definición técnica Opción B | Fuente técnica |
 | `Implementaciones.md` | Estado técnico consolidado de las fases 3 y 4, auth y verificaciones | Vigente |
-| `Siguiente-Paso-E2E-Auth-Storage.md` | Runbook de cierre de auth y Storage RLS | Vigente |
+| `Siguiente-Paso-E2E-Auth-Storage.md` | Runbook de cierre de auth y Storage RLS | Completado (16/12/2026) |
+| `Siguiente-Paso-Vercel.md` | Runbook de despliegue en Vercel, variables, verificación y rollback | Vigente |
 | `Avance.md` | Estado del proyecto | Se actualiza como tablero |
 | `documentacion/Docs/Notas/*` | Anteproyecto, reunión y notas crudas | Fuente primaria |
 | `documentacion/Docs/Scaneos/*` | Reportes administrativos | Evidencia |
