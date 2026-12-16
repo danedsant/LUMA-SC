@@ -163,29 +163,34 @@ async function recentFailures(
 
   const userResult = await admin
     .from("intentos_reset")
-    .select("created_at")
+    .select("id, created_at")
     .eq("usuario", usuario)
     .eq("exitoso", false)
     .gte("created_at", lockStart)
     .order("created_at", { ascending: false });
 
   if (userResult.error) throw userResult.error;
-  const timestamps = (userResult.data ?? []).map((row) => row.created_at);
+  const failures = new Map<string, string>();
+  for (const row of userResult.data ?? []) {
+    failures.set(String(row.id), row.created_at);
+  }
 
   if (ipHash) {
     const ipResult = await admin
       .from("intentos_reset")
-      .select("created_at")
+      .select("id, created_at")
       .eq("ip_hash", ipHash)
       .eq("exitoso", false)
       .gte("created_at", lockStart)
       .order("created_at", { ascending: false });
 
     if (ipResult.error) throw ipResult.error;
-    timestamps.push(...(ipResult.data ?? []).map((row) => row.created_at));
+    for (const row of ipResult.data ?? []) {
+      failures.set(String(row.id), row.created_at);
+    }
   }
 
-  return timestamps;
+  return [...failures.values()];
 }
 
 export async function checkResetRateLimit(
