@@ -92,7 +92,11 @@ export async function updateSecurityQuestions(
     if (profileError) {
       return { error: "No se pudieron guardar las preguntas. Inténtalo de nuevo." };
     }
-  } catch {
+  } catch (error) {
+    console.error(
+      "No se pudieron guardar las preguntas de seguridad:",
+      error instanceof Error ? error.message : String(error),
+    );
     return { error: "No se pudieron guardar las preguntas. Inténtalo de nuevo." };
   }
 
