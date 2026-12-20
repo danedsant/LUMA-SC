@@ -5,8 +5,8 @@
 | Campo | Valor |
 |---|---|
 | Última actualización | 20/12/2026 |
-| Fase actual | Fase 4 técnica cerrada y desplegada; operación pendiente · Fase 5 en curso: hardening SQL (migración 17), Cobranza solo lectura (migración 18), registro/aplicación de pagos (migración 19), Padrón y usuarios, Gas (migración 20) y Locales (migración 21) aplicados el 20/12/2026; siguen egresos/conciliación, cartelera/averías y reportes |
-| Estado | App en producción en `https://luma-sc.vercel.app` (commit `24b3c2d`); auth por apartamento y 101 cuentas vecinales operativas; `v_estado_cuenta`, `v_mi_estado_cuenta`, Storage RLS, E2E de auth, `/api/health` y cron verificados; Supabase remoto con 21 migraciones; registro/aplicación atómica de pagos de condominio, padrón (`/panel/padron`), gas (`/panel/gas`) y locales (`/panel/locales`) implementados; Advisors: Security 0 `ERROR` / 5 `WARN` / 2 `INFO` y Performance 0 `ERROR` / 27 `WARN` / 39 `INFO` (sin cambios tras la migración 20; no reconsultados tras la 21) |
+| Fase actual | Fase 4 técnica cerrada y desplegada; operación pendiente · Fase 5 en curso: hardening SQL (migración 17), Cobranza solo lectura (migración 18), registro/aplicación de pagos (migración 19), Padrón y usuarios, Gas (migración 20), Locales (migración 21) e Ingresos, egresos y conciliación (migración 22) aplicados el 20/12/2026; siguen cartelera/averías y reportes |
+| Estado | App en producción en `https://luma-sc.vercel.app` (commit `24b3c2d`; commit del módulo de locales en `main` con deploy automático); auth por apartamento y 101 cuentas vecinales operativas; `v_estado_cuenta`, `v_mi_estado_cuenta`, Storage RLS, E2E de auth, `/api/health` y cron verificados; Supabase remoto con 22 migraciones; registro/aplicación atómica de pagos de condominio, padrón (`/panel/padron`), gas (`/panel/gas`), locales (`/panel/locales`) e ingresos/egresos/conciliación (`/panel/egresos`) implementados; Advisors: Security 0 `ERROR` / 5 `WARN` / 2 `INFO` y Performance 0 `ERROR` / 27 `WARN` / 39 `INFO` (sin cambios tras la migración 20; no reconsultados tras la 21/22) |
 | Referencias | [`LUMA.md`](LUMA.md) §3–§13 · [`Pendientes.md`](Pendientes.md) · [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md) |
 | Regla | No versionar claves, contraseñas ni datos personales |
 
@@ -15,7 +15,7 @@
 ## 1. Resumen ejecutivo
 
 - La aplicación usa **Next.js 16.4.6**, React 19.3 y Material UI v9.
-- Supabase remoto `sofxlgfmgosnbggcfbdw` tiene **21 migraciones** aplicadas, RLS, vistas con `security_invoker`, triggers y tres buckets privados.
+- Supabase remoto `sofxlgfmgosnbggcfbdw` tiene **22 migraciones** aplicadas, RLS, vistas con `security_invoker`, triggers y tres buckets privados.
 - La base 2026 está importada de forma idempotente: **101 aptos, 100 recibos, 55 cuotas de gas, 5 locales y 19 egresos**.
 - El acceso es por **usuario de apartamento** (`apto11`, `aptopb2`, etc.) o `admin`; no por cédula.
 - Supabase Auth usa un **alias Gmail oculto** definido por `AUTH_EMAIL_TEMPLATE`; no se envían correos.
@@ -23,9 +23,10 @@
 - El primer ingreso exige cambiar la clave y configurar **2 de 12 preguntas de seguridad**.
 - La recuperación automática requiere las 2 respuestas correctas; el administrador puede emitir una clave temporal desde `/panel/claves`.
 - Fase 4 técnica cerrada el 17/12/2026: app desplegada y verificada en producción. Pendientes operativos: respaldo restaurado, segundo admin, credenciales en gestor y cuenta `CONTADOR` real.
-- Fase 5 en curso: **hardening SQL (migración 17)**, **Cobranza solo lectura (migración 18)**, **registro/aplicación de pagos de condominio (migración 19)**, **módulo de gas (migración 20)** y **módulo de locales (migración 21)** aplicados el 20/12/2026; siguen egresos/conciliación, cartelera/averías y reportes.
-- El **módulo de locales** (RF-36, RF-37, RF-39 y lado de ingresos de RF-40) usa `locales.cuota_usd`, las RPC `fn_generar_cuotas_locales` y `fn_registrar_pago_local`, la vista `v_locales_reporte` y las rutas `/panel/locales` y `/panel/locales/pagos/nuevo`; RF-38 (egresos de locales) y los egresos/saldo de RF-40 quedan diferidos a egresos/conciliación.
-- El **módulo de gas** (RF-31, RF-32, RF-33, RF-35) usa `aptos.servicio_gas`, las RPC `fn_configurar_periodo_gas`, `fn_generar_cuotas_gas` y `fn_registrar_pago_gas`, la vista `v_gas_reporte` y las rutas `/panel/gas` y `/panel/gas/pagos/nuevo`; RF-34 (pago al proveedor) queda diferido a la iteración de egresos/conciliación.
+- Fase 5 en curso: **hardening SQL (migración 17)**, **Cobranza solo lectura (migración 18)**, **registro/aplicación de pagos de condominio (migración 19)**, **módulo de gas (migración 20)**, **módulo de locales (migración 21)** e **ingresos, egresos y conciliación (migración 22)** aplicados el 20/12/2026; siguen cartelera/averías y reportes.
+- El **módulo de locales** (RF-36, RF-37, RF-39 y lado de ingresos de RF-40) usa `locales.cuota_usd`, las RPC `fn_generar_cuotas_locales` y `fn_registrar_pago_local`, la vista `v_locales_reporte` y las rutas `/panel/locales` y `/panel/locales/pagos/nuevo`; RF-38 y el saldo de RF-40 se completaron en la migración 22.
+- El **módulo de gas** (RF-31, RF-32, RF-33, RF-35) usa `aptos.servicio_gas`, las RPC `fn_configurar_periodo_gas`, `fn_generar_cuotas_gas` y `fn_registrar_pago_gas`, la vista `v_gas_reporte` y las rutas `/panel/gas` y `/panel/gas/pagos/nuevo`; RF-34 (pago al proveedor) se resuelve en la migración 22 vía egresos de la cuenta de gas.
+- El **módulo de ingresos, egresos y conciliación** (RF-41, RF-42, RF-43, RF-47, y RF-34/38/40/44/45) usa las RPC `fn_registrar_egreso`, `fn_registrar_otro_ingreso`, `fn_registrar_movimiento_banco` y `fn_conciliar_movimiento`, las vistas `v_finanzas_reporte` y `v_locales_saldo` y las rutas `/panel/egresos`, `/panel/egresos/nuevo`, `/panel/egresos/otros-ingresos/nuevo` y `/panel/egresos/movimientos/nuevo`; RF-46 y la conciliación por import CSV quedan diferidos.
 - El registro de pagos de condominio usa la RPC atómica `fn_registrar_pago_condominio`, validación Zod, comprobante opcional en bucket privado y la ruta `/panel/cobranza/pagos/nuevo`; `VECINO` ya no puede insertar pagos ni aplicaciones directamente.
 
 ---
@@ -56,6 +57,7 @@
 | 20/12/2026 | Padrón y usuarios: `/panel/padron` para `ADMIN` con CRUD de apartamentos, personas, vínculos persona→apartamento y locales, y activación/desactivación de cuentas; usa RLS existente (`for all` para `ADMIN`); `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` correctos |
 | 20/12/2026 | Módulo de gas: migración 20 (`aptos.servicio_gas`, RPC `fn_configurar_periodo_gas`, `fn_generar_cuotas_gas`, `fn_registrar_pago_gas`, vista `v_gas_reporte`), `src/lib/gas.ts`, `/panel/gas` (`ADMIN`/`CONTADOR` y vista del `VECINO`) y `/panel/gas/pagos/nuevo`; `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` correctos |
 | 20/12/2026 | Módulo de locales: migración 21 (RPC `fn_generar_cuotas_locales`, `fn_registrar_pago_local`, vista `v_locales_reporte`), `src/lib/locales.ts`, `/panel/locales` (`ADMIN`/`CONTADOR`), `/panel/locales/pagos/nuevo` (`ADMIN`), tarjeta en `/panel` y validación de contrato (1 año) en Padrón; `typecheck`, `lint`, `build`, `verify` (`Locales Bs` 119790.84) y `check:supabase --strict` correctos |
+| 20/12/2026 | Ingresos, egresos y conciliación: migración 22 (RPC de egresos, otros ingresos, movimientos y conciliación manual; vistas `v_finanzas_reporte` y `v_locales_saldo`; `idempotency_key` y `saldo_banco`), `src/lib/egresos.ts`, `/panel/egresos` (`ADMIN`/`CONTADOR`), `/panel/egresos/nuevo`, `/panel/egresos/otros-ingresos/nuevo`, `/panel/egresos/movimientos/nuevo` (`ADMIN`) y tarjeta en `/panel`; `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` correctos |
 
 ---
 
@@ -126,8 +128,9 @@ supabase/
 | `20261220000300_cobranza_pagos.sql` | RPC `fn_registrar_pago_condominio`, índice antiduplicados, triggers de validación/sincronización de aplicaciones, revocación de inserción de pagos a `VECINO` |
 | `20261221000100_gas.sql` | `aptos.servicio_gas` + backfill; RPC `fn_configurar_periodo_gas`, `fn_generar_cuotas_gas`, `fn_registrar_pago_gas`; vista `v_gas_reporte` y grants |
 | `20261221000200_locales.sql` | RPC `fn_generar_cuotas_locales`, `fn_registrar_pago_local`; vista `v_locales_reporte` y grants |
+| `20261221000300_egresos.sql` | RPC `fn_registrar_egreso`, `fn_registrar_otro_ingreso`, `fn_registrar_movimiento_banco`, `fn_conciliar_movimiento`; vistas `v_finanzas_reporte` y `v_locales_saldo`; `idempotency_key` y `saldo_banco` y grants |
 
-Total: **21 migraciones** (8 base + 7 correctivas + 1 fix de trigger + 1 hardening de Advisors + 1 vista de estado de cuenta del vecino + 1 registro/aplicación de pagos + 1 módulo de gas + 1 módulo de locales).
+Total: **22 migraciones** (8 base + 7 correctivas + 1 fix de trigger + 1 hardening de Advisors + 1 vista de estado de cuenta del vecino + 1 registro/aplicación de pagos + 1 módulo de gas + 1 módulo de locales + 1 módulo de egresos/conciliación).
 
 ### 4.2 Cambios de autenticación
 
@@ -179,7 +182,18 @@ La migración `20261119000400_auth_apto_seguridad.sql` agrega o modifica:
 - **RF-36/RF-37:** `fn_generar_cuotas_locales(p_periodo_id)` (solo `ADMIN`, `SECURITY INVOKER`, `search_path=''`) valida periodo abierto e inserta una cuota por cada local `activo` tomando `locales.cuota_usd`, de forma idempotente por `(local_id, periodo_id)`. `fn_registrar_pago_local` registra el pago de una cuota única por local (transferencia→`banco`, efectivo→`efectivo`) con idempotencia por clave/hash, bloqueo por clave y por cuota, una aplicación a `cuota_local_id`, y actualiza `cuotas_locales.pagado_usd`, `monto_bs` y `estado` (`parcial`/`pagada`). `cuotas_locales` no tiene columna `clasificacion`: se deriva de `pagos.clasificacion`.
 - **RF-39:** control de vencimiento de contrato en `src/lib/locales.ts` (`estadoContrato`: vigente / por vencer ≤ 60 días / vencido / sin fecha; `pagoVencido` frente al día 5 del periodo) y validación de `contrato_fin` a más de un año en `saveLocal` de `/panel/padron`, con avisos no bloqueantes en el diálogo de local. `/panel/locales` muestra el aviso de contratos vencidos/por vencer y la columna de contrato y límite de pago.
 - **RF-40 (ingresos):** vista `v_locales_reporte` (`security_invoker`) con cuota USD, monto Bs recibido, pagado, pendiente, estado, `fecha_limite_pago = make_date(anio, mes, 5)` y desglose `pagado_banco_bs`/`pagado_efectivo_bs` por `pago_aplicaciones ⋈ pagos` (`concepto='local'`). `/panel/locales` muestra tarjetas resumen (cuotas, total cuota, recaudado banco/efectivo, pendiente), tablas de cuotas y pagos del periodo, y el botón de generación (solo `ADMIN`, periodo abierto). `/panel/locales/pagos/nuevo` permite registrar pagos con comprobante opcional en `comprobantes/{local_id}/{clave}-{hash}.ext`, bloqueando montos que excedan el pendiente. `VECINO` no accede a locales; `CONTADOR` es solo lectura.
-- **Diferido:** **RF-38** (egresos de la cuenta de locales) y la parte de egresos/saldo inicial-final de **RF-40** quedan para el módulo de egresos/conciliación (junto con RF-34 de gas).
+- **Diferido en la 21 y completado en la 22:** **RF-38** (egresos de la cuenta de locales) y el saldo inicial-final de **RF-40** se implementaron en el módulo de egresos/conciliación (migración 22).
+
+### 4.7 Módulo de ingresos, egresos y conciliación (migración 22)
+
+- **RF-41/RF-42/RF-34/RF-38:** `fn_registrar_egreso` (solo `ADMIN`, `SECURITY INVOKER`, `search_path=''`) inserta egresos con `cuenta_origen` (`condominio`/`locales`/`gas`), `imputado_a`, `tipo` (11 categorías), descripción, factura, fecha opcional, monto Bs, tasa opcional y monto USD (derivado de la tasa si se omite, o solo USD para provisiones). Idempotencia por `idempotency_key` (advisory lock). Los egresos de locales usan `cuenta_origen='locales'` y `imputado_a` `cuenta_locales`/`fuera_recibo` (RF-38); los de gas usan `cuenta_origen='gas'` e `imputado_a='cuenta_gas'` (RF-34).
+- **RF-43:** `fn_registrar_otro_ingreso` registra ingresos por `cuenta` y `concepto` con Bs/USD, fecha y referencia, idempotente por clave.
+- **RF-44 (manual) / RF-45:** `fn_registrar_movimiento_banco` registra movimientos del estado de cuenta (monto firmado, opcionalmente vinculado a un pago y con `saldo_banco` de referencia); `fn_conciliar_movimiento` vincula o desvincula un movimiento con un `pago_id`. `/panel/egresos` muestra el resumen de `v_conciliacion` (movimientos sin pago, pagos sin movimiento, monto sin conciliar), la tabla de movimientos y las acciones de vincular/desvincular; el saldo real (RF-45) se toma de la última fila con `saldo_banco`.
+- **RF-47:** vista `v_finanzas_reporte` (`security_invoker`) con ingresos por cuenta (condominio/especial, gas, locales, otros) y egresos por cuenta y por tipo (fijos vs variables), en Bs y USD; `/panel/egresos` muestra el estado financiero mensual, totales y resultado.
+- **RF-40 (cierre):** vista `v_locales_saldo` (`security_invoker`) con ingresos locales (pagos `concepto='local'`), egresos locales (`cuenta_origen='locales'`) y saldo inicial/final acumulado por periodo (window); `/panel/egresos` muestra la tarjeta de saldo de locales.
+- **UI:** `/panel/egresos` (`ADMIN`/`CONTADOR`), `/panel/egresos/nuevo`, `/panel/egresos/otros-ingresos/nuevo` y `/panel/egresos/movimientos/nuevo` (`ADMIN`), con Zod, `requireAdmin`, idempotencia de formularios y tarjeta en `/panel`. `VECINO` sin acceso; `CONTADOR` solo lectura.
+- **Decisión D-C:** los RPC no sobrescriben los snapshots `periodos.egresos_usd_recibo`/`egresos_bs_banco`; se calculan en vistas para evitar doble contabilidad con el seed.
+- **Diferido:** RF-46 (pagos en cuentas personales) y la conciliación por import CSV.
 
 ---
 
@@ -284,6 +298,10 @@ No hay políticas para `anon`; el acceso público queda denegado.
 | `/panel/gas/pagos/nuevo` | `page.tsx`, `pago-gas-form.tsx`, `actions.ts` | Registro de pagos de gas por cuota única con comprobante opcional |
 | `/panel/locales` | `page.tsx`, `locales-admin.tsx`, `locales-period-filter.tsx`, `actions.ts` | Locales: cuotas, contratos (RF-39), pagos del periodo y generación de cuotas (`ADMIN`/`CONTADOR`) |
 | `/panel/locales/pagos/nuevo` | `page.tsx`, `pago-local-form.tsx`, `actions.ts` | Registro de pagos de alquiler de local con comprobante opcional (solo `ADMIN`) |
+| `/panel/egresos` | `page.tsx`, `admin-egresos.tsx`, `period-filter.tsx`, `actions.ts` | Ingresos, egresos y conciliación: estado financiero (RF-47), saldo de locales (RF-40), gas proveedor (RF-34), egresos, otros ingresos y conciliación manual (RF-44/RF-45) (`ADMIN`/`CONTADOR`) |
+| `/panel/egresos/nuevo` | `page.tsx`, `egreso-form.tsx`, `actions.ts` | Registro de egresos por cuenta e imputación (solo `ADMIN`) |
+| `/panel/egresos/otros-ingresos/nuevo` | `page.tsx`, `otro-ingreso-form.tsx`, `actions.ts` | Registro de otros ingresos (solo `ADMIN`) |
+| `/panel/egresos/movimientos/nuevo` | `page.tsx`, `movimiento-form.tsx`, `actions.ts` | Registro de movimientos bancarios y vínculo con pagos (solo `ADMIN`) |
 
 ### 7.3 Scripts
 
@@ -340,11 +358,11 @@ npm run build
 | Comprobación | Resultado |
 |---|---|
 | `npm run typecheck` | Sin errores |
-| `npm run build` | Correcto; incluye login, panel, `/panel/cobranza`, `/panel/cobranza/pagos/nuevo`, `/panel/gas`, `/panel/gas/pagos/nuevo`, `/panel/locales`, `/panel/locales/pagos/nuevo` y `/api/health` |
+| `npm run build` | Correcto; incluye login, panel, `/panel/cobranza`, `/panel/cobranza/pagos/nuevo`, `/panel/gas`, `/panel/gas/pagos/nuevo`, `/panel/locales`, `/panel/locales/pagos/nuevo`, `/panel/egresos`, `/panel/egresos/nuevo`, `/panel/egresos/otros-ingresos/nuevo`, `/panel/egresos/movimientos/nuevo` y `/api/health` |
 | `npm run lint` | 0 errores; 2 warnings preexistentes en `documentacion/scripts/validate-seed.mjs` |
 | `npm run verify` | 0 fallos; V-01 y V-03 toleradas |
 | `npm run check:supabase -- --strict` | 0 errores y 0 advertencias |
-| Migraciones remotas | 21 aplicadas; incluye hardening de Advisors (17), vista `v_mi_estado_cuenta` (18), registro/aplicación de pagos de condominio (19), módulo de gas (20) y módulo de locales (21) del 20/12/2026 |
+| Migraciones remotas | 22 aplicadas; incluye hardening de Advisors (17), vista `v_mi_estado_cuenta` (18), registro/aplicación de pagos de condominio (19), módulo de gas (20), módulo de locales (21) y módulo de egresos/conciliación (22) del 20/12/2026 |
 | Conteos | 102 perfiles, 101 vecinos, 102 usuarios Auth |
 | Alias | 0 incorrectos; 0 usuarios `@luma.local` |
 | Gate RLS | `current_rol()` null antes del onboarding; `VECINO` después |
@@ -360,6 +378,7 @@ npm run build
 | Padrón y usuarios | `/panel/padron` compilada y protegida para `ADMIN`; CRUD de apartamentos (alícuota automática por balcón, cierre de titular previo), personas, vínculos persona→apartamento y locales, más activación/desactivación de cuentas (sin auto-desactivación del propio admin); Server Actions con Zod y RLS `for all` para `ADMIN`; `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` OK |
 | Módulo de gas | Migración 20 aplicada; `aptos.servicio_gas` con backfill de 55 aptos (V-03: 3 sin identificar); RPC `fn_configurar_periodo_gas`, `fn_generar_cuotas_gas` y `fn_registrar_pago_gas` (`SECURITY INVOKER`, `search_path=''`, solo `ADMIN`) y vista `v_gas_reporte` (`security_invoker`); `/panel/gas` y `/panel/gas/pagos/nuevo` compiladas y protegidas por rol/onboarding; `v_gas_reporte` 2026-07: 55 cuotas, 363,00 USD facturados, 323,40 USD pagados y 39,60 USD pendientes; `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` OK |
 | Módulo de locales | Migración 21 aplicada; RPC `fn_generar_cuotas_locales` y `fn_registrar_pago_local` (`SECURITY INVOKER`, `search_path=''`, solo `ADMIN`, `EXECUTE` solo `authenticated`) y vista `v_locales_reporte` (`security_invoker`, con `cuota_local_id`, `fecha_limite_pago` y desglose banco/efectivo); `/panel/locales` (`ADMIN`/`CONTADOR`) y `/panel/locales/pagos/nuevo` (`ADMIN`) compiladas y protegidas por rol; tarjeta en `/panel` y validación de contrato (1 año) en Padrón; `db:push`, `db:types`, `typecheck`, `lint`, `build`, `verify` (`Locales Bs` 119790.84) y `check:supabase --strict` OK; `anon` 401 en la vista y las RPC; `locales`/`cuotas_locales` con RLS solo `ADMIN`/`CONTADOR` |
+| Ingresos, egresos y conciliación | Migración 22 aplicada; RPC `fn_registrar_egreso`, `fn_registrar_otro_ingreso`, `fn_registrar_movimiento_banco` y `fn_conciliar_movimiento` (`SECURITY INVOKER`, `search_path=''`, solo `ADMIN`, `EXECUTE` solo `authenticated`) con `idempotency_key` y `saldo_banco`; vistas `v_finanzas_reporte` y `v_locales_saldo` (`security_invoker`); `/panel/egresos` (`ADMIN`/`CONTADOR`), `/panel/egresos/nuevo`, `/panel/egresos/otros-ingresos/nuevo` y `/panel/egresos/movimientos/nuevo` (`ADMIN`) compiladas y protegidas por rol; `db:push`, `db:types`, `typecheck`, `lint`, `build`, `verify` (0 fallos; `Locales Bs` 119790.84; egresos intactos) y `check:supabase --strict` OK; `anon` 401 en las vistas y RPC; `v_finanzas_reporte` 2026-07 (egresos totales Bs 995.391,42; ingresos gas 219.122,82; locales 119.790,84) y `v_locales_saldo` (ingresos 119.790,84, egresos 67.108,00, saldo final 52.682,84) verificados |
 | Storage RLS | `check:storage` 32/32 con `anon`, `VECINO`, `CONTADOR` y `ADMIN`; borrado de vecino denegado |
 | Limpieza E2E | `apto11` en primer ingreso con clave temporal y CSV actualizado; 1 solicitud, 6 intentos y 4 logs borrados; `aptocontador` y `.env.e2e` eliminados |
 | Vercel | Proyecto `luma-sc`; `https://luma-sc.vercel.app`; commit `24b3c2d`; build Ready; variables en Production, Preview y Development |
@@ -372,7 +391,7 @@ npm run build
 | Advisor de seguridad | 20/12/2026 tras migración 19: 0 `ERROR`, 5 `WARN`, 2 `INFO` (sin cambios frente a 17/18; 4 helpers RLS para `authenticated` y Leaked Password Protection; detalle en [`Pendientes.md`](Pendientes.md) §4.1) |
 | Performance Advisor | 20/12/2026 tras migración 19: 0 `ERROR`, 27 `WARN`, 39 `INFO` (sin cambios; no bloquea el piloto; optimizaciones diferidas a Fase 5 con datos reales, ver [`Pendientes.md`](Pendientes.md) §4.1) |
 | Fase 4 | Técnica cerrada el 17/12/2026 (implementación, despliegue y verificación) |
-| Fase 5 | Hardening SQL (migración 17), Cobranza solo lectura (migración 18), registro/aplicación de pagos de condominio (migración 19), Padrón y usuarios, módulo de Gas (migración 20) y módulo de Locales (migración 21) aplicados el 20/12/2026; siguen egresos/conciliación, cartelera/averías y reportes |
+| Fase 5 | Hardening SQL (migración 17), Cobranza solo lectura (migración 18), registro/aplicación de pagos de condominio (migración 19), Padrón y usuarios, módulo de Gas (migración 20), módulo de Locales (migración 21) y módulo de Ingresos, egresos y conciliación (migración 22) aplicados el 20/12/2026; siguen cartelera/averías y reportes |
 
 Nota: `check:storage` no se reejecutó el 20/12/2026 porque `E2E_VECINO_PASSWORD` ya no está disponible; Storage no fue modificado y la matriz 32/32 del 14/12/2026 sigue vigente.
 
@@ -439,6 +458,13 @@ El **módulo de locales (migración 21)** quedó implementado y aplicado en remo
 3. ✅ `/panel/locales` (`ADMIN`/`CONTADOR`) y `/panel/locales/pagos/nuevo` (`ADMIN`), tarjeta de Locales en `/panel` y validación de contrato (1 año) en `saveLocal` de Padrón.
 4. ✅ `db:push`, `db:types`, `typecheck`, `lint`, `build`, `verify` (`Locales Bs` 119790.84) y `check:supabase --strict` verificados; `anon` 401 en la vista y las RPC. RF-38 y los egresos/saldo de RF-40 quedan diferidos a egresos/conciliación.
 
-Siguen los módulos de Fase 5: egresos/conciliación, cartelera/averías y reportes, según la decisión del 19/11/2026 y del 17/12/2026. Queda además definir la regla de extemporaneidad cuando `fecha_limite` es nula.
+El **módulo de ingresos, egresos y conciliación (migración 22)** quedó implementado y aplicado en remoto el 20/12/2026:
+
+1. ✅ RPC `fn_registrar_egreso`, `fn_registrar_otro_ingreso`, `fn_registrar_movimiento_banco` y `fn_conciliar_movimiento` (`SECURITY INVOKER`, `search_path=''`, solo `ADMIN`, idempotentes por clave) con `idempotency_key` en `egresos`/`otros_ingresos`/`movimientos_banco` y `saldo_banco` para RF-45.
+2. ✅ Vistas `v_finanzas_reporte` (RF-47) y `v_locales_saldo` (cierre RF-40) con `security_invoker`; `v_finanzas_reporte` y `v_locales_saldo` validados sobre 2026-07; `anon` 401 en vistas y RPC.
+3. ✅ `/panel/egresos` (`ADMIN`/`CONTADOR`) con estado financiero, saldo de locales, gas proveedor vs recaudado (RF-34), egresos, otros ingresos y conciliación manual; `/panel/egresos/nuevo`, `/panel/egresos/otros-ingresos/nuevo` y `/panel/egresos/movimientos/nuevo` (`ADMIN`); tarjeta en `/panel`.
+4. ✅ `db:push`, `db:types`, `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` verificados. RF-46 y la conciliación por import CSV quedan diferidos.
+
+Siguen los módulos de Fase 5: cartelera/averías y reportes, según la decisión del 19/11/2026 y del 17/12/2026. Queda además definir la regla de extemporaneidad cuando `fecha_limite` es nula y P-07 (reportes de egresos).
 
 En paralelo queda el cierre operativo (respaldo restaurado, segundo administrador, credenciales en gestor) y la cuenta `CONTADOR` real pendiente de los datos de la contadora.

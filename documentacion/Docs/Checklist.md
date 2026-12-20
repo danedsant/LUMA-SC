@@ -11,7 +11,7 @@
 | Costo | $0 (planes Free/Hobby) |
 | Decisión | D-18 (cuentas a nombre de los estudiantes con traspaso final) |
 | Estado técnico | [`Implementaciones.md`](Implementaciones.md) |
-| Siguiente paso | Fase 5: Cobranza, Padrón, Gas y Locales implementados · Siguen egresos/conciliación, cartelera/averías y reportes · Operación pendiente (§1.6) |
+| Siguiente paso | Fase 5: Cobranza, Padrón, Gas, Locales e Ingresos/egresos/conciliación implementados · Siguen cartelera/averías y reportes · Operación pendiente (§1.6) |
 
 Datos del proyecto (no son secretos):
 
@@ -29,14 +29,15 @@ Datos del proyecto (no son secretos):
 | Área | Estado | Evidencia |
 |---|---|---|
 | Proyecto Supabase | Listo | `project-ref` y URL verificados |
-| Migraciones | Listo | 21 aplicadas en remoto (incluye hardening 17, vista `v_mi_estado_cuenta` 18, registro/aplicación de pagos 19, gas 20 y locales 21 del 20/12/2026) |
+| Migraciones | Listo | 22 aplicadas en remoto (incluye hardening 17, vista `v_mi_estado_cuenta` 18, registro/aplicación de pagos 19, gas 20, locales 21 y egresos/conciliación 22 del 20/12/2026) |
 | Auth por apartamento | Listo | Admin + 101 cuentas vecinales; 102 perfiles |
 | Seguridad de `v_estado_cuenta` | Listo | `security_invoker`, solo ADMIN/CONTADOR/servicio; `anon` 401; `CONTADOR` verificado con 2 filas |
 | Cobranza solo lectura | Listo | Migración 18: `v_mi_estado_cuenta` con `security_invoker` y filtro `current_apto_id()`; `/panel/cobranza` para `ADMIN`/`CONTADOR` y vista propia para `VECINO`; RLS probada (`VECINO` 1 fila propia, 0 ajenas) |
 | Registro/aplicación de pagos | Listo | Migración 19: RPC `fn_registrar_pago_condominio` atómica e idempotente solo `ADMIN`; triggers de validación/sincronización; `/panel/cobranza/pagos/nuevo`; `VECINO` sin inserción directa; pruebas SQL, build y `check:supabase --strict` OK |
 | Padrón y usuarios | Listo | `/panel/padron` solo `ADMIN`: CRUD de apartamentos, personas, vínculos y locales, y activación/desactivación de cuentas; RLS existente; build y `check:supabase --strict` OK |
 | Gas | Listo | Migración 20: `aptos.servicio_gas`, RPC de configuración/generación/pago, vista `v_gas_reporte`, `/panel/gas` (ADMIN/CONTADOR y vista del VECINO) y `/panel/gas/pagos/nuevo`; RF-34 diferido |
-| Locales | Listo | Migración 21: RPC `fn_generar_cuotas_locales`/`fn_registrar_pago_local`, vista `v_locales_reporte`, `/panel/locales` (ADMIN/CONTADOR) y `/panel/locales/pagos/nuevo` (ADMIN), validación de contrato (1 año) en Padrón; `anon` 401 en vista y RPC; RF-38 y egresos/saldo de RF-40 diferidos |
+| Locales | Listo | Migración 21: RPC `fn_generar_cuotas_locales`/`fn_registrar_pago_local`, vista `v_locales_reporte`, `/panel/locales` (ADMIN/CONTADOR) y `/panel/locales/pagos/nuevo` (ADMIN), validación de contrato (1 año) en Padrón; `anon` 401 en vista y RPC; RF-38 y saldo de RF-40 se completaron en la migración 22 |
+| Ingresos, egresos y conciliación | Listo | Migración 22: RPC de egresos, otros ingresos, movimientos y conciliación manual (idempotentes solo ADMIN), vistas `v_finanzas_reporte` (RF-47) y `v_locales_saldo` (cierre RF-40), `/panel/egresos` (ADMIN/CONTADOR) y `/panel/egresos/nuevo`, `/panel/egresos/otros-ingresos/nuevo`, `/panel/egresos/movimientos/nuevo` (ADMIN); incluye RF-34 y RF-38; `anon` 401 en vistas y RPC; RF-46 e import CSV diferidos |
 | Advisors de Supabase | Listo con deuda documentada | 20/12/2026 tras migración 19: Security 0 ERROR, 5 WARN, 2 INFO; Performance 0 ERROR, 27 WARN, 39 INFO (sin cambios). Ver §2.3 y [`Pendientes.md`](Pendientes.md) §4.1 |
 | Validación local | Listo | `lint`, `typecheck`, `build`, `validate`, `verify` y `check:supabase --strict` |
 | Variables locales de auth | Listo | `.env` con URL, anon, service, plantilla y `RESET_IP_SALT`; no versionadas |
@@ -46,11 +47,11 @@ Datos del proyecto (no son secretos):
 | Vercel | Listo | `https://luma-sc.vercel.app`, deploy `24b3c2d`; variables en Production, Preview y Development; `/api/health` 200 con `db: "ok"`; cron diario ejecutado; Auth URLs configuradas; accesos `ADMIN`, `apto11` y `CONTADOR` temporal verificados |
 | Respaldo y restauración | Pendiente | Sin probar (operación) |
 | Credenciales | Pendiente | Archivos locales en OneDrive; mover a gestor y borrar (operación) |
-| Fase 5 | En curso | Hardening SQL (17), Cobranza solo lectura (18), registro/aplicación de pagos (19), Padrón y usuarios, Gas (20) y Locales (21) aplicados el 20/12/2026 (21 migraciones); siguen egresos/conciliación, cartelera/averías y reportes |
+| Fase 5 | En curso | Hardening SQL (17), Cobranza solo lectura (18), registro/aplicación de pagos (19), Padrón y usuarios, Gas (20), Locales (21) e Ingresos, egresos y conciliación (22) aplicados el 20/12/2026 (22 migraciones); siguen cartelera/averías y reportes |
 
-**Conclusión:** Fase 4 técnica cerrada el 17/12/2026 (implementación, despliegue y verificación); hardening SQL (17), Cobranza (18 y 19), Padrón y usuarios, Gas (20) y Locales (21) aplicados el 20/12/2026. Quedan pendientes el cierre operativo (§1.6) y la cuenta `CONTADOR` real.
+**Conclusión:** Fase 4 técnica cerrada el 17/12/2026 (implementación, despliegue y verificación); hardening SQL (17), Cobranza (18 y 19), Padrón y usuarios, Gas (20), Locales (21) e Ingresos, egresos y conciliación (22) aplicados el 20/12/2026. Quedan pendientes el cierre operativo (§1.6) y la cuenta `CONTADOR` real.
 
-**Siguiente paso:** continuar con egresos/conciliación, cartelera/averías y reportes; resolver la regla de extemporaneidad con `fecha_limite` nula y completar la operación pendiente.
+**Siguiente paso:** continuar con cartelera/averías y reportes; resolver la regla de extemporaneidad con `fecha_limite` nula y completar la operación pendiente.
 
 ---
 
@@ -112,10 +113,11 @@ Runbook ejecutado: [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md).
 - [x] **Cobranza — registro/aplicación de pagos (migración 19, 20/12/2026):** RPC `fn_registrar_pago_condominio` atómica e idempotente solo `ADMIN`, triggers de validación/sincronización de saldos, `/panel/cobranza/pagos/nuevo`, comprobante opcional privado y pruebas SQL en rollback; `VECINO` sin inserción directa en `pagos`.
 - [x] **Padrón y usuarios (20/12/2026):** `/panel/padron` solo `ADMIN` con CRUD de apartamentos, personas, vínculos persona→apartamento y locales, más activación/desactivación de cuentas (RLS `for all` para `ADMIN`; sin migración nueva).
 - [x] **Gas (migración 20, 20/12/2026):** `aptos.servicio_gas`, RPC de configuración/generación/pago, vista `v_gas_reporte`, `/panel/gas` y `/panel/gas/pagos/nuevo`; RF-34 diferido a egresos/conciliación.
-- [x] **Locales (migración 21, 20/12/2026):** RPC `fn_generar_cuotas_locales` y `fn_registrar_pago_local`, vista `v_locales_reporte`, `/panel/locales` (`ADMIN`/`CONTADOR`) y `/panel/locales/pagos/nuevo` (`ADMIN`), validación de contrato (1 año) en Padrón; RF-38 y egresos/saldo de RF-40 diferidos a egresos/conciliación.
+- [x] **Locales (migración 21, 20/12/2026):** RPC `fn_generar_cuotas_locales` y `fn_registrar_pago_local`, vista `v_locales_reporte`, `/panel/locales` (`ADMIN`/`CONTADOR`) y `/panel/locales/pagos/nuevo` (`ADMIN`), validación de contrato (1 año) en Padrón; RF-38 y saldo de RF-40 se completaron en la migración 22.
+- [x] **Ingresos, egresos y conciliación (migración 22, 20/12/2026):** RPC de egresos, otros ingresos, movimientos y conciliación manual, vistas `v_finanzas_reporte` y `v_locales_saldo`, `/panel/egresos` (`ADMIN`/`CONTADOR`) y `/panel/egresos/nuevo`, `/panel/egresos/otros-ingresos/nuevo`, `/panel/egresos/movimientos/nuevo` (`ADMIN`); RF-46 y conciliación por import CSV diferidos.
 - [x] Mantener `v_estado_cuenta` para `ADMIN`/`CONTADOR`.
 - [x] Crear `v_mi_estado_cuenta` para el vecino, filtrada por `current_apto_id()`.
-- [ ] Cada módulo con Server Actions, Zod, RLS probada y caso manual documentado. *(Cobranza, Padrón, Gas y Locales cumplen; queda para los módulos siguientes.)*
+- [ ] Cada módulo con Server Actions, Zod, RLS probada y caso manual documentado. *(Cobranza, Padrón, Gas, Locales e Ingresos/egresos cumplen; queda para los módulos siguientes.)*
 
 ---
 
@@ -140,7 +142,7 @@ Runbook ejecutado: [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md).
 - [ ] Leaked Password Protection: requiere Supabase Pro; no disponible en Free. Decisión pendiente de la Junta; en Free queda como advertencia aceptada.
 
 ### 2.3 Base de datos
-- [x] 21 migraciones aplicadas en remoto: 8 base + 7 correctivas + fix de trigger `perfil_seguridad` + hardening de Advisors + vista `v_mi_estado_cuenta` + registro/aplicación de pagos de condominio + módulo de gas + módulo de locales.
+- [x] 22 migraciones aplicadas en remoto: 8 base + 7 correctivas + fix de trigger `perfil_seguridad` + hardening de Advisors + vista `v_mi_estado_cuenta` + registro/aplicación de pagos de condominio + módulo de gas + módulo de locales + módulo de egresos/conciliación.
 - [x] RLS, triggers, vistas y buckets versionados.
 - [x] `v_estado_cuenta` con `security_invoker=true`.
 - [x] `v_estado_cuenta` solo devuelve filas a `ADMIN`, `CONTADOR`, `service_role` y `postgres`.
@@ -269,10 +271,11 @@ Cargadas en Production, Preview y Development:
 
 - [x] `npm run build`, `npm run lint`, `npm run typecheck` y `npm run validate` sin errores.
 - [x] `npm run check:supabase -- --strict` con 0 errores y 0 advertencias.
-- [x] 21 migraciones aplicadas en Supabase remoto.
+- [x] 22 migraciones aplicadas en Supabase remoto.
 - [x] Registro/aplicación de pagos de condominio: RPC atómica e idempotente, triggers de saldo, UI `/panel/cobranza/pagos/nuevo`, comprobante privado y pruebas SQL en rollback.
 - [x] Padrón y usuarios: `/panel/padron` con CRUD de apartamentos, personas, vínculos y locales, y activación/desactivación de cuentas (RLS `for all` para `ADMIN`).
 - [x] Gas y Locales: RPC atómicas/idempotentes solo `ADMIN`, vistas `v_gas_reporte`/`v_locales_reporte` (`security_invoker`), rutas `/panel/gas`, `/panel/gas/pagos/nuevo`, `/panel/locales` y `/panel/locales/pagos/nuevo`, y comprobante privado opcional.
+- [x] Ingresos, egresos y conciliación: RPC idempotentes solo `ADMIN` (egresos, otros ingresos, movimientos, conciliación manual), vistas `v_finanzas_reporte`/`v_locales_saldo` (`security_invoker`), rutas `/panel/egresos`, `/panel/egresos/nuevo`, `/panel/egresos/otros-ingresos/nuevo` y `/panel/egresos/movimientos/nuevo`; `anon` 401 en vistas y RPC.
 - [x] Seed importado dos veces sin duplicar.
 - [x] 13/13 cuadres del validador y `verify` con 0 fallos; V-01/V-03 toleradas.
 - [x] `v_estado_cuenta`: `anon` denegado, `VECINO` sin filas globales, `ADMIN`/servicio con acceso.
@@ -328,6 +331,7 @@ Cargadas en Production, Preview y Development:
 | 20/12/2026 | Padrón y usuarios | Hecho | `/panel/padron` solo ADMIN: CRUD de apartamentos, personas, vínculos y locales, y activación/desactivación de cuentas; `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` OK |
 | 20/12/2026 | Gas (migración 20) | Hecho | `aptos.servicio_gas`, RPC de gas, vista `v_gas_reporte`, `/panel/gas` y `/panel/gas/pagos/nuevo`; `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` OK |
 | 20/12/2026 | Locales (migración 21) | Hecho | RPC `fn_generar_cuotas_locales`/`fn_registrar_pago_local`, vista `v_locales_reporte`, `/panel/locales` y `/panel/locales/pagos/nuevo`, validación de contrato en Padrón; `db:push`, `db:types`, `typecheck`, `lint`, `build`, `verify` (`Locales Bs` 119790.84) y `check:supabase --strict` OK; `anon` 401 en la vista y las RPC |
+| 20/12/2026 | Ingresos, egresos y conciliación (migración 22) | Hecho | RPC de egresos, otros ingresos, movimientos y conciliación manual; vistas `v_finanzas_reporte` y `v_locales_saldo`; `/panel/egresos` y subrutas; `db:push`, `db:types`, `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` OK; `anon` 401 en vistas y RPC |
 | Pendiente | Respaldo restaurado | Pendiente | Antes del piloto |
 | Pendiente | Traspaso firmado | Pendiente | Al cierre |
 
@@ -346,7 +350,7 @@ Cargadas en Production, Preview y Development:
 - [x] Probar el flujo completo de auth en navegador y registrar evidencia.
 - [x] Probar el flujo completo en Vercel *(`ADMIN`, `apto11` → `/primer-ingreso` y `CONTADOR` temporal solo lectura; 17/12/2026)*.
 - [x] Implementar registro/aplicación de pagos de condominio con migración 19 y pruebas SQL en rollback *(20/12/2026)*.
-- [x] Implementar módulos de Gas (migración 20) y Locales (migración 21) con RPC, vista, rutas y verificación completa *(20/12/2026)*.
+- [x] Implementar módulos de Gas (migración 20), Locales (migración 21) e Ingresos, egresos y conciliación (migración 22) con RPC, vistas, rutas y verificación completa *(20/12/2026)*.
 - [ ] Entregar credenciales por canal privado y moverlas a un gestor de contraseñas.
 - [ ] Crear la cuenta `CONTADOR` real cuando la Junta entregue los datos de la contadora.
 - [ ] Crear un segundo administrador y documentar la recuperación.

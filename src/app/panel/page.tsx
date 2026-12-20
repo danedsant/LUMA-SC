@@ -4,6 +4,7 @@ import KeyIcon from "@mui/icons-material/Key";
 import LogoutIcon from "@mui/icons-material/Logout";
 import SecurityIcon from "@mui/icons-material/Security";
 import StorefrontIcon from "@mui/icons-material/Storefront";
+import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
 import AppBar from "@mui/material/AppBar";
 import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
@@ -367,6 +368,53 @@ export default async function PanelPage() {
                       sx={{ alignSelf: "flex-start" }}
                     >
                       Abrir locales
+                    </Button>
+                  </Stack>
+                </CardContent>
+              </Card>
+            </Grid>
+          ) : null}
+
+          {perfil?.rol === "ADMIN" || perfil?.rol === "CONTADOR" ? (
+            <Grid size={{ xs: 12, md: 4 }}>
+              <Card sx={{ height: "100%" }}>
+                <CardContent sx={{ p: 3 }}>
+                  <Stack
+                    spacing={2}
+                    sx={{ height: "100%", justifyContent: "space-between" }}
+                  >
+                    <Box>
+                      <Stack
+                        direction="row"
+                        sx={{
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                        }}
+                      >
+                        <Typography variant="h6" component="h2">
+                          Ingresos, egresos y conciliación
+                        </Typography>
+                        <Chip
+                          size="small"
+                          label="Disponible"
+                          color="success"
+                          variant="outlined"
+                        />
+                      </Stack>
+                      <Typography color="text.secondary" sx={{ mt: 2 }}>
+                        Egresos por cuenta, otros ingresos, estado financiero
+                        mensual y conciliación bancaria.
+                      </Typography>
+                    </Box>
+                    <Button
+                      component={NextLink}
+                      href="/panel/egresos"
+                      variant="contained"
+                      size="small"
+                      startIcon={<AccountBalanceIcon />}
+                      sx={{ alignSelf: "flex-start" }}
+                    >
+                      Abrir finanzas
                     </Button>
                   </Stack>
                 </CardContent>

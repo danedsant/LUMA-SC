@@ -302,7 +302,21 @@ export type Database = {
             foreignKeyName: "cuotas_especiales_periodo_id_fkey"
             columns: ["periodo_id"]
             isOneToOne: false
+            referencedRelation: "v_finanzas_reporte"
+            referencedColumns: ["periodo_id"]
+          },
+          {
+            foreignKeyName: "cuotas_especiales_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
             referencedRelation: "v_gas_reporte"
+            referencedColumns: ["periodo_id"]
+          },
+          {
+            foreignKeyName: "cuotas_especiales_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
+            referencedRelation: "v_locales_saldo"
             referencedColumns: ["periodo_id"]
           },
           {
@@ -461,7 +475,21 @@ export type Database = {
             foreignKeyName: "cuotas_locales_periodo_id_fkey"
             columns: ["periodo_id"]
             isOneToOne: false
+            referencedRelation: "v_finanzas_reporte"
+            referencedColumns: ["periodo_id"]
+          },
+          {
+            foreignKeyName: "cuotas_locales_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
             referencedRelation: "v_gas_reporte"
+            referencedColumns: ["periodo_id"]
+          },
+          {
+            foreignKeyName: "cuotas_locales_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
+            referencedRelation: "v_locales_saldo"
             referencedColumns: ["periodo_id"]
           },
           {
@@ -481,6 +509,7 @@ export type Database = {
           factura: string | null
           fecha: string | null
           id: string
+          idempotency_key: string | null
           imputado_a: Database["public"]["Enums"]["imputacion_egreso"]
           monto_bs: number
           monto_usd: number | null
@@ -499,6 +528,7 @@ export type Database = {
           factura?: string | null
           fecha?: string | null
           id?: string
+          idempotency_key?: string | null
           imputado_a?: Database["public"]["Enums"]["imputacion_egreso"]
           monto_bs: number
           monto_usd?: number | null
@@ -516,6 +546,7 @@ export type Database = {
           factura?: string | null
           fecha?: string | null
           id?: string
+          idempotency_key?: string | null
           imputado_a?: Database["public"]["Enums"]["imputacion_egreso"]
           monto_bs?: number
           monto_usd?: number | null
@@ -545,7 +576,21 @@ export type Database = {
             foreignKeyName: "egresos_periodo_id_fkey"
             columns: ["periodo_id"]
             isOneToOne: false
+            referencedRelation: "v_finanzas_reporte"
+            referencedColumns: ["periodo_id"]
+          },
+          {
+            foreignKeyName: "egresos_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
             referencedRelation: "v_gas_reporte"
+            referencedColumns: ["periodo_id"]
+          },
+          {
+            foreignKeyName: "egresos_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
+            referencedRelation: "v_locales_saldo"
             referencedColumns: ["periodo_id"]
           },
           {
@@ -748,11 +793,13 @@ export type Database = {
           descripcion: string | null
           fecha: string
           id: string
+          idempotency_key: string | null
           monto_bs: number
           monto_usd: number | null
           origen: string
           pago_id: string | null
           referencia: string | null
+          saldo_banco: number | null
           tasa: number | null
           updated_at: string
         }
@@ -764,11 +811,13 @@ export type Database = {
           descripcion?: string | null
           fecha: string
           id?: string
+          idempotency_key?: string | null
           monto_bs: number
           monto_usd?: number | null
           origen?: string
           pago_id?: string | null
           referencia?: string | null
+          saldo_banco?: number | null
           tasa?: number | null
           updated_at?: string
         }
@@ -779,11 +828,13 @@ export type Database = {
           descripcion?: string | null
           fecha?: string
           id?: string
+          idempotency_key?: string | null
           monto_bs?: number
           monto_usd?: number | null
           origen?: string
           pago_id?: string | null
           referencia?: string | null
+          saldo_banco?: number | null
           tasa?: number | null
           updated_at?: string
         }
@@ -873,7 +924,21 @@ export type Database = {
             foreignKeyName: "notas_apto_periodo_id_fkey"
             columns: ["periodo_id"]
             isOneToOne: false
+            referencedRelation: "v_finanzas_reporte"
+            referencedColumns: ["periodo_id"]
+          },
+          {
+            foreignKeyName: "notas_apto_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
             referencedRelation: "v_gas_reporte"
+            referencedColumns: ["periodo_id"]
+          },
+          {
+            foreignKeyName: "notas_apto_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
+            referencedRelation: "v_locales_saldo"
             referencedColumns: ["periodo_id"]
           },
           {
@@ -892,6 +957,7 @@ export type Database = {
           cuenta: Database["public"]["Enums"]["cuenta"]
           fecha: string
           id: string
+          idempotency_key: string | null
           monto_bs: number
           monto_usd: number | null
           periodo_id: string
@@ -906,6 +972,7 @@ export type Database = {
           cuenta: Database["public"]["Enums"]["cuenta"]
           fecha: string
           id?: string
+          idempotency_key?: string | null
           monto_bs: number
           monto_usd?: number | null
           periodo_id: string
@@ -919,6 +986,7 @@ export type Database = {
           cuenta?: Database["public"]["Enums"]["cuenta"]
           fecha?: string
           id?: string
+          idempotency_key?: string | null
           monto_bs?: number
           monto_usd?: number | null
           periodo_id?: string
@@ -945,7 +1013,21 @@ export type Database = {
             foreignKeyName: "otros_ingresos_periodo_id_fkey"
             columns: ["periodo_id"]
             isOneToOne: false
+            referencedRelation: "v_finanzas_reporte"
+            referencedColumns: ["periodo_id"]
+          },
+          {
+            foreignKeyName: "otros_ingresos_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
             referencedRelation: "v_gas_reporte"
+            referencedColumns: ["periodo_id"]
+          },
+          {
+            foreignKeyName: "otros_ingresos_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
+            referencedRelation: "v_locales_saldo"
             referencedColumns: ["periodo_id"]
           },
           {
@@ -1177,7 +1259,21 @@ export type Database = {
             foreignKeyName: "pagos_periodo_id_fkey"
             columns: ["periodo_id"]
             isOneToOne: false
+            referencedRelation: "v_finanzas_reporte"
+            referencedColumns: ["periodo_id"]
+          },
+          {
+            foreignKeyName: "pagos_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
             referencedRelation: "v_gas_reporte"
+            referencedColumns: ["periodo_id"]
+          },
+          {
+            foreignKeyName: "pagos_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
+            referencedRelation: "v_locales_saldo"
             referencedColumns: ["periodo_id"]
           },
           {
@@ -1454,7 +1550,21 @@ export type Database = {
             foreignKeyName: "periodos_gas_periodo_id_fkey"
             columns: ["periodo_id"]
             isOneToOne: true
+            referencedRelation: "v_finanzas_reporte"
+            referencedColumns: ["periodo_id"]
+          },
+          {
+            foreignKeyName: "periodos_gas_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: true
             referencedRelation: "v_gas_reporte"
+            referencedColumns: ["periodo_id"]
+          },
+          {
+            foreignKeyName: "periodos_gas_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: true
+            referencedRelation: "v_locales_saldo"
             referencedColumns: ["periodo_id"]
           },
           {
@@ -1581,7 +1691,21 @@ export type Database = {
             foreignKeyName: "recibos_condominio_periodo_id_fkey"
             columns: ["periodo_id"]
             isOneToOne: false
+            referencedRelation: "v_finanzas_reporte"
+            referencedColumns: ["periodo_id"]
+          },
+          {
+            foreignKeyName: "recibos_condominio_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
             referencedRelation: "v_gas_reporte"
+            referencedColumns: ["periodo_id"]
+          },
+          {
+            foreignKeyName: "recibos_condominio_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
+            referencedRelation: "v_locales_saldo"
             referencedColumns: ["periodo_id"]
           },
           {
@@ -1736,6 +1860,85 @@ export type Database = {
         }
         Relationships: []
       }
+      v_finanzas_reporte: {
+        Row: {
+          anio: number | null
+          egresos_condominio_bs: number | null
+          egresos_condominio_usd: number | null
+          egresos_fijos_bs: number | null
+          egresos_fijos_usd: number | null
+          egresos_gas_bs: number | null
+          egresos_gas_usd: number | null
+          egresos_locales_bs: number | null
+          egresos_locales_usd: number | null
+          egresos_total_bs: number | null
+          egresos_total_usd: number | null
+          egresos_variables_bs: number | null
+          egresos_variables_usd: number | null
+          ingresos_condominio_bs: number | null
+          ingresos_condominio_usd: number | null
+          ingresos_gas_bs: number | null
+          ingresos_gas_usd: number | null
+          ingresos_locales_bs: number | null
+          ingresos_locales_usd: number | null
+          mes: number | null
+          otros_ingresos_bs: number | null
+          otros_ingresos_usd: number | null
+          periodo_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          anio?: number | null
+          egresos_condominio_bs?: never
+          egresos_condominio_usd?: never
+          egresos_fijos_bs?: never
+          egresos_fijos_usd?: never
+          egresos_gas_bs?: never
+          egresos_gas_usd?: never
+          egresos_locales_bs?: never
+          egresos_locales_usd?: never
+          egresos_total_bs?: never
+          egresos_total_usd?: never
+          egresos_variables_bs?: never
+          egresos_variables_usd?: never
+          ingresos_condominio_bs?: never
+          ingresos_condominio_usd?: never
+          ingresos_gas_bs?: never
+          ingresos_gas_usd?: never
+          ingresos_locales_bs?: never
+          ingresos_locales_usd?: never
+          mes?: number | null
+          otros_ingresos_bs?: never
+          otros_ingresos_usd?: never
+          periodo_id?: string | null
+        }
+        Update: {
+          anio?: number | null
+          egresos_condominio_bs?: never
+          egresos_condominio_usd?: never
+          egresos_fijos_bs?: never
+          egresos_fijos_usd?: never
+          egresos_gas_bs?: never
+          egresos_gas_usd?: never
+          egresos_locales_bs?: never
+          egresos_locales_usd?: never
+          egresos_total_bs?: never
+          egresos_total_usd?: never
+          egresos_variables_bs?: never
+          egresos_variables_usd?: never
+          ingresos_condominio_bs?: never
+          ingresos_condominio_usd?: never
+          ingresos_gas_bs?: never
+          ingresos_gas_usd?: never
+          ingresos_locales_bs?: never
+          ingresos_locales_usd?: never
+          mes?: number | null
+          otros_ingresos_bs?: never
+          otros_ingresos_usd?: never
+          periodo_id?: string | null
+        }
+        Relationships: []
+      }
       v_gas_mensual: {
         Row: {
           anio: number | null
@@ -1821,7 +2024,21 @@ export type Database = {
             foreignKeyName: "cuotas_locales_periodo_id_fkey"
             columns: ["periodo_id"]
             isOneToOne: false
+            referencedRelation: "v_finanzas_reporte"
+            referencedColumns: ["periodo_id"]
+          },
+          {
+            foreignKeyName: "cuotas_locales_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
             referencedRelation: "v_gas_reporte"
+            referencedColumns: ["periodo_id"]
+          },
+          {
+            foreignKeyName: "cuotas_locales_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
+            referencedRelation: "v_locales_saldo"
             referencedColumns: ["periodo_id"]
           },
           {
@@ -1832,6 +2049,25 @@ export type Database = {
             referencedColumns: ["periodo_id"]
           },
         ]
+      }
+      v_locales_saldo: {
+        Row: {
+          anio: number | null
+          egresos_bs: number | null
+          egresos_usd: number | null
+          ingresos_bs: number | null
+          ingresos_usd: number | null
+          mes: number | null
+          neto_bs: number | null
+          neto_usd: number | null
+          periodo_id: string | null
+          saldo_final_bs: number | null
+          saldo_final_usd: number | null
+          saldo_inicial_bs: number | null
+          saldo_inicial_usd: number | null
+        }
+        ComputedFields: never
+        Relationships: []
       }
       v_mi_estado_cuenta: {
         Row: {
@@ -1916,6 +2152,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["rol"]
       }
+      fn_conciliar_movimiento: {
+        Args: { p_movimiento_id: string; p_pago_id: string }
+        Returns: Json
+      }
       fn_configurar_periodo_gas: {
         Args: {
           p_cuota_usd: number
@@ -1935,6 +2175,53 @@ export type Database = {
       fn_generar_cuotas_locales: {
         Args: { p_periodo_id: string }
         Returns: number
+      }
+      fn_registrar_egreso: {
+        Args: {
+          p_cuenta_origen: Database["public"]["Enums"]["cuenta"]
+          p_descripcion: string
+          p_factura: string
+          p_fecha: string
+          p_idempotency_key: string
+          p_imputado_a: Database["public"]["Enums"]["imputacion_egreso"]
+          p_monto_bs: number
+          p_monto_usd: number
+          p_observacion: string
+          p_periodo_id: string
+          p_proveedor: string
+          p_tasa: number
+          p_tipo: string
+        }
+        Returns: Json
+      }
+      fn_registrar_movimiento_banco: {
+        Args: {
+          p_cuenta: Database["public"]["Enums"]["cuenta"]
+          p_descripcion: string
+          p_fecha: string
+          p_idempotency_key: string
+          p_monto_bs: number
+          p_monto_usd: number
+          p_pago_id: string
+          p_referencia: string
+          p_saldo_banco: number
+          p_tasa: number
+        }
+        Returns: Json
+      }
+      fn_registrar_otro_ingreso: {
+        Args: {
+          p_concepto: string
+          p_cuenta: Database["public"]["Enums"]["cuenta"]
+          p_fecha: string
+          p_idempotency_key: string
+          p_monto_bs: number
+          p_monto_usd: number
+          p_periodo_id: string
+          p_referencia: string
+          p_tasa: number
+        }
+        Returns: Json
       }
       fn_registrar_pago_condominio: {
         Args: {
