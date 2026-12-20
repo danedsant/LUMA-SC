@@ -88,6 +88,7 @@ type CobranzaInput = {
 };
 
 export async function buildCobranzaXlsx({
+  periodo,
   relacion,
   pagos,
 }: CobranzaInput): Promise<Uint8Array> {
@@ -136,7 +137,11 @@ export async function buildCobranzaXlsx({
     [textCell("Total condominio", true), numCell(cierres.total, NUM_FMT, true)],
   ];
 
-  const buffer = await writeXlsxFile([
+  const hojas: Array<{
+    sheet: string;
+    data: Row[];
+    columns: Array<{ width: number }>;
+  }> = [
     {
       sheet: "Relación de cobranza",
       data: filas,
@@ -155,7 +160,21 @@ export async function buildCobranzaXlsx({
       data: filasCierres,
       columns: [{ width: 26 }, { width: 18 }],
     },
-  ]).toBuffer();
+  ];
+
+  const observacion = periodo.observacion?.trim();
+  if (observacion) {
+    hojas.push({
+      sheet: "Observación general",
+      data: [
+        [textCell("Observación general del periodo", true)],
+        [{ value: observacion, wrap: true }],
+      ],
+      columns: [{ width: 100 }],
+    });
+  }
+
+  const buffer = await writeXlsxFile(hojas).toBuffer();
   return new Uint8Array(buffer);
 }
 
@@ -169,6 +188,19 @@ export function buildCobranzaPdf({
   doc.text(`Relación de cobranza — ${formatPeriodo(periodo.anio, periodo.mes)}`, 40, 36);
   doc.setFontSize(9);
   doc.text(`Generado: ${fechaHora()}`, 40, 52);
+
+  let cursorY = 64;
+  const observacion = periodo.observacion?.trim();
+  if (observacion) {
+    doc.text("Observación general del periodo:", 40, cursorY);
+    cursorY += 14;
+    const lineas = doc.splitTextToSize(
+      observacion,
+      doc.internal.pageSize.getWidth() - 80,
+    ) as string[];
+    doc.text(lineas, 40, cursorY);
+    cursorY += lineas.length * 12 + 8;
+  }
 
   const total = resumenRelacion(relacion);
   const body: string[][] = relacion.map((row) => [
@@ -192,7 +224,7 @@ export function buildCobranzaPdf({
   ]);
 
   autoTable(doc, {
-    startY: 64,
+    startY: cursorY,
     head: [
       [
         "Apto",

@@ -28,7 +28,7 @@ export async function GET(request: Request) {
 
   const { data: periodo, error: periodoError } = await supabase
     .from("periodos")
-    .select("id, anio, mes, estado")
+    .select("id, anio, mes, estado, observacion")
     .eq("id", periodoId)
     .maybeSingle();
 

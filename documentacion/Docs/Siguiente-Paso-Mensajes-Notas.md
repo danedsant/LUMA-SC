@@ -1,13 +1,13 @@
 # Plan — Módulo de Mensajes y Notas (Fase 5)
 
-> Plan detallado del último módulo de Fase 5: **Mensajes y notas** (RF-53–RF-54), quinto y último módulo tras Reportes y exportación. Documento de planificación: no se ha ejecutado todavía.
+> Plan ejecutado el 20/12/2026: **Mensajes y notas** (RF-53–RF-54), último módulo de Fase 5 tras Reportes y exportación. Resultado en §9.
 
 | Campo | Valor |
 |---|---|
 | Fecha | 20/12/2026 |
-| Estado | Plan propuesto — pendiente de ejecución |
+| Estado | Ejecutado — 20/12/2026 |
 | Módulo | Mensajes y notas (RF-53–RF-54) |
-| Migración prevista | 24 · `20261221000500_mensajes_notas.sql` (si se confirman D2–D4) |
+| Migración | 24 · `20261221000500_mensajes_notas.sql` aplicada en remoto (20/12/2026) |
 | Referencias | [`Pendientes.md`](Pendientes.md) §3 · [`Implementaciones.md`](Implementaciones.md) §4 · [`LUMA.md`](LUMA.md) §6 |
 | Regla | Nada de datos personales ni claves en el repo |
 
@@ -122,3 +122,36 @@ Si no se confirman D2 o D3, la migración solo agrega `periodos.observacion`; el
 - [`Checklist.md`](Checklist.md) §1.7, §6 y §7.
 - [`Avance.md`](Avance.md).
 - Este documento: pasar el estado a "Ejecutado" con la fecha y los resultados.
+
+## 9. Resultado de la ejecución (20/12/2026)
+
+Decisiones confirmadas: D1–D6 con la recomendación propuesta (el vecino puede
+enviar mensajes, el `CONTADOR` tiene solo lectura y `periodos.observacion` es
+editable por `ADMIN`).
+
+- **Migración 24** `20261221000500_mensajes_notas.sql` aplicada en remoto:
+  `periodos.observacion text`, política `notas_apto_contador_select` y política
+  `notas_apto_vecino_insert` (apto propio, `autor_id = auth.uid()`,
+  `visible_vecino = false`). `db:types` regenerado.
+- **Librería** `src/lib/notas.ts`: tipos de `notas_apto` y `periodos.observacion`,
+  `filtrarNotas`, `ordenarNotasPorFecha` y etiquetas de visibilidad.
+- **Server Actions** `src/app/panel/notas/actions.ts`: `guardarNota`,
+  `eliminarNota`, `enviarMensajeVecino` y `guardarObservacionPeriodo` (Zod y
+  guardas de rol).
+- **UI:** `/panel/notas` (gestión `ADMIN`, solo lectura `CONTADOR` y vista del
+  `VECINO` con envío de mensaje); bloque "Observación general del periodo" en
+  `/panel/cobranza` (editable por `ADMIN` y visible para `ADMIN`/`CONTADOR`;
+  el `VECINO` ve la observación del periodo en su estado de cuenta); tarjeta
+  "Mensajes y notas" en `/panel`.
+- **Exportación RF-48:** la observación general se incluye en la relación de
+  cobranza `.xlsx` (hoja "Observación general") y `.pdf` cuando existe.
+- **Verificación:** `typecheck` OK; `lint` 0 errores (2 warnings preexistentes);
+  `build` OK con `/panel/notas`; `verify` 0 fallos y 2 toleradas;  
+  `check:supabase --strict` 0/0; pruebas SQL de RLS en rollback (14/14 OK):
+  `anon` ve 0 notas y no inserta; `VECINO` solo ve su nota visible e inserta
+  mensajes internos propios (rechaza `visible_vecino=true`, apto ajeno y autor
+  suplantado; no edita/elimina); `CONTADOR` lee todas las notas y no inserta;
+  `ADMIN` ve y gestiona todas; el vecino lee `periodos.observacion` y no puede
+  editarla.
+- **Nota:** `notas_apto` no tiene `updated_at` ni trigger de auditoría, por lo
+  que la edición de notas no queda auditada (riesgo asumido en §7).

@@ -2,7 +2,7 @@ import type { Database } from "@/types/db";
 
 export type PeriodoCobranza = Pick<
   Database["public"]["Tables"]["periodos"]["Row"],
-  "id" | "anio" | "mes" | "estado"
+  "id" | "anio" | "mes" | "estado" | "observacion"
 >;
 
 export type RelacionCobranzaRow =

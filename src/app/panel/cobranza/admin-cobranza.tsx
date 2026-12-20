@@ -32,6 +32,7 @@ import {
 } from "@/lib/cobranza";
 import { formatBs, formatDate, formatUsd } from "@/lib/format";
 
+import { ObservacionForm } from "./observacion-form";
 import { PeriodFilter } from "./period-filter";
 
 type Props = {
@@ -44,6 +45,8 @@ type Props = {
   morosos: MorosoRow[];
   canRegisterPayment: boolean;
   paymentNotice: "creado" | "idempotente" | null;
+  canEditObservacion: boolean;
+  observacionNotice: boolean;
 };
 
 type ChipColor =
@@ -117,6 +120,8 @@ export function AdminCobranza({
   morosos,
   canRegisterPayment,
   paymentNotice,
+  canEditObservacion,
+  observacionNotice,
 }: Props) {
   const totalPagos = sumNullable(relacion.map((row) => row.pagos_usd));
   const totalSaldo = sumNullable(relacion.map((row) => row.saldo_actual_usd));
@@ -245,6 +250,63 @@ export function AdminCobranza({
           la contadora confirme el corte banco/extemporáneo (V-01) y la fila
           pendiente del apto 67 (V-02).
         </Alert>
+      ) : null}
+
+      {selectedPeriodo ? (
+        <Card>
+          <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+            <Stack
+              direction={{ xs: "column", sm: "row" }}
+              spacing={1}
+              sx={{
+                justifyContent: "space-between",
+                alignItems: { xs: "flex-start", sm: "center" },
+              }}
+            >
+              <Box>
+                <Typography variant="h6" component="h2">
+                  Observación general del periodo (RF-54)
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Exhortos de pago, datos de cuenta y tasa visibles en el
+                  recibo/estado de cuenta.
+                </Typography>
+              </Box>
+              <Chip
+                size="small"
+                variant="outlined"
+                label={formatPeriodo(selectedPeriodo.anio, selectedPeriodo.mes)}
+              />
+            </Stack>
+
+            {observacionNotice ? (
+              <Alert severity="success" sx={{ mt: 2 }}>
+                Observación general guardada.
+              </Alert>
+            ) : null}
+
+            <Box sx={{ mt: 2 }}>
+              {canEditObservacion ? (
+                <ObservacionForm
+                  key={selectedPeriodo.id}
+                  periodoId={selectedPeriodo.id}
+                  observacion={selectedPeriodo.observacion}
+                />
+              ) : selectedPeriodo.observacion?.trim() ? (
+                <Typography
+                  variant="body2"
+                  sx={{ whiteSpace: "pre-wrap", color: "text.primary" }}
+                >
+                  {selectedPeriodo.observacion}
+                </Typography>
+              ) : (
+                <Alert severity="info">
+                  Sin observación general para este periodo.
+                </Alert>
+              )}
+            </Box>
+          </CardContent>
+        </Card>
       ) : null}
 
       {!selectedPeriodo ? (

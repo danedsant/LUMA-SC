@@ -6,6 +6,7 @@ export type PeriodoReporte = {
   anio: number;
   mes: number;
   estado: string;
+  observacion?: string | null;
 };
 
 export type CierresCobranza = {

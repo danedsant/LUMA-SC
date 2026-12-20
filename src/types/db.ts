@@ -1468,6 +1468,7 @@ export type Database = {
           fecha_limite: string | null
           id: string
           mes: number
+          observacion: string | null
           tasa_promedio: number | null
           updated_at: string
         }
@@ -1482,6 +1483,7 @@ export type Database = {
           fecha_limite?: string | null
           id?: string
           mes: number
+          observacion?: string | null
           tasa_promedio?: number | null
           updated_at?: string
         }
@@ -1495,6 +1497,7 @@ export type Database = {
           fecha_limite?: string | null
           id?: string
           mes?: number
+          observacion?: string | null
           tasa_promedio?: number | null
           updated_at?: string
         }

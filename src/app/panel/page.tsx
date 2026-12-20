@@ -8,6 +8,7 @@ import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
 import AssessmentOutlinedIcon from "@mui/icons-material/AssessmentOutlined";
 import CampaignOutlinedIcon from "@mui/icons-material/CampaignOutlined";
 import BuildOutlinedIcon from "@mui/icons-material/BuildOutlined";
+import ChatOutlinedIcon from "@mui/icons-material/ChatOutlined";
 import AppBar from "@mui/material/AppBar";
 import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
@@ -266,6 +267,52 @@ export default async function PanelPage() {
                     sx={{ alignSelf: "flex-start" }}
                   >
                     {esVecino ? "Reportar avería" : "Abrir averías"}
+                  </Button>
+                </Stack>
+              </CardContent>
+            </Card>
+          </Grid>
+
+          <Grid size={{ xs: 12, md: 4 }}>
+            <Card sx={{ height: "100%" }}>
+              <CardContent sx={{ p: 3 }}>
+                <Stack
+                  spacing={2}
+                  sx={{ height: "100%", justifyContent: "space-between" }}
+                >
+                  <Box>
+                    <Stack
+                      direction="row"
+                      sx={{
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                      }}
+                    >
+                      <Typography variant="h6" component="h2">
+                        Mensajes y notas
+                      </Typography>
+                      <Chip
+                        size="small"
+                        label="Disponible"
+                        color="success"
+                        variant="outlined"
+                      />
+                    </Stack>
+                    <Typography color="text.secondary" sx={{ mt: 2 }}>
+                      {esVecino
+                        ? "Consulta las notas de la junta para tu apartamento y envía mensajes."
+                        : "Notas por apartamento y periodo, mensajes de vecinos y observación general del recibo."}
+                    </Typography>
+                  </Box>
+                  <Button
+                    component={NextLink}
+                    href="/panel/notas"
+                    variant="contained"
+                    size="small"
+                    startIcon={<ChatOutlinedIcon />}
+                    sx={{ alignSelf: "flex-start" }}
+                  >
+                    {esVecino ? "Ver mensajes" : "Abrir notas"}
                   </Button>
                 </Stack>
               </CardContent>

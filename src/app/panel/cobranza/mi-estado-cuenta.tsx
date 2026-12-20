@@ -29,6 +29,7 @@ type Props = {
   aptoCodigo: string | null;
   recibos: MiEstadoCuentaRow[];
   pagos: PagoCobranzaRow[];
+  observacionesPorPeriodo: Record<string, string | null>;
 };
 
 type ChipColor =
@@ -97,13 +98,26 @@ function periodoLabel(row: MiEstadoCuentaRow): string {
   return formatPeriodo(row.anio, row.mes);
 }
 
-export function MiEstadoCuenta({ aptoCodigo, recibos, pagos }: Props) {
+export function MiEstadoCuenta({
+  aptoCodigo,
+  recibos,
+  pagos,
+  observacionesPorPeriodo,
+}: Props) {
   const saldoTotal = sumNullable(recibos.map((row) => row.saldo_actual_usd));
   const ultimoRecibo = recibos[0] ?? null;
   const totalPagos = sumNullable(pagos.map((pago) => pago.monto_usd));
   const tieneProvisionales = recibos.some((row) => row.provisional);
   const codigoVisible =
     recibos.find((row) => row.apto_codigo)?.apto_codigo ?? aptoCodigo;
+  const reciboConObservacion = recibos.find((row) =>
+    row.periodo_id
+      ? (observacionesPorPeriodo[row.periodo_id] ?? "").trim() !== ""
+      : false,
+  );
+  const observacionTexto = reciboConObservacion?.periodo_id
+    ? (observacionesPorPeriodo[reciboConObservacion.periodo_id] ?? null)
+    : null;
 
   return (
     <Stack spacing={3}>
@@ -180,6 +194,25 @@ export function MiEstadoCuenta({ aptoCodigo, recibos, pagos }: Props) {
           Los montos pueden ajustarse cuando la Junta confirme el corte
           banco/extemporáneo (V-01).
         </Alert>
+      ) : null}
+
+      {observacionTexto ? (
+        <Card>
+          <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+            <Typography variant="h6" component="h2">
+              Observación general
+              {reciboConObservacion
+                ? ` — ${periodoLabel(reciboConObservacion)}`
+                : ""}
+            </Typography>
+            <Typography
+              variant="body2"
+              sx={{ mt: 1.5, whiteSpace: "pre-wrap" }}
+            >
+              {observacionTexto}
+            </Typography>
+          </CardContent>
+        </Card>
       ) : null}
 
       <Card>

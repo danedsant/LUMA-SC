@@ -15,7 +15,7 @@
 
 ## 1. Estado general
 
-**Fase actual: Fase 4 técnica cerrada y desplegada; operación pendiente · Fase 5 en curso: hardening SQL (migración 17), Cobranza solo lectura (migración 18), registro/aplicación de pagos (migración 19), Padrón y usuarios, Gas (migración 20), Locales (migración 21), Ingresos, egresos y conciliación (migración 22), Cartelera, Averías (migración 23) y Reportes y exportación aplicados el 20/12/2026; siguen mensajes/notas** (Fases 0–3 cerradas).
+**Fase actual: Fase 4 técnica cerrada y desplegada; operación pendiente · Fase 5 MVP completa: hardening SQL (migración 17), Cobranza solo lectura (migración 18), registro/aplicación de pagos (migración 19), Padrón y usuarios, Gas (migración 20), Locales (migración 21), Ingresos, egresos y conciliación (migración 22), Cartelera, Averías (migración 23), Reportes y exportación y Mensajes y notas (migración 24) aplicados el 20/12/2026** (Fases 0–3 cerradas).
 
 **Cierre del 16/11/2026:** `node documentacion/scripts/validate-seed.mjs documentacion/data/base-2026` → **0 errores y 13 cuadres**. Se corrigieron los PB a `planta_baja`, se incorporó `activo` al modelo/validador (V-08) y V-01/V-02/V-03/V-07 quedaron como excepciones toleradas y documentadas. `personas.csv` sigue vacío por falta de datos (V-05). Detalle en [`Implementacion-2026-11-16.md`](Implementacion-2026-11-16.md).
 
@@ -49,6 +49,8 @@
 
 **Reportes y exportación (20/12/2026):** sin migración (reutiliza `v_relacion_cobranza`, `v_finanzas_reporte` y `pagos`). `/panel/reportes` (ADMIN/CONTADOR) con relación de cobranza + totales y cierres por clasificación (RF-48), estado de cuenta por apartamento con histórico y movimientos (RF-49) e ingresos/egresos por cuenta (RF-50). Exportación `.xlsx` (`write-excel-file`, tras retirar `exceljs`; `npm audit` 0) y `.pdf` (`jspdf` + `jspdf-autotable`) mediante `/api/reportes/cobranza`, `/api/reportes/finanzas` y `/api/reportes/apto` con guard `ADMIN`/`CONTADOR`; tarjeta en `/panel`. RF-52 (tablero) diferido. Verificado con `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict`; librerías probadas en Node.
 
+**Mensajes y notas (20/12/2026):** migración 24 aplicada en remoto con `periodos.observacion` y las políticas `notas_apto_contador_select` (solo lectura) y `notas_apto_vecino_insert` (mensaje interno del vecino en su propio apartamento, `visible_vecino = false`). `src/lib/notas.ts` y `src/app/panel/notas/actions.ts` (`guardarNota`, `eliminarNota`, `enviarMensajeVecino`, `guardarObservacionPeriodo`). `/panel/notas` permite gestionar notas a `ADMIN`, lectura a `CONTADOR` y al `VECINO` ver sus notas visibles y enviar mensajes; bloque de observación general del periodo en `/panel/cobranza` (editable por `ADMIN`, visible en el estado de cuenta del `VECINO`) y en la exportación RF-48 (`.xlsx`/`.pdf`); tarjeta en `/panel`. Pruebas SQL de RLS en rollback 14/14 OK; `db:push`, `db:types`, `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` correctos. Fase 5 MVP completa.
+
 | Documento | Estado | Descripción |
 |---|---|---|
 | [`LUMA.md`](LUMA.md) | ✅ Canónico | Alcance, requisitos, 52 preguntas, decisiones D-01 a D-25, arquitectura, modelo de datos y plan |
@@ -59,6 +61,7 @@
 | [`Implementaciones.md`](Implementaciones.md) | ✅ Vigente | Estado técnico consolidado de fases 3 y 4, auth, verificaciones y riesgos |
 | [`Siguiente-Paso-E2E-Auth-Storage.md`](Siguiente-Paso-E2E-Auth-Storage.md) | ✅ Completado | Runbook E2E de auth y Storage RLS ejecutado (4.1–4.9) |
 | [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md) | ✅ Completado | Runbook de Vercel ejecutado (17/12/2026); evidencia V1–V9 y URL/commit |
+| [`Siguiente-Paso-Mensajes-Notas.md`](Siguiente-Paso-Mensajes-Notas.md) | ✅ Ejecutado | Plan y resultado del módulo de mensajes y notas (migración 24, 20/12/2026) |
 | [`Implementacion-2026-11-16.md`](Implementacion-2026-11-16.md) | 📚 Histórico | Base 2026 congelada, validador sin errores y repo versionado |
 | [`Implementacion-Fase-4.md`](Implementacion-Fase-4.md) | 📚 Histórico | Scaffold Next.js 16, migraciones Supabase, RLS, importador y verificador |
 | [`Pendientes.md`](Pendientes.md) | 🔜 Tablero | Pendientes manuales, datos faltantes y deuda técnica priorizada |
@@ -183,7 +186,7 @@ Una **aplicación web responsive** que reemplaza el manejo manual en Excel y los
 
 1. Replantear el cronograma con los asesores: la ventana 03/07–30/10/2026 ya venció.
 2. ✅ Scaffold técnico (Fase 4): Next.js 16 + TypeScript + Material UI v9 en la raíz.
-3. ✅ Proyecto Supabase vinculado, `npm run db:push` y `db:types` ejecutados; 23 migraciones con RLS, vistas con `security_invoker`, auditoría, hardening de Advisors, `v_mi_estado_cuenta`, registro/aplicación de pagos, gas, locales, egresos/conciliación, cartelera, averías y reportes/exportación (20/12/2026).
+3. ✅ Proyecto Supabase vinculado, `npm run db:push` y `db:types` ejecutados; 24 migraciones con RLS, vistas con `security_invoker`, auditoría, hardening de Advisors, `v_mi_estado_cuenta`, registro/aplicación de pagos, gas, locales, egresos/conciliación, cartelera, averías, reportes/exportación y mensajes/notas (20/12/2026).
 4. ✅ `npm run seed` idempotente y `npm run verify` OK (V-01/V-03 toleradas). Admin inicial y 101 cuentas vecinales creados.
 5. ✅ E2E de auth 4.1–4.9 completado con `apto11` (onboarding, recuperación, reset, rate limit y limpieza); Storage 32/32.
 6. ✅ Desplegar en Vercel siguiendo [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md); variables en Production/Preview/Development, `/api/health` 200 con `db: "ok"` y cron diario verificado (17/12/2026; Fase 4 técnica cerrada).
@@ -197,5 +200,5 @@ Una **aplicación web responsive** que reemplaza el manejo manual en Excel y los
 14. ✅ **Averías:** migración 23 aplicada el 20/12/2026 con RPC de cambio de estado + bitácora y vista pública `v_incidencias_publicas` (RF-17), `/panel/averias` (reporte del vecino con foto, gestión del admin, lectura del contador), tarjeta en `/panel` y sección en el landing `/`; RF-18 diferido.
 15. ✅ **Reportes y exportación:** `/panel/reportes` (ADMIN/CONTADOR) con RF-48/49/50 y endpoints `/api/reportes/cobranza|/finanzas|/apto` que exportan Excel y PDF; RF-52 diferido.
 16. Cargar `personas.csv`, los 3 aptos de gas y el apto 67 cuando la Junta entregue esos datos (V-02, V-03, V-05).
-17. Implementar por dependencias: mensajes y notas (último módulo de Fase 5).
+17. ✅ **Mensajes y notas:** migración 24 aplicada el 20/12/2026 con `periodos.observacion`, políticas de `CONTADOR` y de mensaje del vecino, `/panel/notas` (`ADMIN`/`CONTADOR`/`VECINO`), observación general en `/panel/cobranza` y en la exportación RF-48, tarjeta en `/panel` y RLS verificada en rollback. Fase 5 MVP completa.
 18. Ejecutar el mes de operación en paralelo con Excel y el traspaso de cuentas (D-18, D-20); cerrar antes del piloto la operación pendiente (respaldo restaurado, segundo admin, credenciales en gestor) y crear la cuenta `CONTADOR` real cuando la Junta entregue los datos.

@@ -32,6 +32,7 @@ type SearchParams = Promise<{
   periodo?: string | string[] | undefined;
   pago?: string | string[] | undefined;
   reintento?: string | string[] | undefined;
+  obs?: string | string[] | undefined;
 }>;
 
 function CobranzaFrame({ children }: { children: ReactNode }) {
@@ -90,7 +91,7 @@ export default async function CobranzaPage({
       redirect("/primer-ingreso");
     }
 
-    const [recibosResult, pagosResult] = await Promise.all([
+    const [recibosResult, pagosResult, periodosResult] = await Promise.all([
       supabase
         .from("v_mi_estado_cuenta")
         .select(
@@ -105,12 +106,17 @@ export default async function CobranzaPage({
         )
         .order("fecha_pago", { ascending: false })
         .order("created_at", { ascending: false }),
+      supabase
+        .from("periodos")
+        .select("id, anio, mes, observacion")
+        .order("anio", { ascending: false })
+        .order("mes", { ascending: false }),
     ]);
 
-    if (recibosResult.error || pagosResult.error) {
+    if (recibosResult.error || pagosResult.error || periodosResult.error) {
       console.error(
         "No se pudo cargar el estado de cuenta del vecino:",
-        recibosResult.error ?? pagosResult.error,
+        recibosResult.error ?? pagosResult.error ?? periodosResult.error,
       );
       return (
         <CobranzaFrame>
@@ -120,6 +126,14 @@ export default async function CobranzaPage({
         </CobranzaFrame>
       );
     }
+
+    const observacionesPorPeriodo: Record<string, string | null> =
+      Object.fromEntries(
+        (periodosResult.data ?? []).map((periodo) => [
+          periodo.id,
+          periodo.observacion,
+        ]),
+      );
 
     let aptoCodigo =
       (recibosResult.data ?? []).find((row) => row.apto_codigo)?.apto_codigo ??
@@ -140,6 +154,7 @@ export default async function CobranzaPage({
           aptoCodigo={aptoCodigo}
           recibos={recibosResult.data ?? []}
           pagos={pagosResult.data ?? []}
+          observacionesPorPeriodo={observacionesPorPeriodo}
         />
       </CobranzaFrame>
     );
@@ -149,8 +164,12 @@ export default async function CobranzaPage({
     redirect("/panel");
   }
 
-  const { periodo: periodoParam, pago: pagoParam, reintento: reintentoParam } =
-    await searchParams;
+  const {
+    periodo: periodoParam,
+    pago: pagoParam,
+    reintento: reintentoParam,
+    obs: obsParam,
+  } = await searchParams;
   const requestedPeriodoId =
     typeof periodoParam === "string" ? periodoParam : null;
   const paymentNotice: "creado" | "idempotente" | null =
@@ -164,7 +183,7 @@ export default async function CobranzaPage({
     await Promise.all([
       supabase
         .from("periodos")
-        .select("id, anio, mes, estado")
+        .select("id, anio, mes, estado, observacion")
         .order("anio", { ascending: false })
         .order("mes", { ascending: false }),
       supabase.from("v_relacion_cobranza").select("anio, mes"),
@@ -271,6 +290,8 @@ export default async function CobranzaPage({
         morosos={morosos}
         canRegisterPayment={perfil.rol === "ADMIN"}
         paymentNotice={paymentNotice}
+        canEditObservacion={perfil.rol === "ADMIN"}
+        observacionNotice={obsParam === "guardada"}
       />
     </CobranzaFrame>
   );
