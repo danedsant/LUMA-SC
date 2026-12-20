@@ -1672,6 +1672,23 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["rol"]
       }
+      fn_registrar_pago_condominio: {
+        Args: {
+          p_aplicaciones: Json
+          p_apto_id: string
+          p_comprobante_path: string
+          p_confirmo_manual: boolean
+          p_fecha_pago: string
+          p_idempotency_key: string
+          p_metodo: Database["public"]["Enums"]["metodo_pago"]
+          p_monto_bs: number
+          p_observacion: string
+          p_periodo_id: string
+          p_referencias: string[]
+          p_tasa_bcv: number
+        }
+        Returns: Json
+      }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_contador: { Args: Record<PropertyKey, never>; Returns: boolean }
     }

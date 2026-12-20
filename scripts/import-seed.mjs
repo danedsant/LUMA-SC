@@ -260,6 +260,52 @@ async function main() {
       continue;
     }
 
+    const pagado = money(row.pagos_usd);
+    const pagadoBs = money(row.pagos_bs);
+    const tienePago = !((pagado <= 0 && pagadoBs <= 0) || !row.referencia);
+    let pago = null;
+
+    if (tienePago) {
+      // Fila 77: la fuente trae Bs sin USD ni tasa. Se infiere la tasa del saldo
+      // para no perder el abono del corte (V-01); queda sin aplicar al recibo.
+      const tasa = num(row.tasa) ||
+        (pagado > 0
+          ? pagadoBs / pagado
+          : pagadoBs / Math.max(num(row.saldo_actual_usd), 1));
+
+      pago = await upsert(
+        "pagos",
+        {
+          apto_id: aptoId,
+          periodo_id: cobranzaPeriodo,
+          concepto: "condominio",
+          monto_bs: pagadoBs,
+          tasa_bcv: Math.round(tasa * 100) / 100,
+          fecha_pago: row.fecha || `${expected.cobranza.periodo}-01`,
+          metodo: row.clasificacion === "efectivo" ? "efectivo" : "transferencia",
+          referencia: row.referencia || null,
+          clasificacion: row.clasificacion || null,
+          estado: pagado > 0 ? "validado" : "sin_asignar",
+          idempotency_key: `seed:cobranza:${row.apto_codigo}:${row.referencia}:${pagadoBs}`,
+          detalles: {
+            origen: "seed",
+            periodo: expected.cobranza.periodo,
+            ...(pagado <= 0 ? { nota: "abono solo en Bs, sin USD en la fuente" } : {}),
+          },
+        },
+        "idempotency_key",
+        `pago ${row.apto_codigo}`,
+      );
+      pagos += 1;
+
+      const { error: deleteError } = await supabase
+        .from("pago_aplicaciones")
+        .delete()
+        .eq("pago_id", pago.id);
+      if (deleteError) fail(`aplicación ${row.apto_codigo}`, deleteError);
+    }
+
+    const aplicado = tienePago && pagado > 0 ? pagado : 0;
     const record = await upsert(
       "recibos_condominio",
       {
@@ -267,8 +313,8 @@ async function main() {
         periodo_id: cobranzaPeriodo,
         saldo_anterior_usd: money(row.saldo_anterior_usd),
         cuota_usd: money(row.cuota_usd),
-        pagos_usd: money(row.pagos_usd),
-        saldo_actual_usd: money(row.saldo_actual_usd),
+        pagos_usd: money(money(row.pagos_usd) - aplicado),
+        saldo_actual_usd: money(money(row.saldo_actual_usd) + aplicado),
         provisional: true,
         nota_origen: "Seed Fase 3 · relación de cobranza junio 2026",
       },
@@ -278,50 +324,13 @@ async function main() {
     reciboIds.set(row.apto_codigo, record.id);
     recibos += 1;
 
-    const pagado = money(row.pagos_usd);
-    const pagadoBs = money(row.pagos_bs);
-    if ((pagado <= 0 && pagadoBs <= 0) || !row.referencia) continue;
-
-    // Fila 77: la fuente trae Bs sin USD ni tasa. Se infiere la tasa del saldo
-    // para no perder el abono del corte (V-01); queda sin aplicar al recibo.
-    const tasa = num(row.tasa) ||
-      (pagado > 0
-        ? pagadoBs / pagado
-        : pagadoBs / Math.max(num(row.saldo_actual_usd), 1));
-
-    const pago = await upsert(
-      "pagos",
-      {
-        apto_id: aptoId,
-        periodo_id: cobranzaPeriodo,
-        concepto: "condominio",
-        monto_bs: pagadoBs,
-        tasa_bcv: Math.round(tasa * 100) / 100,
-        fecha_pago: row.fecha || `${expected.cobranza.periodo}-01`,
-        metodo: row.clasificacion === "efectivo" ? "efectivo" : "transferencia",
-        referencia: row.referencia || null,
-        clasificacion: row.clasificacion || null,
-        estado: pagado > 0 ? "validado" : "sin_asignar",
-        idempotency_key: `seed:cobranza:${row.apto_codigo}:${row.referencia}:${pagadoBs}`,
-        detalles: {
-          origen: "seed",
-          periodo: expected.cobranza.periodo,
-          ...(pagado <= 0 ? { nota: "abono solo en Bs, sin USD en la fuente" } : {}),
-        },
-      },
-      "idempotency_key",
-      `pago ${row.apto_codigo}`,
-    );
-    pagos += 1;
-
-    if (pagado > 0) {
-      await supabase.from("pago_aplicaciones").delete().eq("pago_id", pago.id);
+    if (aplicado > 0) {
       const { error: appError } = await supabase.from("pago_aplicaciones").insert({
         pago_id: pago.id,
         recibo_condominio_id: record.id,
-        monto_usd: pagado,
+        monto_usd: aplicado,
       });
-      if (appError) fail(`aplicaci��n ${row.apto_codigo}`, appError);
+      if (appError) fail(`aplicación ${row.apto_codigo}`, appError);
       aplicaciones += 1;
     }
   }

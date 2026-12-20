@@ -11,7 +11,7 @@
 | Costo | $0 (planes Free/Hobby) |
 | Decisión | D-18 (cuentas a nombre de los estudiantes con traspaso final) |
 | Estado técnico | [`Implementaciones.md`](Implementaciones.md) |
-| Siguiente paso | Fase 5: Cobranza (registro/aplicación de pagos) · Operación pendiente (§1.6) |
+| Siguiente paso | Fase 5: Cobranza de condominio implementada (lectura y registro de pagos) · Siguen padrón, gas, locales y reportes · Operación pendiente (§1.6) |
 
 Datos del proyecto (no son secretos):
 
@@ -29,11 +29,12 @@ Datos del proyecto (no son secretos):
 | Área | Estado | Evidencia |
 |---|---|---|
 | Proyecto Supabase | Listo | `project-ref` y URL verificados |
-| Migraciones | Listo | 18 aplicadas en remoto (incluye hardening 17 y vista `v_mi_estado_cuenta` 18 del 20/12/2026) |
+| Migraciones | Listo | 19 aplicadas en remoto (incluye hardening 17, vista `v_mi_estado_cuenta` 18 y registro/aplicación de pagos 19 del 20/12/2026) |
 | Auth por apartamento | Listo | Admin + 101 cuentas vecinales; 102 perfiles |
 | Seguridad de `v_estado_cuenta` | Listo | `security_invoker`, solo ADMIN/CONTADOR/servicio; `anon` 401; `CONTADOR` verificado con 2 filas |
 | Cobranza solo lectura | Listo | Migración 18: `v_mi_estado_cuenta` con `security_invoker` y filtro `current_apto_id()`; `/panel/cobranza` para `ADMIN`/`CONTADOR` y vista propia para `VECINO`; RLS probada (`VECINO` 1 fila propia, 0 ajenas) |
-| Advisors de Supabase | Listo con deuda documentada | 20/12/2026 tras migración 17: Security 0 ERROR, 5 WARN, 2 INFO; Performance 0 ERROR, 27 WARN, 39 INFO. Ver §2.3 y [`Pendientes.md`](Pendientes.md) §4.1 |
+| Registro/aplicación de pagos | Listo | Migración 19: RPC `fn_registrar_pago_condominio` atómica e idempotente solo `ADMIN`; triggers de validación/sincronización; `/panel/cobranza/pagos/nuevo`; `VECINO` sin inserción directa; pruebas SQL, build y `check:supabase --strict` OK |
+| Advisors de Supabase | Listo con deuda documentada | 20/12/2026 tras migración 19: Security 0 ERROR, 5 WARN, 2 INFO; Performance 0 ERROR, 27 WARN, 39 INFO (sin cambios). Ver §2.3 y [`Pendientes.md`](Pendientes.md) §4.1 |
 | Validación local | Listo | `lint`, `typecheck`, `build`, `validate`, `verify` y `check:supabase --strict` |
 | Variables locales de auth | Listo | `.env` con URL, anon, service, plantilla y `RESET_IP_SALT`; no versionadas |
 | E2E de auth | Listo | Onboarding, panel, preguntas, recuperación, reset admin, rate limit (5 fallos → 6.º bloqueado) y limpieza |
@@ -42,11 +43,11 @@ Datos del proyecto (no son secretos):
 | Vercel | Listo | `https://luma-sc.vercel.app`, deploy `24b3c2d`; variables en Production, Preview y Development; `/api/health` 200 con `db: "ok"`; cron diario ejecutado; Auth URLs configuradas; accesos `ADMIN`, `apto11` y `CONTADOR` temporal verificados |
 | Respaldo y restauración | Pendiente | Sin probar (operación) |
 | Credenciales | Pendiente | Archivos locales en OneDrive; mover a gestor y borrar (operación) |
-| Fase 5 | En curso | Hardening SQL (migración 17) y Cobranza solo lectura (migración 18) aplicados el 20/12/2026 (18 migraciones); siguiente registro/aplicación de pagos |
+| Fase 5 | En curso | Hardening SQL (migración 17), Cobranza solo lectura (18) y registro/aplicación de pagos de condominio (19) aplicados el 20/12/2026 (19 migraciones); siguen padrón, gas, locales y reportes |
 
-**Conclusión:** Fase 4 técnica cerrada el 17/12/2026 (implementación, despliegue y verificación); hardening SQL (migración 17) y primera iteración read-only de Cobranza (migración 18) aplicados el 20/12/2026. Quedan pendientes el cierre operativo (§1.6) y la cuenta `CONTADOR` real.
+**Conclusión:** Fase 4 técnica cerrada el 17/12/2026 (implementación, despliegue y verificación); hardening SQL (migración 17), primera iteración de Cobranza (migración 18) y registro/aplicación de pagos de condominio (migración 19) aplicados el 20/12/2026. Quedan pendientes el cierre operativo (§1.6) y la cuenta `CONTADOR` real.
 
-**Siguiente paso:** implementar el registro/aplicación de pagos de condominio y completar la operación pendiente.
+**Siguiente paso:** continuar los demás módulos de Fase 5 (padrón, gas, locales, egresos/conciliación, cartelera/averías y reportes), resolver la regla de extemporaneidad con `fecha_limite` nula y completar la operación pendiente.
 
 ---
 
@@ -104,10 +105,11 @@ Runbook ejecutado: [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md).
 
 ### 1.7 Iniciar Fase 5
 - [x] **Primera tarea — hardening SQL (migración 17, aplicada el 20/12/2026):** `search_path` de `fn_set_updated_at` fijado en `''`; `EXECUTE` revocado de `PUBLIC`/`anon` en helpers RLS manteniendo `authenticated`; `EXECUTE` revocado de `PUBLIC`/`anon`/`authenticated` en `fn_auditoria` y `rls_auto_enable`; privilegios, `check:supabase --strict` y Advisors verificados.
-- [ ] Cobranza: periodos, recibos, pagos, aplicaciones y saldos.
-- [ ] Mantener `v_estado_cuenta` para `ADMIN`/`CONTADOR`.
-- [ ] Crear `v_mi_estado_cuenta` para el vecino, filtrada por `current_apto_id()`.
-- [ ] Cada módulo con Server Actions, Zod, RLS probada y caso manual documentado.
+- [x] **Cobranza — lectura (migración 18, 20/12/2026):** `v_mi_estado_cuenta` con `security_invoker` y filtro por `current_apto_id()`; `/panel/cobranza` para `ADMIN`/`CONTADOR`/`VECINO`; privacidad RLS y build verificados.
+- [x] **Cobranza — registro/aplicación de pagos (migración 19, 20/12/2026):** RPC `fn_registrar_pago_condominio` atómica e idempotente solo `ADMIN`, triggers de validación/sincronización de saldos, `/panel/cobranza/pagos/nuevo`, comprobante opcional privado y pruebas SQL en rollback; `VECINO` sin inserción directa en `pagos`.
+- [x] Mantener `v_estado_cuenta` para `ADMIN`/`CONTADOR`.
+- [x] Crear `v_mi_estado_cuenta` para el vecino, filtrada por `current_apto_id()`.
+- [ ] Cada módulo con Server Actions, Zod, RLS probada y caso manual documentado. *(Cobranza cumple; queda para los módulos siguientes.)*
 
 ---
 
@@ -132,15 +134,19 @@ Runbook ejecutado: [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md).
 - [ ] Leaked Password Protection: requiere Supabase Pro; no disponible en Free. Decisión pendiente de la Junta; en Free queda como advertencia aceptada.
 
 ### 2.3 Base de datos
-- [x] 18 migraciones aplicadas en remoto: 8 base + 7 correctivas + fix de trigger `perfil_seguridad` + hardening de Advisors + vista `v_mi_estado_cuenta`.
+- [x] 19 migraciones aplicadas en remoto: 8 base + 7 correctivas + fix de trigger `perfil_seguridad` + hardening de Advisors + vista `v_mi_estado_cuenta` + registro/aplicación de pagos de condominio.
 - [x] RLS, triggers, vistas y buckets versionados.
 - [x] `v_estado_cuenta` con `security_invoker=true`.
 - [x] `v_estado_cuenta` solo devuelve filas a `ADMIN`, `CONTADOR`, `service_role` y `postgres`.
 - [x] `authenticated` solo tiene `SELECT` sobre `v_estado_cuenta`; `anon` no tiene acceso.
 - [x] `v_mi_estado_cuenta` (migración 18) con `security_invoker=true` y filtro por `current_apto_id()`; `SELECT` solo `authenticated`, `anon` 401.
 - [x] RLS de `v_mi_estado_cuenta` probada con `VECINO` (1 fila propia, 0 ajenas) y `ADMIN` (lectura del resumen global: 2 periodos, 100 recibos en relación, 127 pagos, 35 morosos y 101 aptos).
-- [x] Advisor de seguridad revisado el 20/12/2026 tras la migración 17: 0 `ERROR`, 5 `WARN`, 2 `INFO`; sin cambios tras la migración 18.
-- [x] Performance Advisor reconsultado el 20/12/2026: 0 `ERROR`, 27 `WARN`, 39 `INFO`; sin cambios, no bloquea el piloto y optimizaciones diferidas a Fase 5 con datos reales (decisión en [`Pendientes.md`](Pendientes.md) §4.1).
+- [x] Migración 19: RPC `fn_registrar_pago_condominio` (`SECURITY INVOKER`, `search_path=''`, solo `ADMIN`), triggers `fn_validar_aplicacion_pago` y `fn_sync_recibo_snapshot`, índice `pago_aplicaciones_recibo_uq` y retiro de `pagos_vecino_insert`.
+- [x] RLS de pagos probada: `VECINO` no puede insertar en `pagos` ni ejecutar la RPC; las pruebas SQL de pago/aplicación se ejecutaron en rollback.
+- [x] `npm run verify` y `npm run check:supabase -- --strict` sin errores ni advertencias el 20/12/2026.
+- [x] `src/types/db.ts` regenerado tras la migración 19.
+- [x] Advisor de seguridad revisado el 20/12/2026 tras la migración 19: 0 `ERROR`, 5 `WARN`, 2 `INFO`; sin cambios frente a 17/18.
+- [x] Performance Advisor reconsultado el 20/12/2026 tras la migración 19: 0 `ERROR`, 27 `WARN`, 39 `INFO`; sin cambios, no bloquea el piloto y optimizaciones diferidas a Fase 5 con datos reales (decisión en [`Pendientes.md`](Pendientes.md) §4.1).
 - [x] Fijar `search_path` de `fn_set_updated_at` en `''` *(migración 17, 20/12/2026)*.
 - [x] Revisar y revocar `EXECUTE` de las funciones `SECURITY DEFINER` según mínimo privilegio *(migración 17, 20/12/2026)*: `anon` sin acceso; `authenticated` conserva los 4 helpers RLS y pierde `fn_auditoria` y `rls_auto_enable`.
 - [x] `npm run db:types` ejecutado.
@@ -148,9 +154,9 @@ Runbook ejecutado: [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md).
 - [x] `npm run verify` con 0 fallos y 2 advertencias toleradas: V-01 y V-03.
 - [x] Admin inicial creado y login verificado.
 
-#### Hallazgos de Advisors (20/12/2026, tras migración 17)
+#### Hallazgos de Advisors (20/12/2026, tras migración 19)
 
-Antes del hardening (17/12/2026): Security 0 `ERROR`, 14 `WARN`, 2 `INFO`. Tras aplicar la migración 17 (20/12/2026):
+Antes del hardening (17/12/2026): Security 0 `ERROR`, 14 `WARN`, 2 `INFO`. Tras aplicar las migraciones 17, 18 y 19 (20/12/2026), los resultados se mantienen:
 
 **Security Advisor — 7 hallazgos: 0 `ERROR`, 5 `WARN`, 2 `INFO`**
 - `authenticated_security_definer_function_executable` (4 WARN): `current_apto_id`, `current_rol`, `is_admin` e `is_contador` ejecutables por `authenticated`; son necesarios para las políticas RLS. `anon` ya no tiene `EXECUTE` sobre ellos.
@@ -257,7 +263,8 @@ Cargadas en Production, Preview y Development:
 
 - [x] `npm run build`, `npm run lint`, `npm run typecheck` y `npm run validate` sin errores.
 - [x] `npm run check:supabase -- --strict` con 0 errores y 0 advertencias.
-- [x] 18 migraciones aplicadas en Supabase remoto.
+- [x] 19 migraciones aplicadas en Supabase remoto.
+- [x] Registro/aplicación de pagos de condominio: RPC atómica e idempotente, triggers de saldo, UI `/panel/cobranza/pagos/nuevo`, comprobante privado y pruebas SQL en rollback.
 - [x] Seed importado dos veces sin duplicar.
 - [x] 13/13 cuadres del validador y `verify` con 0 fallos; V-01/V-03 toleradas.
 - [x] `v_estado_cuenta`: `anon` denegado, `VECINO` sin filas globales, `ADMIN`/servicio con acceso.
@@ -308,6 +315,8 @@ Cargadas en Production, Preview y Development:
 | 20/12/2026 | Advisors tras hardening | Hecho | Security 0 ERROR / 5 WARN / 2 INFO; Performance 0 ERROR / 27 WARN / 39 INFO; `check:supabase --strict` 0/0 |
 | 20/12/2026 | Cobranza solo lectura (migración 18) | Hecho | `v_mi_estado_cuenta` privada (`security_invoker`, filtro por apto); `/panel/cobranza` para ADMIN/CONTADOR/VECINO; `typecheck`, `lint`, `build`, `verify`, `check:supabase --strict` y RLS SQL OK |
 | 20/12/2026 | Advisors tras migración 18 | Hecho | Security 0 ERROR / 5 WARN / 2 INFO sin cambios; Performance no reconsultado tras la vista |
+| 20/12/2026 | Registro/aplicación de pagos (migración 19) | Hecho | RPC atómica/idempotente solo ADMIN, triggers de validación/sincronización, `/panel/cobranza/pagos/nuevo`, comprobante privado; pruebas SQL en rollback, `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` OK |
+| 20/12/2026 | Advisors tras migración 19 | Hecho | Security 0 ERROR / 5 WARN / 2 INFO; Performance 0 ERROR / 27 WARN / 39 INFO; sin cambios |
 | Pendiente | Respaldo restaurado | Pendiente | Antes del piloto |
 | Pendiente | Traspaso firmado | Pendiente | Al cierre |
 
@@ -325,6 +334,7 @@ Cargadas en Production, Preview y Development:
 - [x] Probar Storage RLS con `anon`, `VECINO`, `CONTADOR` y `ADMIN`.
 - [x] Probar el flujo completo de auth en navegador y registrar evidencia.
 - [x] Probar el flujo completo en Vercel *(`ADMIN`, `apto11` → `/primer-ingreso` y `CONTADOR` temporal solo lectura; 17/12/2026)*.
+- [x] Implementar registro/aplicación de pagos de condominio con migración 19 y pruebas SQL en rollback *(20/12/2026)*.
 - [ ] Entregar credenciales por canal privado y moverlas a un gestor de contraseñas.
 - [ ] Crear la cuenta `CONTADOR` real cuando la Junta entregue los datos de la contadora.
 - [ ] Crear un segundo administrador y documentar la recuperación.

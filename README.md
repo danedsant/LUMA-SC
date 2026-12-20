@@ -129,6 +129,8 @@ documentacion/    Docs, datos y validador de la Fase 3
 ## Seguridad
 
 - RLS activo en todas las tablas; los vecinos solo ven su apartamento.
+- Los pagos de condominio solo se registran desde el panel `ADMIN` mediante la RPC atómica `fn_registrar_pago_condominio`; `VECINO` no puede insertar pagos ni aplicaciones directamente.
+- Los triggers de `pago_aplicaciones` validan montos, saldos y destino y mantienen sincronizados `pagos_usd` y `saldo_actual_usd` de los recibos.
 - Todas las vistas usan `security_invoker`; `v_estado_cuenta` solo devuelve filas a `ADMIN`/`CONTADOR` y `anon` no tiene acceso.
 - `v_mi_estado_cuenta` filtra por `current_apto_id()`: cada `VECINO` solo ve su propio estado de cuenta, recibos y pagos; `anon` no tiene acceso.
 - Hasta completar el primer ingreso, `current_rol()` y `current_apto_id()` devuelven `null` y bloquean el acceso a datos y Storage.
@@ -144,6 +146,6 @@ La app está desplegada en producción en **https://luma-sc.vercel.app** (proyec
 
 - `/api/health` responde 200 con `ok: true`, `service: "luma"` y `db: "ok"`.
 - El cron diario `/api/health` (`0 12 * * *`) está configurado en `vercel.json` y se ejecutó en producción.
-- La Fase 4 técnica está cerrada; el **hardening SQL (migración 17)** y la **Cobranza solo lectura (migración 18)** ya están aplicados en remoto. Advisors de seguridad: 0 `ERROR`, 5 `WARN` y 2 `INFO` (sin cambios tras la vista nueva). El siguiente paso es el **registro/aplicación de pagos**. Detalle en [`documentacion/Docs/Pendientes.md`](documentacion/Docs/Pendientes.md) §4.1 y §3.
+- La Fase 4 técnica está cerrada; el **hardening SQL (migración 17)**, la **Cobranza solo lectura (migración 18)** y el **registro/aplicación de pagos de condominio (migración 19)** ya están aplicados en remoto. Advisors de seguridad: 0 `ERROR`, 5 `WARN` y 2 `INFO` (sin cambios tras la migración nueva); Performance: 0 `ERROR` y 27 `WARN` (sin cambios). Siguen los demás módulos de Fase 5 (padrón, gas, locales y reportes). Detalle en [`documentacion/Docs/Pendientes.md`](documentacion/Docs/Pendientes.md) §4.1 y §3.
 
 Variables requeridas en Vercel (Production, Preview y Development): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `AUTH_EMAIL_TEMPLATE` y `RESET_IP_SALT`. Los valores nunca se versionan.

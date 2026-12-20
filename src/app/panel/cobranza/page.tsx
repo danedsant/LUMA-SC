@@ -30,6 +30,8 @@ export const dynamic = "force-dynamic";
 
 type SearchParams = Promise<{
   periodo?: string | string[] | undefined;
+  pago?: string | string[] | undefined;
+  reintento?: string | string[] | undefined;
 }>;
 
 function CobranzaFrame({ children }: { children: ReactNode }) {
@@ -147,9 +149,16 @@ export default async function CobranzaPage({
     redirect("/panel");
   }
 
-  const { periodo: periodoParam } = await searchParams;
+  const { periodo: periodoParam, pago: pagoParam, reintento: reintentoParam } =
+    await searchParams;
   const requestedPeriodoId =
     typeof periodoParam === "string" ? periodoParam : null;
+  const paymentNotice: "creado" | "idempotente" | null =
+    pagoParam === "registrado"
+      ? reintentoParam === "1"
+        ? "idempotente"
+        : "creado"
+      : null;
 
   const [periodosResult, periodosConRecibosResult, aptosResult] =
     await Promise.all([
@@ -260,6 +269,8 @@ export default async function CobranzaPage({
         pagos={pagos}
         aptosPorId={aptosPorId}
         morosos={morosos}
+        canRegisterPayment={perfil.rol === "ADMIN"}
+        paymentNotice={paymentNotice}
       />
     </CobranzaFrame>
   );

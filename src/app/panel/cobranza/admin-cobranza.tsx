@@ -1,5 +1,7 @@
+import AddCircleOutlinedIcon from "@mui/icons-material/AddCircleOutlined";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Chip from "@mui/material/Chip";
@@ -14,6 +16,7 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 
+import NextLink from "@/components/next-link";
 import {
   CLASIFICACION_PAGO_LABELS,
   CONCEPTO_PAGO_LABELS,
@@ -39,6 +42,8 @@ type Props = {
   pagos: PagoCobranzaRow[];
   aptosPorId: Record<string, string>;
   morosos: MorosoRow[];
+  canRegisterPayment: boolean;
+  paymentNotice: "creado" | "idempotente" | null;
 };
 
 type ChipColor =
@@ -110,6 +115,8 @@ export function AdminCobranza({
   pagos,
   aptosPorId,
   morosos,
+  canRegisterPayment,
+  paymentNotice,
 }: Props) {
   const totalPagos = sumNullable(relacion.map((row) => row.pagos_usd));
   const totalSaldo = sumNullable(relacion.map((row) => row.saldo_actual_usd));
@@ -147,13 +154,44 @@ export function AdminCobranza({
             acumulada por apartamento.
           </Typography>
         </Stack>
-        {periodos.length > 0 && selectedPeriodo ? (
-          <PeriodFilter
-            periodos={periodos}
-            selectedPeriodoId={selectedPeriodo.id}
-          />
-        ) : null}
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          spacing={1.5}
+          sx={{
+            alignItems: { xs: "stretch", sm: "center" },
+            flexWrap: "wrap",
+          }}
+        >
+          {canRegisterPayment ? (
+            <Button
+              component={NextLink}
+              href={
+                selectedPeriodo
+                  ? `/panel/cobranza/pagos/nuevo?periodo=${encodeURIComponent(selectedPeriodo.id)}`
+                  : "/panel/cobranza/pagos/nuevo"
+              }
+              variant="contained"
+              startIcon={<AddCircleOutlinedIcon />}
+            >
+              Registrar pago
+            </Button>
+          ) : null}
+          {periodos.length > 0 && selectedPeriodo ? (
+            <PeriodFilter
+              periodos={periodos}
+              selectedPeriodoId={selectedPeriodo.id}
+            />
+          ) : null}
+        </Stack>
       </Stack>
+
+      {paymentNotice ? (
+        <Alert severity="success">
+          {paymentNotice === "idempotente"
+            ? "El pago ya estaba registrado con esos datos; no se duplicó ni se volvió a aplicar."
+            : "Pago registrado y aplicado a los recibos seleccionados."}
+        </Alert>
+      ) : null}
 
       <Box
         sx={{

@@ -14,7 +14,7 @@
 | Documento | `documentacion/Docs/LUMA.md` |
 | Versión | **1.5** |
 | Fecha | 20/12/2026 |
-| Estado | **Fase 4 técnica cerrada y desplegada** (`https://luma-sc.vercel.app`, commit `24b3c2d`); operación pendiente · Fase 5 en curso: hardening SQL (migración 17) y Cobranza solo lectura (migración 18) aplicados el 20/12/2026; siguiente registro/aplicación de pagos |
+| Estado | **Fase 4 técnica cerrada y desplegada** (`https://luma-sc.vercel.app`, commit `24b3c2d`); operación pendiente · Fase 5 en curso: hardening SQL (migración 17), Cobranza solo lectura (migración 18) y registro/aplicación de pagos de condominio (migración 19) aplicados el 20/12/2026; siguientes módulos de Fase 5 |
 
 ## Historial de versiones
 
@@ -25,7 +25,8 @@
 | 1.2 | 19/11/2026 | Seguridad de vistas: `v_estado_cuenta` con `security_invoker`, acceso solo ADMIN/CONTADOR y advisor sin `ERROR`; 15 migraciones |
 | 1.3 | 17/12/2026 | Fase 4 técnica cerrada y desplegada en Vercel (`https://luma-sc.vercel.app`, commit `24b3c2d`); Advisors revisados (0 `ERROR`); hardening SQL como primera tarea de Fase 5 y luego Cobranza |
 | 1.4 | 20/12/2026 | Migración 17 de hardening SQL aplicada; Advisors Security 0 `ERROR` / 5 `WARN` / 2 `INFO` (Performance 27 `WARN` / 39 `INFO`); siguiente Cobranza |
-| 1.5 | 20/12/2026 | Migración 18: `v_mi_estado_cuenta` y Cobranza solo lectura para `ADMIN`/`CONTADOR`/`VECINO`; siguiente registro/aplicación de pagos |
+| 1.5 | 20/12/2026 | Migración 18: `v_mi_estado_cuenta` y Cobranza solo lectura para `ADMIN`/`CONTADOR`/`VECINO` |
+| 1.6 | 20/12/2026 | Migración 19: registro/aplicación atómica de pagos de condominio, RPC idempotente solo `ADMIN`, triggers de validación/sincronización y `/panel/cobranza/pagos/nuevo`; siguen los demás módulos de Fase 5 |
 
 ---
 
@@ -38,7 +39,7 @@ LUMA es una aplicación web responsive (PWA) que sustituye el manejo manual en E
 
 **Datos maestros:** 101 apartamentos (96 de 12 pisos + 5 en planta baja), 5 locales comerciales, 58 apartamentos con servicio de gas, dos alícuotas fijas y base histórica de julio 2026.
 
-**Estado real:** documentación consolidada y decisiones de negocio cerradas en su mayoría; **Fase 4 técnica cerrada y desplegada; operación pendiente y Fase 5 en curso: hardening SQL (migración 17) y Cobranza solo lectura (migración 18) aplicados el 20/12/2026, siguiente registro/aplicación de pagos**. El stack está definido y el modelo de datos está especificado en este documento.
+**Estado real:** documentación consolidada y decisiones de negocio cerradas en su mayoría; **Fase 4 técnica cerrada y desplegada; operación pendiente y Fase 5 en curso: hardening SQL (migración 17), Cobranza solo lectura (migración 18) y registro/aplicación de pagos de condominio (migración 19) aplicados el 20/12/2026, siguientes módulos de Fase 5**. El stack está definido y el modelo de datos está especificado en este documento.
 
 **Stack:** Next.js (App Router) + TypeScript + Tailwind CSS + shadcn/ui + Supabase (PostgreSQL, RLS, Storage) + Vercel, con exportación a Excel/PDF mediante `xlsx`.
 
@@ -674,8 +675,9 @@ erDiagram
 - Obligaciones en **USD**; pagos en **Bs** a tasa BCV del día.
 - `NUMERIC(12,2)` para USD, `NUMERIC(14,2)` para Bs, `NUMERIC(12,4)` para tasas y `NUMERIC(10,8)` para alícuotas.
 - `monto_usd = ROUND(monto_bs / tasa_bcv, 2)`; si el pago es en USD, la tasa se registra igual para auditoría.
-- `recibos_condominio.pagos_usd` se deriva de `pago_aplicaciones`; `saldo_actual_usd` se recalcula y se guarda como snapshot.
-- Una aplicación no puede superar el saldo del recibo ni el monto del pago.
+- `recibos_condominio.pagos_usd` se deriva de `pago_aplicaciones`; `saldo_actual_usd` se recalcula y se guarda como snapshot. Los triggers de la migración 19 mantienen ambos campos por delta en insert/update/delete.
+- Una aplicación no puede superar el saldo del recibo ni el monto del pago. El registro desde el panel se hace con `fn_registrar_pago_condominio`, atómico e idempotente, solo para `ADMIN`; los pagos se guardan en estado `validado` y las aplicaciones se bloquean contra duplicados.
+- Clasificación del pago: efectivo y cruce según el método; transferencia/otro se marcan `extemporaneo` si algún recibo aplicado tiene `fecha_limite` y la fecha del pago la supera. Si `fecha_limite` es nula, quedan en `banco` hasta definir la regla de negocio.
 - Los periodos cerrados bloquean generación/edición de recibos y egresos; los pagos extemporáneos se permiten con auditoría.
 - `JSONB` se usa solo para metadatos (referencias múltiples, notas, apartamentos vinculados); nunca para montos.
 
@@ -692,7 +694,7 @@ erDiagram
 | `v_estado_cuenta` | Resumen financiero global por periodo; solo ADMIN/CONTADOR |
 | `v_mi_estado_cuenta` | Estado de cuenta del vecino filtrado por `current_apto_id()`; solo `authenticated` |
 
-> Todas las vistas usan `security_invoker = true`. `v_estado_cuenta` no expone filas a `VECINO` ni a `anon`; `v_mi_estado_cuenta` (migración 18) entrega al vecino únicamente sus propios recibos y pagos y deniega `anon`.
+> Todas las vistas usan `security_invoker = true`. `v_estado_cuenta` no expone filas a `VECINO` ni a `anon`; `v_mi_estado_cuenta` (migración 18) entrega al vecino únicamente sus propios recibos y pagos y deniega `anon`. El registro/aplicación de pagos se incorporó en la migración 19 mediante la RPC y los triggers descritos en §11.4.
 
 ### 11.6 Matriz RLS
 
@@ -703,8 +705,8 @@ erDiagram
 | `perfiles` | CRUD | SELECT propio | SELECT | — |
 | `recibos_condominio` | CRUD | SELECT propio | SELECT | — |
 | `cuotas_gas` / `cuotas_locales` / `cuotas_especiales` | CRUD | SELECT propio | SELECT | — |
-| `pagos` | CRUD | SELECT/INSERT propio | SELECT | — |
-| `pago_aplicaciones` | CRUD | — | SELECT | — |
+| `pagos` | CRUD vía panel/RPC | SELECT propio | SELECT | — |
+| `pago_aplicaciones` | CRUD (validado por trigger) | — | SELECT | — |
 | `egresos` / `otros_ingresos` | CRUD | — | SELECT | — |
 | `movimientos_banco` | CRUD | — | SELECT | — |
 | `anuncios` | CRUD | SELECT publicados | SELECT | SELECT publicados |
@@ -769,14 +771,14 @@ erDiagram
 | 1 | Documentos fuente marcados y sin contradicciones | Banners de consolidación y `Avance.md` actualizado | ✅ |
 | 2 | Modelo de datos implementable | ER, diccionario, RLS y reglas monetarias aprobadas | ✅ (en este documento) |
 | 3 | CSV base 2026 + script de validación | Reproduce los cuadres de la sección 12.3 | ✅ Validador con 0 errores y 13 cuadres (16/11/2026); diferencias V-01/V-02/V-03/V-07 toleradas y documentadas; `personas.csv` pendiente por falta de datos |
-| 4 | Scaffold y migraciones | Next.js + Supabase + RLS + Storage | ✅ Fase 4 técnica cerrada (17/12/2026): Next.js 16 con MUI v9, 18 migraciones (incluye hardening 17 y `v_mi_estado_cuenta` 18 del 20/12/2026), RLS, vistas con `security_invoker`, auditoría, Storage y verificador; Supabase remoto migrado, admin y 101 cuentas vecinales, seed idempotente y `verify` OK; `v_estado_cuenta` corregida; E2E de auth 4.1–4.9 y Storage RLS 32/32; app en `https://luma-sc.vercel.app` (commit `24b3c2d`), `/api/health` 200 y cron diario ejecutado; Advisors 0 `ERROR` (Security 5 WARN/2 INFO; Performance 27 WARN/39 INFO). Detalle en [`Implementaciones.md`](Implementaciones.md) |
-| 5 | Módulos MVP | Cobranza, gas, locales, cartelera, averías, reportes | 🔄 En curso: hardening SQL (migración 17) y Cobranza solo lectura (migración 18) aplicados (20/12/2026); siguiente registro/aplicación de pagos |
+| 4 | Scaffold y migraciones | Next.js + Supabase + RLS + Storage | ✅ Fase 4 técnica cerrada (17/12/2026): Next.js 16 con MUI v9, 19 migraciones remotas al 20/12/2026 (incluye hardening 17, `v_mi_estado_cuenta` 18 y pagos de condominio 19), RLS, vistas con `security_invoker`, auditoría, Storage y verificador; Supabase remoto migrado, admin y 101 cuentas vecinales, seed idempotente y `verify` OK; `v_estado_cuenta` corregida; E2E de auth 4.1–4.9 y Storage RLS 32/32; app en `https://luma-sc.vercel.app` (commit `24b3c2d`), `/api/health` 200 y cron diario ejecutado; Advisors 0 `ERROR` (Security 5 WARN/2 INFO; Performance 27 WARN/39 INFO). Detalle en [`Implementaciones.md`](Implementaciones.md) |
+| 5 | Módulos MVP | Cobranza, gas, locales, cartelera, averías, reportes | 🔄 En curso: Cobranza de condominio implementada con lectura (migración 18) y registro/aplicación de pagos (migración 19) el 20/12/2026; siguen padrón, gas, locales y reportes |
 | 6 | Piloto en paralelo | Un mes con Excel y sistema; acta de validación | ⬜ |
 | 7 | Despliegue y traspaso | Keep-alive, respaldo probado, manual y cuentas transferidas | ⬜ |
 
 ### 13.1 Orden de implementación
 
-> El **hardening SQL (migración 17)** quedó aplicado el 20/12/2026 (`search_path` de `fn_set_updated_at` y revocación de `EXECUTE` según mínimo privilegio) y la **Cobranza solo lectura (migración 18)** el mismo día (`v_mi_estado_cuenta`, `/panel/cobranza`). Sigue el **registro/aplicación de pagos** como segunda iteración de Cobranza, según la decisión del 19/11/2026 y del 17/12/2026.
+> El **hardening SQL (migración 17)** quedó aplicado el 20/12/2026 (`search_path` de `fn_set_updated_at` y revocación de `EXECUTE` según mínimo privilegio), la **Cobranza solo lectura (migración 18)** el mismo día (`v_mi_estado_cuenta`, `/panel/cobranza`) y el **registro/aplicación de pagos de condominio (migración 19)** con RPC atómica, triggers y `/panel/cobranza/pagos/nuevo`. Siguen los demás módulos de Fase 5: padrón, gas, locales, egresos/conciliación, cartelera/averías y reportes.
 
 1. Autenticación por usuario de apartamento + roles + padrón.
 2. Periodos, recibos y cobranza de condominio.
