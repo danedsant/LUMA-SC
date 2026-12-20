@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 20/12/2026 |
-| Fase | Fase 4 técnica cerrada y desplegada; operación pendiente · Fase 5 en curso: hardening SQL (17), Cobranza solo lectura (18), registro/aplicación de pagos de condominio (19), Padrón y usuarios, Gas (20), Locales (21) e Ingresos, egresos y conciliación (22) aplicados el 20/12/2026; siguen cartelera/averías y reportes |
+| Fase | Fase 4 técnica cerrada y desplegada; operación pendiente · Fase 5 en curso: hardening SQL (17), Cobranza solo lectura (18), registro/aplicación de pagos de condominio (19), Padrón y usuarios, Gas (20), Locales (21), Ingresos, egresos y conciliación (22) y Cartelera (sin migración) aplicados el 20/12/2026; siguen averías y reportes |
 | Referencia | [`Implementaciones.md`](Implementaciones.md) · [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md) · [`LUMA.md`](LUMA.md) §13 |
 | Regla | Nada de datos personales ni claves en el repo |
 
@@ -30,8 +30,9 @@
 - `/api/health` responde 200 con `{"ok":true,"service":"luma","db":"ok"}`; rutas públicas `/`, `/login`, `/olvide-clave` y `/solicitar-reset` responden 200; cron diario `/api/health` (`0 12 * * *`) visible y ejecutado.
 - Accesos de producción verificados: `ADMIN`, `apto11` (→ `/primer-ingreso`) y `CONTADOR` temporal solo lectura; cuenta temporal eliminada con `--cleanup` (0 perfiles `CONTADOR`).
 - Advisors reconsultados el 20/12/2026 tras la migración 19: Security 0 `ERROR`, 5 `WARN`, 2 `INFO`; Performance 0 `ERROR`, 27 `WARN`, 39 `INFO` (sin cambios frente a las migraciones 17/18). Detalle en §4.1.
-- **Fase 4 técnica cerrada** (implementación, despliegue y verificación); **hardening SQL (17), Cobranza solo lectura (18), registro/aplicación de pagos de condominio (19), Padrón y usuarios, Gas (20), Locales (21) e Ingresos, egresos y conciliación (22) aplicados**.
-- Siguiente paso: **cartelera/averías y reportes**. La cuenta `CONTADOR` real sigue pendiente de los datos de la contadora y la regla de extemporaneidad con `fecha_limite` nula sigue abierta.
+- Cartelera implementada (sin migración; usa `anuncios`, RLS y bucket `anuncios` existentes): Server Actions `guardarAnuncio`, `publicarAnuncio` y `archivarAnuncio` (Zod + `requireAdmin`, adjunto opcional con verificación de firma); `/panel/cartelera` con gestión (`ADMIN`), solo lectura (`CONTADOR`) y vista del vecino (`VECINO`, RF-11); tarjeta en `/panel`; sección "Cartelera" en el landing `/` con los últimos anuncios publicados (`force-dynamic`, solo texto; `anon` lee publicados por RLS y no puede escribir). RF-12 (recibo mensual como adjunto) y RF-13 (correo) diferidos.
+- **Fase 4 técnica cerrada** (implementación, despliegue y verificación); **hardening SQL (17), Cobranza solo lectura (18), registro/aplicación de pagos de condominio (19), Padrón y usuarios, Gas (20), Locales (21), Ingresos, egresos y conciliación (22) y Cartelera aplicados**.
+- Siguiente paso: **averías y reportes**. La cuenta `CONTADOR` real sigue pendiente de los datos de la contadora y la regla de extemporaneidad con `fecha_limite` nula sigue abierta.
 
 ## 1. Ruta crítica (bloquea el piloto)
 
@@ -80,7 +81,7 @@ Verificación rápida: `npm run check:supabase` (usa `--strict` cuando las tabla
 | 3 | Gas | RF-31–RF-35 | Implementado (migración 20, 20/12/2026): `aptos.servicio_gas` (55 de 58; 3 pendientes de V-03), configuración del periodo (fija USD / prorrateado / manual), generación idempotente de cuotas, pago por cuota única (banco/efectivo), `/panel/gas`, `/panel/gas/pagos/nuevo` y reporte `v_gas_reporte`. RF-34 (pago al proveedor) diferido a egresos/conciliación |
 | 4 | Locales | RF-36–RF-40 | Implementado (migración 21, 20/12/2026): RPC `fn_generar_cuotas_locales` y `fn_registrar_pago_local`, vista `v_locales_reporte`, `/panel/locales` (ADMIN/CONTADOR) y `/panel/locales/pagos/nuevo` (ADMIN), validación de contrato (1 año) en Padrón. RF-36/37/39 y lado de ingresos de RF-40; RF-38 y egresos de RF-40 diferidos a egresos/conciliación. Detalle en [`Siguiente-Paso-Locales.md`](Siguiente-Paso-Locales.md) §9 |
 | 5 | Ingresos, egresos y conciliación | RF-41–RF-47 | Implementado (migración 22, 20/12/2026): RPC de egresos, otros ingresos, movimientos y conciliación manual (idempotentes, solo `ADMIN`), vistas `v_finanzas_reporte` (RF-47) y `v_locales_saldo` (cierre RF-40), `/panel/egresos` (`ADMIN`/`CONTADOR`) y `/panel/egresos/nuevo`, `/panel/egresos/otros-ingresos/nuevo`, `/panel/egresos/movimientos/nuevo` (`ADMIN`). Incluye RF-34 (gas proveedor vs recaudado) y RF-38 (egresos de locales). RF-46 (cuentas personales) y conciliación por import CSV diferidos |
-| 6 | Cartelera | RF-10–RF-13 | Anuncios con vigencia, adjuntos y publicación |
+| 6 | Cartelera | RF-10–RF-13 | Implementado (sin migración, 20/12/2026): `/panel/cartelera` con gestión (`ADMIN`: crear/editar/publicar/archivar + adjunto), solo lectura (`CONTADOR`) y vista del vecino (`VECINO`, RF-11); sección de anuncios publicados en el landing `/`. RF-12 (recibo mensual adjunto) y RF-13 (correo) diferidos |
 | 7 | Averías | RF-14–RF-18 | Reporte, estados, eventos y fotos |
 | 8 | Reportes y exportación | RF-48–RF-52 | Estado de cuenta PDF/Excel, ingresos/egresos, morosos |
 | 9 | Mensajes y notas | RF-53–RF-54 | Notas internas por apto y observaciones |
@@ -93,7 +94,7 @@ Decisión del 17/12/2026: la **primera tarea de Fase 5** es el **hardening SQL**
 (migración 17) de los warnings de Advisors. Ejecutado el 20/12/2026; el primer
 módulo funcional sigue siendo **Cobranza**.
 
-Estado del 20/12/2026: **Cobranza de condominio** (migraciones 18 y 19), **Padrón y usuarios** (`/panel/padron`), **Gas** (migración 20, `/panel/gas`), **Locales** (migración 21, `/panel/locales`) e **Ingresos, egresos y conciliación** (migración 22, `/panel/egresos`) implementados. Siguiente iteración: **cartelera/averías y reportes** (resto de Fase 5).
+Estado del 20/12/2026: **Cobranza de condominio** (migraciones 18 y 19), **Padrón y usuarios** (`/panel/padron`), **Gas** (migración 20, `/panel/gas`), **Locales** (migración 21, `/panel/locales`), **Ingresos, egresos y conciliación** (migración 22, `/panel/egresos`) y **Cartelera** (`/panel/cartelera` y landing `/`) implementados. Siguiente iteración: **averías y reportes** (resto de Fase 5).
 
 Cada módulo debe incluir: Server Actions/route handlers, validación Zod, RLS
 probada, estados de carga/error y al menos un caso de prueba manual documentado.
@@ -194,6 +195,7 @@ probada, estados de carga/error y al menos un caso de prueba manual documentado.
 - [x] Aplicar la migración 20 (gas), regenerar tipos y verificar `/panel/gas`, `/panel/gas/pagos/nuevo`, vista `v_gas_reporte`, `build` y `check:supabase --strict` *(20/12/2026)*.
 - [x] Aplicar la migración 21 (locales), regenerar tipos y verificar `/panel/locales`, `/panel/locales/pagos/nuevo`, vista `v_locales_reporte`, RPC (anon 401), `build`, `verify` y `check:supabase --strict` *(20/12/2026)*.
 - [x] Aplicar la migración 22 (egresos/conciliación), regenerar tipos y verificar `/panel/egresos`, `/panel/egresos/nuevo`, `/panel/egresos/otros-ingresos/nuevo`, `/panel/egresos/movimientos/nuevo`, vistas `v_finanzas_reporte`/`v_locales_saldo`, RPC (anon 401), `build`, `verify` y `check:supabase --strict` *(20/12/2026)*.
+- [x] Implementar Cartelera (RF-10/RF-11) sin migración: `/panel/cartelera` (ADMIN/CONTADOR/VECINO), tarjeta en `/panel`, sección en landing `/`; `anon` lee solo publicados (RLS) y no puede escribir; `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` OK *(20/12/2026)*.
 - [ ] Entregar credenciales por canal privado y trasladarlas a un gestor de contraseñas.
 - [ ] Crear la cuenta `CONTADOR` real cuando la Junta entregue los datos de la contadora. *(La prueba temporal de producción se creó y eliminó en el runbook; no reemplaza esta cuenta.)*
 - [ ] Crear un segundo administrador y documentar la recuperación.

@@ -16,12 +16,18 @@ import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
 
 import NextLink from "@/components/next-link";
+import type { AnuncioRow } from "@/lib/cartelera";
+import { isSupabaseConfigured } from "@/lib/env";
+import { formatDateTime } from "@/lib/format";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "LUMA — Torre 4, La Churuata",
   description:
     "Sistema de gestión comunicacional, incidencias y cobranza de la Torre 4 del Conjunto Residencial La Churuata.",
 };
+
+export const dynamic = "force-dynamic";
 
 const modules = [
   {
@@ -50,7 +56,28 @@ const modules = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  let anuncios: Pick<
+    AnuncioRow,
+    "id" | "titulo" | "cuerpo" | "fecha_publicacion"
+  >[] = [];
+  if (isSupabaseConfigured) {
+    try {
+      const supabase = await createClient();
+      const { data, error } = await supabase
+        .from("anuncios")
+        .select("id, titulo, cuerpo, fecha_publicacion")
+        .eq("estado", "publicado")
+        .order("fecha_publicacion", { ascending: false, nullsFirst: false })
+        .limit(5);
+      if (!error && data) {
+        anuncios = data;
+      }
+    } catch (error) {
+      console.error("No se pudieron cargar los anuncios públicos:", error);
+    }
+  }
+
   return (
     <Box sx={{ display: "flex", flexDirection: "column", minHeight: "100dvh" }}>
       <AppBar
@@ -151,6 +178,52 @@ export default function Home() {
           ))}
         </Grid>
       </Container>
+
+      {anuncios.length > 0 ? (
+        <Box
+          component="section"
+          id="cartelera"
+          sx={{ borderTop: 1, borderColor: "divider", bgcolor: "background.paper" }}
+        >
+          <Container maxWidth="lg" sx={{ py: 10 }}>
+            <Stack spacing={1} sx={{ mb: 5 }}>
+              <Typography variant="h3" component="h2">
+                Cartelera
+              </Typography>
+              <Typography color="text.secondary">
+                Últimos anuncios publicados por la junta.
+              </Typography>
+            </Stack>
+            <Stack spacing={2}>
+              {anuncios.map((anuncio) => (
+                <Card key={anuncio.id}>
+                  <CardContent sx={{ p: 3 }}>
+                    <Stack
+                      direction={{ xs: "column", sm: "row" }}
+                      spacing={1}
+                      sx={{
+                        justifyContent: "space-between",
+                        alignItems: { xs: "flex-start", sm: "center" },
+                        mb: 1,
+                      }}
+                    >
+                      <Typography variant="h6" component="h3">
+                        {anuncio.titulo}
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        {formatDateTime(anuncio.fecha_publicacion)}
+                      </Typography>
+                    </Stack>
+                    <Typography color="text.secondary" sx={{ whiteSpace: "pre-wrap" }}>
+                      {anuncio.cuerpo}
+                    </Typography>
+                  </CardContent>
+                </Card>
+              ))}
+            </Stack>
+          </Container>
+        </Box>
+      ) : null}
 
       <Box component="footer" sx={{ mt: "auto", borderTop: 1, borderColor: "divider", bgcolor: "background.paper" }}>
         <Container maxWidth="lg" sx={{ py: 4 }}>

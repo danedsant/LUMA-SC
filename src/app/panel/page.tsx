@@ -5,6 +5,7 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import SecurityIcon from "@mui/icons-material/Security";
 import StorefrontIcon from "@mui/icons-material/Storefront";
 import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
+import CampaignOutlinedIcon from "@mui/icons-material/CampaignOutlined";
 import AppBar from "@mui/material/AppBar";
 import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
@@ -182,15 +183,43 @@ export default async function PanelPage() {
           <Grid size={{ xs: 12, md: 4 }}>
             <Card sx={{ height: "100%" }}>
               <CardContent sx={{ p: 3 }}>
-                <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}>
-                  <Typography variant="h6" component="h2">
-                    Cartelera
-                  </Typography>
-                  <Chip size="small" label="Fase 5" />
+                <Stack
+                  spacing={2}
+                  sx={{ height: "100%", justifyContent: "space-between" }}
+                >
+                  <Box>
+                    <Stack
+                      direction="row"
+                      sx={{
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                      }}
+                    >
+                      <Typography variant="h6" component="h2">
+                        Cartelera
+                      </Typography>
+                      <Chip
+                        size="small"
+                        label="Disponible"
+                        color="success"
+                        variant="outlined"
+                      />
+                    </Stack>
+                    <Typography color="text.secondary" sx={{ mt: 2 }}>
+                      Anuncios, normativas y comunicados de la junta.
+                    </Typography>
+                  </Box>
+                  <Button
+                    component={NextLink}
+                    href="/panel/cartelera"
+                    variant="contained"
+                    size="small"
+                    startIcon={<CampaignOutlinedIcon />}
+                    sx={{ alignSelf: "flex-start" }}
+                  >
+                    Abrir cartelera
+                  </Button>
                 </Stack>
-                <Typography color="text.secondary" sx={{ mt: 2 }}>
-                  Anuncios, normativas y comunicados de la junta.
-                </Typography>
               </CardContent>
             </Card>
           </Grid>
