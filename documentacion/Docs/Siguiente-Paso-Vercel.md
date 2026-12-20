@@ -1,11 +1,13 @@
 # Siguiente paso — Despliegue en Vercel
 
-> Runbook paso a paso para importar, configurar, desplegar y verificar LUMA en Vercel con el Supabase remoto existente. No se crea una base nueva ni se ejecutan migraciones en este paso.
+> Runbook ejecutado el 17/12/2026 para importar, configurar, desplegar y verificar LUMA en Vercel con el Supabase remoto existente. No se creó una base nueva ni se ejecutaron migraciones en este paso.
 
 | Campo | Valor |
 |---|---|
-| Fecha | 16/12/2026 |
-| Estado | Pendiente de ejecución |
+| Fecha | 16/12/2026 (ejecutado 17/12/2026) |
+| Estado | Completado (17/12/2026) |
+| URL de producción | `https://luma-sc.vercel.app` |
+| Commit desplegado | `24b3c2d` |
 | Responsable | Daniel / equipo LUMA |
 | Referencias | [`Checklist.md`](Checklist.md) · [`Pendientes.md`](Pendientes.md) · [`Implementaciones.md`](Implementaciones.md) · [`Avance.md`](Avance.md) |
 | Regla | No pegar claves, contraseñas ni tokens en este documento, en el chat ni en el repositorio |
@@ -24,15 +26,15 @@
 
 ## 2. Precondiciones
 
-- [ ] `git status --short` sin cambios pendientes.
-- [ ] Los commits locales están en `origin/main`: `git log --oneline origin/main..main` no devuelve filas (o se empujaron antes de importar).
-- [ ] `npm run lint`, `npm run typecheck` y `npm run build` correctos en local.
-- [ ] `npm run check:supabase -- --strict` con 0 errores y 0 advertencias.
-- [ ] `npx supabase migration list --remote` muestra 16/16 migraciones aplicadas.
-- [ ] `.env` local con las cinco variables de entorno (no versionado; no pegar valores en documentos).
-- [ ] Cuenta de Vercel (plan Hobby) con acceso al repositorio de GitHub.
-- [ ] Archivo local con la clave de `admin` y CSV de credenciales con la clave temporal vigente de `apto11`.
-- [ ] No hay una cuenta `CONTADOR` real activa todavía; se usará una temporal para la prueba de producción y se dejará documentada la pendiente de la contadora real.
+- [x] `git status --short` sin cambios pendientes.
+- [x] Los commits locales están en `origin/main`: `git log --oneline origin/main..main` no devuelve filas (o se empujaron antes de importar).
+- [x] `npm run lint`, `npm run typecheck` y `npm run build` correctos en local.
+- [x] `npm run check:supabase -- --strict` con 0 errores y 0 advertencias.
+- [x] `npx supabase migration list --remote` muestra 16/16 migraciones aplicadas.
+- [x] `.env` local con las cinco variables de entorno (no versionado; no pegar valores en documentos).
+- [x] Cuenta de Vercel (plan Hobby) con acceso al repositorio de GitHub.
+- [x] Archivo local con la clave de `admin` y CSV de credenciales con la clave temporal vigente de `apto11`.
+- [x] No hay una cuenta `CONTADOR` real activa todavía; se usará una temporal para la prueba de producción y se dejará documentada la pendiente de la contadora real.
 
 No se requiere instalar la CLI de Vercel: el procedimiento se hace desde el dashboard.
 
@@ -59,34 +61,34 @@ No se requiere instalar la CLI de Vercel: el procedimiento se hace desde el dash
 
 ### 4.1 Empujar los commits
 
-1. [ ] Verificar la rama y los commits pendientes:
+1. [x] Verificar la rama y los commits pendientes:
 
    ```bash
    git status --short
    git log --oneline origin/main..main
    ```
 
-2. [ ] Empujar `main` si hay commits pendientes:
+2. [x] Empujar `main` si hay commits pendientes:
 
    ```bash
    git push origin main
    ```
 
-3. [ ] Confirmar en GitHub que el último commit coincide con el local. Vercel importará y desplegará desde `main`.
+3. [x] Confirmar en GitHub que el último commit coincide con el local. Vercel importará y desplegará desde `main`.
 
 ### 4.2 Importar el proyecto en Vercel
 
-1. [ ] Entrar en <https://vercel.com> y elegir el equipo o cuenta Hobby.
-2. [ ] **Add New… → Project → Import Git Repository**.
-3. [ ] Autorizar GitHub si se solicita y seleccionar `danedsant/LUMA-SC`.
-4. [ ] Configurar:
-   - **Project Name:** `luma-sc` (o el nombre disponible del equipo).
+1. [x] Entrar en <https://vercel.com> y elegir el equipo o cuenta Hobby.
+2. [x] **Add New… → Project → Import Git Repository**.
+3. [x] Autorizar GitHub si se solicita y seleccionar `danedsant/LUMA-SC`.
+4. [x] Configurar:
+   - **Project Name:** `luma-sc`.
    - **Framework Preset:** `Next.js`.
    - **Root Directory:** `./` (raíz del repositorio).
    - **Build and Output Settings:** `npm install` y `npm run build`; salida por defecto.
-   - **Node.js Version:** `22.x` (si no aparece en el import, se ajusta después en **Settings → General**).
-5. [ ] Cargar las variables de entorno antes del primer deploy (ver 4.3).
-6. [ ] Pulsar **Deploy**.
+   - **Node.js Version:** `22.x`.
+5. [x] Cargar las variables de entorno antes del primer deploy (ver 4.3).
+6. [x] Pulsar **Deploy**; build **Ready** con `https://luma-sc.vercel.app` y commit `24b3c2d`.
 
 > Si el proyecto se creó sin variables y el primer build quedó incompleto, agregarlas y hacer **Redeploy** (4.3).
 
@@ -104,75 +106,75 @@ Cargar las cinco variables en **Production, Preview y Development** (o, como mí
 
 Notas:
 
-- [ ] `NEXT_PUBLIC_*` se incrusta en el bundle durante el build: si se agregan o cambian, hacer **Redeploy** (sin caché de build si el valor anterior quedó incrustado).
-- [ ] `SUPABASE_SERVICE_ROLE_KEY` y `RESET_IP_SALT` son secretos: no usar `NEXT_PUBLIC_` ni exponerlos en logs.
-- [ ] Una sal distinta en producción hace que los hashes de IP de producción no se mezclen con los locales; el límite por usuario sigue funcionando. No cambiarla durante una ventana de bloqueo activa.
-- [ ] Preview comparte el mismo Supabase remoto: no ejecutar pruebas destructivas desde previews. Mantener protección en previews y verificarla antes de compartir enlaces.
+- [x] `NEXT_PUBLIC_*` se incrusta en el bundle durante el build: si se agregan o cambian, hacer **Redeploy** (sin caché de build si el valor anterior quedó incrustado).
+- [x] `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` cargadas en Production, Preview y Development.
+- [x] `SUPABASE_SERVICE_ROLE_KEY` cargada en Production, Preview y Development.
+- [x] `AUTH_EMAIL_TEMPLATE` y `RESET_IP_SALT` cargadas en Production, Preview y Development; la sal de producción es nueva y distinta de la local.
+- [x] `SUPABASE_SERVICE_ROLE_KEY` y `RESET_IP_SALT` son secretos: no usar `NEXT_PUBLIC_` ni exponerlos en logs.
+- [x] Una sal distinta en producción hace que los hashes de IP de producción no se mezclen con los locales; el límite por usuario sigue funcionando. No cambiarla durante una ventana de bloqueo activa.
+- [x] Preview comparte el mismo Supabase remoto: no ejecutar pruebas destructivas desde previews. Mantener protección en previews y verificarla antes de compartir enlaces.
 
 ### 4.4 Configurar las URLs de Auth en Supabase
 
 En el dashboard de Supabase, **Authentication → URL Configuration**:
 
-1. [ ] **Site URL:** `https://<proyecto>.vercel.app` (reemplazar por el dominio real asignado por Vercel).
-2. [ ] **Redirect URLs:**
-   - `https://<proyecto>.vercel.app/**`
+1. [x] **Site URL:** `https://luma-sc.vercel.app`.
+2. [x] **Redirect URLs:**
+   - `https://luma-sc.vercel.app/**`
    - `http://localhost:3000/**` (mantener para desarrollo local)
-   - Opcional para previews: `https://*-<equipo>.vercel.app/**`
-3. [ ] Guardar.
+   - Opcional para previews: `https://*-<equipo>.vercel.app/**` (no necesario para la operación actual)
+3. [x] Guardar.
 
-La app no envía correos ni usa `redirectTo`; estas URLs se configuran para mantener paridad con Auth y futuros flujos. Si el dominio final asignado por Vercel difiere del previsto, actualizar Site URL y Redirect URLs al terminar el deploy. No cambiar en Supabase Auth: Email activo, registro público desactivado y confirmación de correo desactivada.
+La app no envía correos ni usa `redirectTo`; estas URLs se configuran para mantener paridad con Auth y futuros flujos. No cambiar en Supabase Auth: Email activo, registro público desactivado y confirmación de correo desactivada.
 
 ### 4.5 Deploy inicial y protección
 
-1. [ ] Esperar a que el deploy quede **Ready**. Revisar los logs de build si falla.
-2. [ ] Anotar la URL de producción y el commit desplegado (Deployments → deployment → commit/SHA).
-3. [ ] En **Settings → Deployment Protection**, confirmar que producción es pública: desactivar **Vercel Authentication** para Production o usar **Standard Protection** (solo previews).
-4. [ ] Abrir la URL en una ventana privada: no debe pedir inicio de sesión de Vercel.
-5. [ ] Opcional: conectar el dominio personalizado si la Junta lo define; hasta entonces usar `https://<proyecto>.vercel.app`.
+1. [x] Esperar a que el deploy quede **Ready**.
+2. [x] Anotar la URL de producción y el commit desplegado: `https://luma-sc.vercel.app`, commit `24b3c2d`.
+3. [x] En **Settings → Deployment Protection**, confirmar que producción es pública.
+4. [x] Abrir la URL en una ventana privada: no pide inicio de sesión de Vercel.
+5. [ ] Opcional: conectar el dominio personalizado si la Junta lo define; hasta entonces usar `https://luma-sc.vercel.app`. *(No conectado; sin dominio personalizado definido.)*
 
 ### 4.6 Verificar salud y cron
 
-1. [ ] Probar el health check:
+1. [x] Probar el health check:
 
    ```powershell
-   Invoke-RestMethod "https://<proyecto>.vercel.app/api/health" | ConvertTo-Json
+   Invoke-RestMethod "https://luma-sc.vercel.app/api/health" | ConvertTo-Json
    ```
 
-   Debe devolver `ok: true`, `service: "luma"` y **`db: "ok"`**. Un HTTP 200 con `db: "not_configured"` significa que faltan `NEXT_PUBLIC_SUPABASE_URL` o `SUPABASE_SERVICE_ROLE_KEY` en Vercel; agregarlas y redeployar. Un 503/500 con `db: "error"` indica clave/URL inválida o problema en Supabase.
+   Resultado: HTTP 200 con `{"ok":true,"service":"luma","db":"ok"}`.
 
-2. [ ] Verificar rutas públicas: `/`, `/login`, `/olvide-clave` y `/solicitar-reset` deben cargar sin error 500.
-3. [ ] Revisar **Runtime Logs** tras navegar: sin errores de servidor.
-4. [ ] En Vercel, **Settings → Cron Jobs** (o la sección Cron Jobs del proyecto): debe aparecer `/api/health` con `0 12 * * *`.
-5. [ ] Esperar la ejecución diaria (hora UTC; el plan Hobby puede ejecutarla dentro de una ventana) y confirmar la invocación en logs. El cron solo corre en deployments de producción, no en previews.
-6. [ ] `vercel.json` ya está versionado en la raíz; no modificar la ruta ni el horario en este paso.
+2. [x] Verificar rutas públicas: `/`, `/login`, `/olvide-clave` y `/solicitar-reset` responden 200.
+3. [x] Revisar las respuestas HTTP tras navegar: sin errores de servidor.
+4. [x] En Vercel, **Settings → Cron Jobs** (o la sección Cron Jobs del proyecto): aparece `/api/health` con `0 12 * * *`.
+5. [x] El cron diario se ejecutó y quedó registrado en logs. El cron solo corre en deployments de producción, no en previews.
+6. [x] `vercel.json` está versionado en la raíz; no se modificó la ruta ni el horario.
 
 ### 4.7 Probar accesos en producción
 
-> Producción y local comparten Supabase. Las pruebas siguientes no deben dejar cuentas ni datos de prueba.
+> Producción y local comparten Supabase. Las pruebas siguientes no debe dejar cuentas ni datos de prueba.
 
-1. [ ] **ADMIN:** iniciar sesión en `/login` con `admin` y la clave de `admin-inicial.txt`. Confirmar redirección a `/panel`, abrir `/panel/claves` y cerrar sesión.
-2. [ ] **VECINO (`apto11`):** iniciar sesión con `apto11` y la clave temporal del CSV. Debe redirigir a `/primer-ingreso`. **No completar el onboarding** salvo que se vaya a resetear después; el estado esperado de `apto11` al cerrar es primer ingreso.
-3. [ ] Opcional, si se quiere probar panel/RLS como vecino en producción: completar onboarding con `apto11`, verificar `/panel` y sus datos, y luego ejecutar el procedimiento de reset/limpieza de `apto11` (reset admin con borrado de preguntas, actualizar CSV, borrar solicitudes/intentos/logs) para dejarlo de nuevo en primer ingreso.
-4. [ ] **CONTADOR temporal:** sin cuenta real de contadora todavía, crear una temporal y eliminarla al terminar:
-   - `npm run provision:contador` (crea `aptocontador` y escribe `documentacion/data/personal/contador-temporal-<fecha>.txt`; no usar si ya existe una cuenta real con ese usuario).
-   - Iniciar sesión en producción con `aptocontador` y la clave del archivo temporal; verificar lectura/solo lectura y que no puede escribir.
-   - `npm run provision:contador -- --cleanup`; borrar el archivo temporal; confirmar 0 perfiles `CONTADOR` y que no queda usuario Auth con ese alias.
-   - **Pendiente real:** cuando la Junta entregue los datos de la contadora, crear su cuenta real (no temporal), rotar/entregar credenciales por canal privado y actualizar `Pendientes.md`/`Checklist.md`. La prueba temporal no reemplaza esa cuenta real; el checkbox de producción puede cerrarse con la temporal y dejar documentado el pendiente real.
-5. [ ] Confirmar en `/panel/claves` que no quedaron solicitudes de prueba pendientes.
-6. [ ] Si se completó onboarding o se hicieron pruebas con `apto11`, verificar en Supabase que quedó nuevamente en primer ingreso y que no hay filas de prueba en `solicitudes_reset`, `intentos_reset` ni `password_reset_log` de `apto11` fuera de lo esperado.
+1. [x] **ADMIN:** iniciar sesión en `/login` con `admin` y la clave de `admin-inicial.txt`; acceso correcto a `/panel/claves`.
+2. [x] **VECINO (`apto11`):** iniciar sesión con `apto11` y la clave temporal del CSV; redirige a `/primer-ingreso`. `apto11` queda en primer ingreso.
+3. [ ] Opcional: completar onboarding con `apto11` para probar panel/RLS y luego repetir el reset/limpieza. *(No realizado; `apto11` se mantuvo en primer ingreso.)*
+4. [x] **CONTADOR temporal:** se creó `aptocontador`, se verificó el acceso solo lectura en producción y se eliminó con `npm run provision:contador -- --cleanup`; el archivo temporal se borró y quedaron **0 perfiles `CONTADOR`** y sin usuario Auth con ese alias.
+   - **Pendiente real:** cuando la Junta entregue los datos de la contadora, crear su cuenta real (no temporal), rotar/entregar credenciales por canal privado y actualizar `Pendientes.md`/`Checklist.md`. La prueba temporal no reemplaza esa cuenta real.
+5. [x] Confirmar en `/panel/claves` que no quedaron solicitudes de prueba pendientes.
+6. [x] Verificado en Supabase que `apto11` quedó en primer ingreso y sin filas de prueba en `solicitudes_reset`, `intentos_reset` ni `password_reset_log`.
 
 ### 4.8 Registrar evidencia y cerrar
 
-Completar la tabla de la sección 6 y actualizar:
+Se completó la tabla de la sección 6 y se actualizaron:
 
-- [ ] `Checklist.md`: §0 (Vercel `Listo`), §1.5 (casillas), §5 (checkboxes), §6 (criterios), §7 (registro de avance) y §2.2 (Site URL/Redirect URLs).
-- [ ] `Pendientes.md`: filas 8 y 9 de la ruta crítica, §0, DoD de Fase 4 y riesgos (reemplazar “Auth validada solo en local”).
-- [ ] `Implementaciones.md`: estado, línea de tiempo, verificación, riesgos y siguiente paso.
-- [ ] `Avance.md`: estado general, tabla de documentos y próximos pasos.
-- [ ] `README.md`: sección Despliegue con enlace a este runbook.
-- [ ] `LUMA.md`: encabezado, avance de Fase 4 y tabla de runbooks.
-- [ ] Cambiar el estado de este documento a `Completado` con fecha, URL y commit (sin secretos).
-- [ ] Dejar en `Pendientes.md` el pendiente de la cuenta **CONTADOR real** y los pendientes de operación (respaldo probado, segundo admin, credenciales en gestor, Leaked Password Protection, revisión de `SECURITY DEFINER`/`search_path`).
+- [x] `Checklist.md`: §0, §1.5, §2.2, §2.3, §2.5, §5, §6, §7 y §8.
+- [x] `Pendientes.md`: filas 8 y 9 de la ruta crítica, §0, DoD de Fase 4, riesgos, §4.1 (Advisors), §7 y §8.
+- [x] `Implementaciones.md`: estado, línea de tiempo, verificación, riesgos y siguiente paso.
+- [x] `Avance.md`: estado general, tabla de documentos y próximos pasos.
+- [x] `README.md`: sección Despliegue con URL y enlace al runbook.
+- [x] `LUMA.md`: encabezado, avance de Fase 4 y tabla de runbooks.
+- [x] Este documento queda en estado `Completado (17/12/2026)` con URL y commit.
+- [x] En `Pendientes.md` quedaron documentados la cuenta **CONTADOR real** y los pendientes de operación (respaldo probado, segundo admin, credenciales en gestor, Leaked Password Protection y hardening SQL como primera tarea de Fase 5; este último aplicado el 20/12/2026).
 
 ## 5. Problemas frecuentes
 
@@ -192,24 +194,24 @@ Completar la tabla de la sección 6 y actualizar:
 
 | ID | Prueba | Esperado | Resultado | Fecha |
 |---|---|---|---|---|
-| V1 | Deploy inicial en Vercel | Ready; URL y commit anotados | | |
-| V2 | `GET /api/health` | 200 con `ok: true` y `db: "ok"` | | |
-| V3 | Rutas públicas `/`, `/login`, `/olvide-clave`, `/solicitar-reset` | Cargan sin error | | |
-| V4 | Cron `/api/health` `0 12 * * *` | Visible y ejecutado en producción | | |
-| V5 | Login `admin` y `/panel/claves` | Acceso correcto | | |
-| V6 | Login `apto11` con clave temporal | Redirige a `/primer-ingreso` sin cambios de estado | | |
-| V7 | Login `CONTADOR` temporal y solo lectura | Acceso correcto; `--cleanup` ejecutado | | |
-| V8 | Producción pública | Acceso sin login de Vercel | | |
-| V9 | Runtime Logs | Sin errores tras navegar | | |
+| V1 | Deploy inicial en Vercel | Ready; URL y commit anotados | Ready; `https://luma-sc.vercel.app`; commit `24b3c2d` | 17/12/2026 |
+| V2 | `GET /api/health` | 200 con `ok: true` y `db: "ok"` | 200 con `{"ok":true,"service":"luma","db":"ok"}` | 17/12/2026 |
+| V3 | Rutas públicas `/`, `/login`, `/olvide-clave`, `/solicitar-reset` | Cargan sin error | Las cuatro responden 200 | 17/12/2026 |
+| V4 | Cron `/api/health` `0 12 * * *` | Visible y ejecutado en producción | Visible y ejecutado en logs | 17/12/2026 |
+| V5 | Login `admin` y `/panel/claves` | Acceso correcto | Acceso verificado | 17/12/2026 |
+| V6 | Login `apto11` con clave temporal | Redirige a `/primer-ingreso` sin cambios de estado | Redirige a `/primer-ingreso`; flags intactos | 17/12/2026 |
+| V7 | Login `CONTADOR` temporal y solo lectura | Acceso correcto; `--cleanup` ejecutado | Solo lectura verificado; `aptocontador` eliminada; 0 perfiles `CONTADOR` | 17/12/2026 |
+| V8 | Producción pública | Acceso sin login de Vercel | Acceso público en ventana privada | 17/12/2026 |
+| V9 | Runtime Logs | Sin errores tras navegar | Sin errores en comprobaciones HTTP; sin incidentes reportados | 17/12/2026 |
 
 Datos del deploy (sin secretos):
 
 | Dato | Valor |
 |---|---|
-| URL de producción | `https://` |
-| Commit desplegado | |
-| Fecha y hora | |
-| Proyecto Vercel | |
+| URL de producción | `https://luma-sc.vercel.app` |
+| Commit desplegado | `24b3c2d` |
+| Fecha y hora | 17/12/2026 |
+| Proyecto Vercel | `luma-sc` |
 | Cuenta CONTADOR real | Pendiente de datos de la Junta |
 
 ## 7. Rollback y siguientes pasos
@@ -217,4 +219,6 @@ Datos del deploy (sin secretos):
 - Para revertir un deploy: **Deployments → deployment anterior → Promote to Production / Rollback**. Un rollback de Vercel no revierte cambios hechos en Supabase.
 - Cambios de variables de entorno requieren redeploy.
 - Si se expone una clave, rotarla en Supabase y actualizar `.env` local, Vercel y scripts; documentar el incidente.
-- Al cerrar Vercel, continuar con la operación (respaldo probado, segundo administrador, credenciales en gestor, Leaked Password Protection, revisión de funciones `SECURITY DEFINER`/`search_path`, cuenta real de contadora) y luego iniciar la Fase 5 por **Cobranza**.
+- Al cerrar Vercel (17/12/2026) queda cerrada la **Fase 4 técnica** (implementación, despliegue y verificación). Antes del piloto quedan pendientes de operación: respaldo restaurado, segundo administrador, credenciales en gestor y cuenta real de la contadora.
+- El **hardening SQL (migración 17)** de los Advisors fue aplicado el 20/12/2026: `search_path` de `fn_set_updated_at` fijado y `EXECUTE` revocado según mínimo privilegio. Siguiente paso: **Cobranza**.
+- Advisors al 20/12/2026 (tras migración 17): Security 0 `ERROR`, 5 `WARN`, 2 `INFO`; Performance 0 `ERROR`, 27 `WARN`, 39 `INFO`. Leaked Password Protection requiere Supabase Pro y queda como advertencia aceptada mientras el proyecto siga en Free.

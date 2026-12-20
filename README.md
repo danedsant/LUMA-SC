@@ -6,7 +6,7 @@ transparencia de ingresos y egresos.
 
 - **Stack:** Next.js 16 (App Router) · React 19 · Material UI v9 · Emotion
 - **Datos y auth:** Supabase (Postgres + Auth + Storage)
-- **Despliegue:** Vercel
+- **Despliegue:** Vercel — https://luma-sc.vercel.app (Fase 4 técnica cerrada el 17/12/2026)
 - **Skills de agentes:** `npx autoskills` + MUI Skills oficiales (`.agents/skills/`)
 - **Documentación del proyecto:** [`documentacion/Docs/`](documentacion/Docs/)
 - **Estado técnico consolidado:** [`documentacion/Docs/Implementaciones.md`](documentacion/Docs/Implementaciones.md)
@@ -139,12 +139,10 @@ documentacion/    Docs, datos y validador de la Fase 3
 
 ## Despliegue
 
-El E2E de auth y Storage RLS ya fue ejecutado (ver [`documentacion/Docs/Siguiente-Paso-E2E-Auth-Storage.md`](documentacion/Docs/Siguiente-Paso-E2E-Auth-Storage.md)).
-El siguiente paso es el despliegue en Vercel: sigue paso a paso
-[`documentacion/Docs/Siguiente-Paso-Vercel.md`](documentacion/Docs/Siguiente-Paso-Vercel.md)
-y registra la evidencia en
-[`documentacion/Docs/Checklist.md`](documentacion/Docs/Checklist.md).
+La app está desplegada en producción en **https://luma-sc.vercel.app** (proyecto Vercel `luma-sc`, commit `24b3c2d`). El E2E de auth y Storage RLS fue ejecutado (ver [`documentacion/Docs/Siguiente-Paso-E2E-Auth-Storage.md`](documentacion/Docs/Siguiente-Paso-E2E-Auth-Storage.md)) y el runbook de Vercel quedó completado con su evidencia en [`documentacion/Docs/Siguiente-Paso-Vercel.md`](documentacion/Docs/Siguiente-Paso-Vercel.md) §6.
 
-Variables requeridas en Vercel: `NEXT_PUBLIC_SUPABASE_URL`,
-`NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
-`AUTH_EMAIL_TEMPLATE` y `RESET_IP_SALT`.
+- `/api/health` responde 200 con `ok: true`, `service: "luma"` y `db: "ok"`.
+- El cron diario `/api/health` (`0 12 * * *`) está configurado en `vercel.json` y se ejecutó en producción.
+- La Fase 4 técnica está cerrada; el **hardening SQL (migración 17)** ya está aplicado en remoto y los Advisors de seguridad quedaron en 0 `ERROR`, 5 `WARN` y 2 `INFO`. El siguiente paso es **Cobranza**. Detalle en [`documentacion/Docs/Pendientes.md`](documentacion/Docs/Pendientes.md) §4.1 y §3.
+
+Variables requeridas en Vercel (Production, Preview y Development): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `AUTH_EMAIL_TEMPLATE` y `RESET_IP_SALT`. Los valores nunca se versionan.

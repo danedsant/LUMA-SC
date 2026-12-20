@@ -1,12 +1,12 @@
 # Implementaciones — LUMA
 
-> **Documento central de implementación.** Consolida el estado técnico de las fases 3 y 4, los cambios de autenticación del 19/11/2026 y las verificaciones realizadas. Los documentos `Implementacion-2026-11-16.md` e `Implementacion-Fase-4.md` quedan como registros históricos; si contradicen este documento, prevalece este archivo.
+> **Documento central de implementación.** Consolida el estado técnico de las fases 3 y 4, el hardening SQL de Fase 5, los cambios de autenticación del 19/11/2026 y las verificaciones realizadas. Los documentos `Implementacion-2026-11-16.md` e `Implementacion-Fase-4.md` quedan como registros históricos; si contradicen este documento, prevalece este archivo.
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 16/12/2026 |
-| Fase actual | Fase 4 con auth, Storage y E2E cerrados; falta Vercel · Fase 5 por iniciar |
-| Estado | Auth por apartamento y 101 cuentas vecinales operativas; `v_estado_cuenta`, Storage RLS y E2E de auth verificados; falta Vercel |
+| Última actualización | 20/12/2026 |
+| Fase actual | Fase 4 técnica cerrada y desplegada; operación pendiente · Fase 5 en curso: hardening SQL aplicado (20/12/2026); siguiente Cobranza |
+| Estado | App en producción en `https://luma-sc.vercel.app` (commit `24b3c2d`); auth por apartamento y 101 cuentas vecinales operativas; `v_estado_cuenta`, Storage RLS, E2E de auth, `/api/health` y cron verificados; Supabase remoto con 17 migraciones; Advisors: Security 0 `ERROR` / 5 `WARN` / 2 `INFO`; Performance 0 `ERROR` / 27 `WARN` / 39 `INFO` |
 | Referencias | [`LUMA.md`](LUMA.md) §3–§13 · [`Pendientes.md`](Pendientes.md) · [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md) |
 | Regla | No versionar claves, contraseñas ni datos personales |
 
@@ -15,14 +15,15 @@
 ## 1. Resumen ejecutivo
 
 - La aplicación usa **Next.js 16.4.6**, React 19.3 y Material UI v9.
-- Supabase remoto `sofxlgfmgosnbggcfbdw` tiene **16 migraciones** aplicadas, RLS, vistas con `security_invoker`, triggers y tres buckets privados.
+- Supabase remoto `sofxlgfmgosnbggcfbdw` tiene **17 migraciones** aplicadas, RLS, vistas con `security_invoker`, triggers y tres buckets privados.
 - La base 2026 está importada de forma idempotente: **101 aptos, 100 recibos, 55 cuotas de gas, 5 locales y 19 egresos**.
 - El acceso es por **usuario de apartamento** (`apto11`, `aptopb2`, etc.) o `admin`; no por cédula.
 - Supabase Auth usa un **alias Gmail oculto** definido por `AUTH_EMAIL_TEMPLATE`; no se envían correos.
 - Existen **102 perfiles**: 1 admin y 101 vecinos; **102 usuarios Auth**; 0 alias incorrectos y 0 usuarios `@luma.local`.
 - El primer ingreso exige cambiar la clave y configurar **2 de 12 preguntas de seguridad**.
 - La recuperación automática requiere las 2 respuestas correctas; el administrador puede emitir una clave temporal desde `/panel/claves`.
-- Pendientes inmediatos: despliegue en Vercel y operación (respaldo, credenciales, segundo admin).
+- Fase 4 técnica cerrada el 17/12/2026: app desplegada y verificada en producción. Pendientes operativos: respaldo restaurado, segundo admin, credenciales en gestor y cuenta `CONTADOR` real.
+- Fase 5 en curso: **hardening SQL (migración 17)** aplicado el 20/12/2026; luego sigue **Cobranza**.
 
 ---
 
@@ -40,7 +41,13 @@
 | 19/11/2026 | Corregido el crítico de `v_estado_cuenta`: `security_invoker`, acceso ADMIN/CONTADOR y grants de solo lectura |
 | 14/12/2026 | Storage RLS y `CONTADOR` verificados: 32/32 y vista con 2 filas |
 | 16/12/2026 | E2E de auth 4.1–4.9 completado; rate limit corregido; `apto11` en primer ingreso; `CONTADOR` temporal eliminada |
-| Pendiente | Despliegue en Vercel |
+| 17/12/2026 | Vercel desplegado: `https://luma-sc.vercel.app`, commit `24b3c2d`; 5 variables en Production/Preview/Development |
+| 17/12/2026 | `/api/health` 200 (`db: "ok"`), rutas públicas 200 y cron diario `/api/health` visible y ejecutado |
+| 17/12/2026 | Auth URLs configuradas; accesos `ADMIN`, `apto11` y `CONTADOR` temporal verificados; cuenta temporal eliminada (0 perfiles `CONTADOR`) |
+| 17/12/2026 | Advisors revisados: Security 0 `ERROR` / 14 `WARN` / 2 `INFO`; Performance 0 `ERROR` / 27 `WARN` / 39 `INFO` |
+| 17/12/2026 | Fase 4 técnica cerrada; operación pendiente; hardening SQL como primera tarea de Fase 5 |
+| 20/12/2026 | Hardening SQL (migración 17): `fn_set_updated_at` con `search_path=''`; `EXECUTE` revocado en helpers/trigger functions según mínimo privilegio; 17 migraciones remotas |
+| 20/12/2026 | Advisors tras hardening: Security 0 `ERROR` / 5 `WARN` / 2 `INFO`; Performance 0 `ERROR` / 27 `WARN` / 39 `INFO`; `check:supabase --strict` 0/0 |
 
 ---
 
@@ -106,8 +113,9 @@ supabase/
 | `20261119000600_fix_v_estado_cuenta_security.sql` | `security_invoker` y acceso financiero solo para ADMIN/CONTADOR/servicio |
 | `20261119000700_fix_v_estado_cuenta_grants.sql` | Revoca privilegios de escritura y deja solo `SELECT` para `authenticated` |
 | `20261216000100_fix_perfil_seguridad_updated_at.sql` | Trigger de `perfil_seguridad` usa `actualizado_en` y `search_path` fijo |
+| `20261220000100_hardening_advisors.sql` | `search_path` de `fn_set_updated_at` y mínimo privilegio de `EXECUTE` en funciones `SECURITY DEFINER` |
 
-Total: **16 migraciones** (8 base + 7 correctivas + 1 fix de trigger).
+Total: **17 migraciones** (8 base + 7 correctivas + 1 fix de trigger + 1 hardening de Advisors).
 
 ### 4.2 Cambios de autenticación
 
@@ -187,7 +195,8 @@ La cuenta temporal `aptocontador` se usó para verificar el rol `CONTADOR` y se 
 - `v_estado_cuenta` fue corregida con `security_invoker = true`; antes se ejecutaba como su dueño y omitía RLS.
 - La vista financiera global solo devuelve filas a `ADMIN`, `CONTADOR`, `service_role` y `postgres`.
 - `authenticated` conserva únicamente `SELECT` sobre la vista; `anon` no tiene acceso.
-- El advisor de seguridad de Supabase queda sin hallazgos `ERROR`; permanecen advertencias revisadas de funciones `SECURITY DEFINER` y `search_path`, documentadas como deuda técnica.
+- El advisor de seguridad de Supabase queda en **0 `ERROR`, 5 `WARN` y 2 `INFO`** (20/12/2026, tras la migración 17). Advertencias restantes: 4 helpers RLS ejecutables por `authenticated` (necesarios para las políticas), Leaked Password Protection (requiere Pro) y dos tablas con RLS sin políticas (solo service role). La migración 17 fijó `search_path` de `fn_set_updated_at` y revocó `EXECUTE` de `PUBLIC`/`anon` en helpers y de `PUBLIC`/`anon`/`authenticated` en `fn_auditoria` y `rls_auto_enable`.
+- Performance Advisor: 0 `ERROR`, 27 `WARN` y 39 `INFO` (sin cambios al 20/12/2026); no bloquea el piloto y las optimizaciones quedan diferidas a Fase 5 con datos reales: medir con `EXPLAIN (ANALYZE, BUFFERS)`, añadir índices solo cuando una consulta lo justifique, no borrar aún los 21 `unused_index` y revisar las políticas RLS en una migración dedicada (ver [`Pendientes.md`](Pendientes.md) §4.1).
 
 ### 6.1 Storage
 
@@ -287,7 +296,7 @@ npm run build
 | `npm run lint` | 0 errores; 2 warnings preexistentes en `documentacion/scripts/validate-seed.mjs` |
 | `npm run verify` | 0 fallos; V-01 y V-03 toleradas |
 | `npm run check:supabase -- --strict` | 0 errores y 0 advertencias |
-| Migraciones remotas | 16 aplicadas |
+| Migraciones remotas | 17 aplicadas; incluye hardening de Advisors (20/12/2026) |
 | Conteos | 102 perfiles, 101 vecinos, 102 usuarios Auth |
 | Alias | 0 incorrectos; 0 usuarios `@luma.local` |
 | Gate RLS | `current_rol()` null antes del onboarding; `VECINO` después |
@@ -299,12 +308,26 @@ npm run build
 | `v_estado_cuenta` | `security_invoker=true`; `anon` 401; `VECINO` 0 filas; `ADMIN`, `CONTADOR` y `service_role` con filas |
 | Storage RLS | `check:storage` 32/32 con `anon`, `VECINO`, `CONTADOR` y `ADMIN`; borrado de vecino denegado |
 | Limpieza E2E | `apto11` en primer ingreso con clave temporal y CSV actualizado; 1 solicitud, 6 intentos y 4 logs borrados; `aptocontador` y `.env.e2e` eliminados |
-| Advisor de seguridad | 0 hallazgos `ERROR`; quedan advertencias de funciones `SECURITY DEFINER` y `search_path` |
+| Vercel | Proyecto `luma-sc`; `https://luma-sc.vercel.app`; commit `24b3c2d`; build Ready; variables en Production, Preview y Development |
+| `/api/health` | 200 con `{"ok":true,"service":"luma","db":"ok"}` |
+| Rutas públicas en producción | `/`, `/login`, `/olvide-clave` y `/solicitar-reset` responden 200; acceso sin login de Vercel |
+| Cron de keep-alive | `/api/health` con `0 12 * * *` visible y ejecutado en producción |
+| Auth URLs | Site URL `https://luma-sc.vercel.app`; Redirect URLs `https://luma-sc.vercel.app/**` y `http://localhost:3000/**` |
+| Accesos en producción | `ADMIN` correcto; `apto11` → `/primer-ingreso`; `CONTADOR` temporal solo lectura y luego eliminado (0 perfiles `CONTADOR`) |
+| Hardening SQL (migración 17) | `fn_set_updated_at` con `search_path=''`; `anon` sin `EXECUTE`; `authenticated` conserva 4 helpers RLS y pierde `fn_auditoria` y `rls_auto_enable`; `check:supabase --strict` 0/0; `verify` 0 fallos/2 toleradas; `typecheck` OK; `lint` 0 errores/2 warnings preexistentes |
+| Advisor de seguridad | 20/12/2026 tras migración 17: 0 `ERROR`, 5 `WARN`, 2 `INFO` (4 helpers RLS para `authenticated` y Leaked Password Protection; detalle en [`Pendientes.md`](Pendientes.md) §4.1) |
+| Performance Advisor | 20/12/2026: 0 `ERROR`, 27 `WARN`, 39 `INFO` (sin cambios; no bloquea el piloto; optimizaciones diferidas a Fase 5 con datos reales, ver [`Pendientes.md`](Pendientes.md) §4.1) |
+| Fase 4 | Técnica cerrada el 17/12/2026 (implementación, despliegue y verificación) |
+| Fase 5 | Hardening SQL aplicado el 20/12/2026; siguiente Cobranza |
 
-No se ejecutó todavía:
+Nota: `check:storage` no se reejecutó el 20/12/2026 porque `E2E_VECINO_PASSWORD` ya no está disponible; Storage no fue modificado y la matriz 32/32 del 14/12/2026 sigue vigente.
 
-- Despliegue en Vercel ni verificación de `/api/health` contra producción.
+No se ejecutó todavía (operación pendiente):
+
 - Restauración de respaldo.
+- Creación de segundo administrador.
+- Traslado de credenciales a gestor y borrado de archivos locales.
+- Cuenta `CONTADOR` real (pendiente de datos de la Junta).
 
 ---
 
@@ -312,14 +335,13 @@ No se ejecutó todavía:
 
 | Riesgo | Mitigación |
 |---|---|
-| Auth validada solo en local | Repetir login y RLS en Vercel tras el primer deploy |
-| Vercel sin desplegar | Importar, cargar variables y verificar health/cron |
+| Operación sin cerrar (respaldo, segundo admin, credenciales) | Completar Checklist §1.6 antes del piloto |
 | Credenciales en OneDrive | Trasladar a gestor de contraseñas y borrar archivos locales |
 | Un solo administrador | Crear un segundo admin y documentar recuperación |
 | `service_role` expuesta en un canal inseguro | Rotarla y actualizar `.env`/Vercel |
-| Advertencias de funciones `SECURITY DEFINER` | Mantener `search_path` fijo y revisar `EXECUTE`; no convertirlas a invoker sin rediseñar RLS |
-| `fn_set_updated_at` con `search_path` mutable | Fijar `search_path` en una migración de hardening |
-| Protección de contraseñas filtradas desactivada | Activar Leaked Password Protection en Supabase Auth |
+| Advertencias de funciones `SECURITY DEFINER` | 20/12/2026 tras migración 17: 0 `ERROR`, 5 `WARN`, 2 `INFO`; quedan 4 helpers RLS para `authenticated` y Leaked Password Protection; no convertir a invoker sin rediseñar RLS |
+| Protección de contraseñas filtradas desactivada | Leaked Password Protection requiere Supabase Pro; en Free queda aceptada y documentada |
+| Warnings de Performance Advisor | 20/12/2026: 0 `ERROR`, 27 `WARN`, 39 `INFO`; no bloquea el piloto; optimizar en Fase 5 tras medir consultas reales (ver [`Pendientes.md`](Pendientes.md) §4.1) |
 | Datos V-01, V-02, V-03 y V-05 | Cerrar con la Junta/contadora antes del piloto |
 | P-40 sin revisión legal | Mantener `v_morosos_publico` sin acceso `anon` |
 
@@ -327,11 +349,14 @@ No se ejecutó todavía:
 
 ## 11. Siguiente paso
 
-El E2E de auth (4.1–4.9), la limpieza y la matriz de Storage ya están completados. El siguiente trabajo es el despliegue, detallado paso a paso en [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md):
+La **Fase 4 técnica quedó cerrada** el 17/12/2026 con el despliegue en Vercel y las verificaciones de producción. Evidencia completa en [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md) §6.
 
-1. Importar `danedsant/LUMA-SC` en Vercel con root `.` y Node 22.
-2. Cargar las cinco variables en Production, Preview y Development; configurar Site URL y Redirect URLs en Supabase.
-3. Verificar `/api/health` (200 con `db: "ok"`), el cron diario y login/RLS con `ADMIN`, `VECINO` y `CONTADOR` temporal.
-4. La cuenta `CONTADOR` real queda pendiente de los datos de la contadora; la temporal se elimina al terminar la prueba.
+El **hardening SQL (migración 17)** quedó aplicado en remoto el 20/12/2026:
 
-La Fase 5 inicia por **Cobranza**, según la decisión del 19/11/2026, una vez cerrado el despliegue.
+1. ✅ `search_path` de `fn_set_updated_at` fijado en `''`.
+2. ✅ `EXECUTE` revocado de `PUBLIC` y `anon` en los helpers RLS, manteniendo `authenticated`; revocado de `PUBLIC`, `anon` y `authenticated` en `fn_auditoria` y `rls_auto_enable`.
+3. ✅ Privilegios, `check:supabase --strict`, `verify` y Advisors reconsultados (Security 0 `ERROR`, 5 `WARN`, 2 `INFO`; Performance sin cambios).
+
+El siguiente paso es iniciar **Cobranza** como primer módulo funcional, según la decisión del 19/11/2026.
+
+En paralelo queda el cierre operativo (respaldo restaurado, segundo administrador, credenciales en gestor) y la cuenta `CONTADOR` real pendiente de los datos de la contadora.
