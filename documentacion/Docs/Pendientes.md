@@ -86,7 +86,7 @@ Verificación rápida: `npm run check:supabase` (usa `--strict` cuando las tabla
 | 6 | Cartelera | RF-10–RF-13 | Implementado (sin migración, 20/12/2026): `/panel/cartelera` con gestión (`ADMIN`: crear/editar/publicar/archivar + adjunto), solo lectura (`CONTADOR`) y vista del vecino (`VECINO`, RF-11); sección de anuncios publicados en el landing `/`. RF-12 (recibo mensual adjunto) y RF-13 (correo) diferidos |
 | 7 | Averías | RF-14–RF-18 | Implementado (migración 23, 20/12/2026): RPC `fn_cambiar_estado_incidencia` (estado + responsable + bitácora atómica) y vista pública `v_incidencias_publicas` (RF-17); `/panel/averias` (reporte `VECINO` con foto opcional, gestión `ADMIN`, lectura `CONTADOR`), tarjeta en `/panel` y sección en el landing `/`. RF-18 (notificación) diferido |
 | 8 | Reportes y exportación | RF-48–RF-52 | Implementado (sin migración, 20/12/2026): `/panel/reportes` (`ADMIN`/`CONTADOR`) con relación de cobranza + cierres (RF-48), estado de cuenta por apartamento (RF-49) e ingresos/egresos por cuenta (RF-50); exportación Excel/PDF vía `/api/reportes/cobranza`, `/api/reportes/finanzas` y `/api/reportes/apto`. RF-51 Excel+PDF; RF-52 (tablero) diferido |
-| 9 | Mensajes y notas | RF-53–RF-54 | Notas internas por apto y observaciones |
+| 9 | Mensajes y notas | RF-53–RF-54 | Notas por apartamento y periodo y observación general del periodo. Plan propuesto en [`Siguiente-Paso-Mensajes-Notas.md`](Siguiente-Paso-Mensajes-Notas.md) |
 
 Decisión del 19/11/2026: iniciar Fase 5 por **Cobranza** (hay datos 2026 y es el
 núcleo del sistema). Padrón queda como soporte para altas, datos de contacto y
