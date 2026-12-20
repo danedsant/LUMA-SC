@@ -88,7 +88,9 @@ export default async function PadronPage({
     await Promise.all([
       supabase
         .from("aptos")
-        .select("id, codigo, piso, tipo, balcon, alicuota, estado, activo")
+        .select(
+          "id, codigo, piso, tipo, balcon, alicuota, estado, activo, servicio_gas",
+        )
         .order("codigo", { ascending: true }),
       supabase
         .from("personas")
@@ -162,6 +164,7 @@ export default async function PadronPage({
     alicuota: Number(row.alicuota),
     estado: row.estado,
     activo: row.activo,
+    servicio_gas: row.servicio_gas,
   }));
 
   const personas: PersonaRow[] = (personasResult.data ?? []).map((row) => ({

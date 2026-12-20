@@ -144,6 +144,22 @@ export async function toggleApto(formData: FormData): Promise<void> {
   await finalizarOk("/panel/padron", "apto");
 }
 
+export async function toggleGasApto(formData: FormData): Promise<void> {
+  const guard = await requireAdmin();
+  if (!guard.ok) redirect("/panel/padron?fallo=permiso");
+
+  const id = String(formData.get("id") ?? "");
+  const servicioGas = formData.get("servicioGas") === "si";
+  if (!uuidSchema.safeParse(id).success) redirect("/panel/padron?fallo=apto");
+
+  const { error } = await guard.supabase
+    .from("aptos")
+    .update({ servicio_gas: servicioGas })
+    .eq("id", id);
+  if (error) redirect("/panel/padron?fallo=apto");
+  await finalizarOk("/panel/padron", "apto");
+}
+
 // ── Personas ────────────────────────────────────────────────────────────────
 
 export async function savePersona(

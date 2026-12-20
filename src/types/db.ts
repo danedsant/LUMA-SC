@@ -128,6 +128,13 @@ export type Database = {
             foreignKeyName: "apto_personas_apto_id_fkey"
             columns: ["apto_id"]
             isOneToOne: false
+            referencedRelation: "v_gas_reporte"
+            referencedColumns: ["apto_id"]
+          },
+          {
+            foreignKeyName: "apto_personas_apto_id_fkey"
+            columns: ["apto_id"]
+            isOneToOne: false
             referencedRelation: "v_morosos"
             referencedColumns: ["apto_id"]
           },
@@ -150,6 +157,7 @@ export type Database = {
           estado: Database["public"]["Enums"]["estado_apto"]
           id: string
           piso: number
+          servicio_gas: boolean
           tipo: Database["public"]["Enums"]["tipo_apto"]
           updated_at: string
         }
@@ -163,6 +171,7 @@ export type Database = {
           estado?: Database["public"]["Enums"]["estado_apto"]
           id?: string
           piso: number
+          servicio_gas?: boolean
           tipo: Database["public"]["Enums"]["tipo_apto"]
           updated_at?: string
         }
@@ -175,6 +184,7 @@ export type Database = {
           estado?: Database["public"]["Enums"]["estado_apto"]
           id?: string
           piso?: number
+          servicio_gas?: boolean
           tipo?: Database["public"]["Enums"]["tipo_apto"]
           updated_at?: string
         }
@@ -264,6 +274,13 @@ export type Database = {
             foreignKeyName: "cuotas_especiales_apto_id_fkey"
             columns: ["apto_id"]
             isOneToOne: false
+            referencedRelation: "v_gas_reporte"
+            referencedColumns: ["apto_id"]
+          },
+          {
+            foreignKeyName: "cuotas_especiales_apto_id_fkey"
+            columns: ["apto_id"]
+            isOneToOne: false
             referencedRelation: "v_morosos"
             referencedColumns: ["apto_id"]
           },
@@ -279,6 +296,13 @@ export type Database = {
             columns: ["periodo_id"]
             isOneToOne: false
             referencedRelation: "v_estado_cuenta"
+            referencedColumns: ["periodo_id"]
+          },
+          {
+            foreignKeyName: "cuotas_especiales_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
+            referencedRelation: "v_gas_reporte"
             referencedColumns: ["periodo_id"]
           },
           {
@@ -343,6 +367,13 @@ export type Database = {
             foreignKeyName: "cuotas_gas_apto_id_fkey"
             columns: ["apto_id"]
             isOneToOne: false
+            referencedRelation: "v_gas_reporte"
+            referencedColumns: ["apto_id"]
+          },
+          {
+            foreignKeyName: "cuotas_gas_apto_id_fkey"
+            columns: ["apto_id"]
+            isOneToOne: false
             referencedRelation: "v_morosos"
             referencedColumns: ["apto_id"]
           },
@@ -352,6 +383,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "periodos_gas"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cuotas_gas_periodo_gas_id_fkey"
+            columns: ["periodo_gas_id"]
+            isOneToOne: false
+            referencedRelation: "v_gas_reporte"
+            referencedColumns: ["periodo_gas_id"]
           },
         ]
       }
@@ -410,6 +448,13 @@ export type Database = {
             columns: ["periodo_id"]
             isOneToOne: false
             referencedRelation: "v_estado_cuenta"
+            referencedColumns: ["periodo_id"]
+          },
+          {
+            foreignKeyName: "cuotas_locales_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
+            referencedRelation: "v_gas_reporte"
             referencedColumns: ["periodo_id"]
           },
           {
@@ -487,6 +532,13 @@ export type Database = {
             columns: ["periodo_id"]
             isOneToOne: false
             referencedRelation: "v_estado_cuenta"
+            referencedColumns: ["periodo_id"]
+          },
+          {
+            foreignKeyName: "egresos_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
+            referencedRelation: "v_gas_reporte"
             referencedColumns: ["periodo_id"]
           },
           {
@@ -592,6 +644,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "aptos"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "incidencias_apto_id_fkey"
+            columns: ["apto_id"]
+            isOneToOne: false
+            referencedRelation: "v_gas_reporte"
+            referencedColumns: ["apto_id"]
           },
           {
             foreignKeyName: "incidencias_apto_id_fkey"
@@ -772,6 +831,13 @@ export type Database = {
             foreignKeyName: "notas_apto_apto_id_fkey"
             columns: ["apto_id"]
             isOneToOne: false
+            referencedRelation: "v_gas_reporte"
+            referencedColumns: ["apto_id"]
+          },
+          {
+            foreignKeyName: "notas_apto_apto_id_fkey"
+            columns: ["apto_id"]
+            isOneToOne: false
             referencedRelation: "v_morosos"
             referencedColumns: ["apto_id"]
           },
@@ -794,6 +860,13 @@ export type Database = {
             columns: ["periodo_id"]
             isOneToOne: false
             referencedRelation: "v_estado_cuenta"
+            referencedColumns: ["periodo_id"]
+          },
+          {
+            foreignKeyName: "notas_apto_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
+            referencedRelation: "v_gas_reporte"
             referencedColumns: ["periodo_id"]
           },
           {
@@ -865,6 +938,13 @@ export type Database = {
             foreignKeyName: "otros_ingresos_periodo_id_fkey"
             columns: ["periodo_id"]
             isOneToOne: false
+            referencedRelation: "v_gas_reporte"
+            referencedColumns: ["periodo_id"]
+          },
+          {
+            foreignKeyName: "otros_ingresos_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
             referencedRelation: "v_mi_estado_cuenta"
             referencedColumns: ["periodo_id"]
           },
@@ -916,6 +996,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "cuotas_gas"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pago_aplicaciones_cuota_gas_id_fkey"
+            columns: ["cuota_gas_id"]
+            isOneToOne: false
+            referencedRelation: "v_gas_reporte"
+            referencedColumns: ["cuota_gas_id"]
           },
           {
             foreignKeyName: "pago_aplicaciones_cuota_local_id_fkey"
@@ -1034,6 +1121,13 @@ export type Database = {
             foreignKeyName: "pagos_apto_id_fkey"
             columns: ["apto_id"]
             isOneToOne: false
+            referencedRelation: "v_gas_reporte"
+            referencedColumns: ["apto_id"]
+          },
+          {
+            foreignKeyName: "pagos_apto_id_fkey"
+            columns: ["apto_id"]
+            isOneToOne: false
             referencedRelation: "v_morosos"
             referencedColumns: ["apto_id"]
           },
@@ -1056,6 +1150,13 @@ export type Database = {
             columns: ["periodo_id"]
             isOneToOne: false
             referencedRelation: "v_estado_cuenta"
+            referencedColumns: ["periodo_id"]
+          },
+          {
+            foreignKeyName: "pagos_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
+            referencedRelation: "v_gas_reporte"
             referencedColumns: ["periodo_id"]
           },
           {
@@ -1110,6 +1211,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "aptos"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "password_reset_log_apto_id_fkey"
+            columns: ["apto_id"]
+            isOneToOne: false
+            referencedRelation: "v_gas_reporte"
+            referencedColumns: ["apto_id"]
           },
           {
             foreignKeyName: "password_reset_log_apto_id_fkey"
@@ -1208,6 +1316,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "aptos"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perfiles_apto_id_fkey"
+            columns: ["apto_id"]
+            isOneToOne: false
+            referencedRelation: "v_gas_reporte"
+            referencedColumns: ["apto_id"]
           },
           {
             foreignKeyName: "perfiles_apto_id_fkey"
@@ -1318,6 +1433,13 @@ export type Database = {
             foreignKeyName: "periodos_gas_periodo_id_fkey"
             columns: ["periodo_id"]
             isOneToOne: true
+            referencedRelation: "v_gas_reporte"
+            referencedColumns: ["periodo_id"]
+          },
+          {
+            foreignKeyName: "periodos_gas_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: true
             referencedRelation: "v_mi_estado_cuenta"
             referencedColumns: ["periodo_id"]
           },
@@ -1410,6 +1532,13 @@ export type Database = {
             foreignKeyName: "recibos_condominio_apto_id_fkey"
             columns: ["apto_id"]
             isOneToOne: false
+            referencedRelation: "v_gas_reporte"
+            referencedColumns: ["apto_id"]
+          },
+          {
+            foreignKeyName: "recibos_condominio_apto_id_fkey"
+            columns: ["apto_id"]
+            isOneToOne: false
             referencedRelation: "v_morosos"
             referencedColumns: ["apto_id"]
           },
@@ -1425,6 +1554,13 @@ export type Database = {
             columns: ["periodo_id"]
             isOneToOne: false
             referencedRelation: "v_estado_cuenta"
+            referencedColumns: ["periodo_id"]
+          },
+          {
+            foreignKeyName: "recibos_condominio_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
+            referencedRelation: "v_gas_reporte"
             referencedColumns: ["periodo_id"]
           },
           {
@@ -1484,6 +1620,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "aptos"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solicitudes_reset_apto_id_fkey"
+            columns: ["apto_id"]
+            isOneToOne: false
+            referencedRelation: "v_gas_reporte"
+            referencedColumns: ["apto_id"]
           },
           {
             foreignKeyName: "solicitudes_reset_apto_id_fkey"
@@ -1584,6 +1727,26 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      v_gas_reporte: {
+        Row: {
+          anio: number | null
+          apto_codigo: string | null
+          apto_id: string | null
+          clasificacion: string | null
+          cuota_gas_id: string | null
+          estado: Database["public"]["Enums"]["estado_cuota"] | null
+          mes: number | null
+          monto_bs: number | null
+          monto_usd: number | null
+          observacion: string | null
+          pagado_usd: number | null
+          pendiente_usd: number | null
+          periodo_gas_id: string | null
+          periodo_id: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       v_locales_mensual: {
         Row: {
           anio: number | null
@@ -1623,6 +1786,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "aptos"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recibos_condominio_apto_id_fkey"
+            columns: ["apto_id"]
+            isOneToOne: false
+            referencedRelation: "v_gas_reporte"
+            referencedColumns: ["apto_id"]
           },
           {
             foreignKeyName: "recibos_condominio_apto_id_fkey"
@@ -1672,6 +1842,22 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["rol"]
       }
+      fn_configurar_periodo_gas: {
+        Args: {
+          p_cuota_usd: number
+          p_flete_bs: number
+          p_litros: number
+          p_modalidad: Database["public"]["Enums"]["modalidad_gas"]
+          p_periodo_id: string
+          p_tarifa_litro_usd: number
+          p_total_factura_bs: number
+        }
+        Returns: string
+      }
+      fn_generar_cuotas_gas: {
+        Args: { p_periodo_gas_id: string }
+        Returns: number
+      }
       fn_registrar_pago_condominio: {
         Args: {
           p_aplicaciones: Json
@@ -1685,6 +1871,22 @@ export type Database = {
           p_observacion: string
           p_periodo_id: string
           p_referencias: string[]
+          p_tasa_bcv: number
+        }
+        Returns: Json
+      }
+      fn_registrar_pago_gas: {
+        Args: {
+          p_apto_id: string
+          p_comprobante_path: string
+          p_confirmo_manual: boolean
+          p_fecha_pago: string
+          p_idempotency_key: string
+          p_metodo: Database["public"]["Enums"]["metodo_pago"]
+          p_monto_bs: number
+          p_observacion: string
+          p_periodo_gas_id: string
+          p_referencia: string
           p_tasa_bcv: number
         }
         Returns: Json

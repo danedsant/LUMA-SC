@@ -35,6 +35,7 @@ import {
 import {
   removeVinculo,
   toggleApto,
+  toggleGasApto,
   toggleLocal,
   togglePerfil,
 } from "./actions";
@@ -148,6 +149,7 @@ export function PadronClient({
                     <TableCell>Balcón</TableCell>
                     <TableCell align="right">Alícuota</TableCell>
                     <TableCell>Estado</TableCell>
+                    <TableCell>Gas</TableCell>
                     <TableCell>Activo</TableCell>
                     <TableCell align="right">Acciones</TableCell>
                   </TableRow>
@@ -165,6 +167,27 @@ export function PadronClient({
                         {(apto.alicuota * 100).toFixed(6)}%
                       </TableCell>
                       <TableCell>{ESTADO_APTO_LABELS[apto.estado] ?? apto.estado}</TableCell>
+                      <TableCell>
+                        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+                          <Chip
+                            size="small"
+                            label={apto.servicio_gas ? "Con gas" : "Sin gas"}
+                            color={apto.servicio_gas ? "primary" : "default"}
+                            variant="outlined"
+                          />
+                          <form action={toggleGasApto}>
+                            <input type="hidden" name="id" value={apto.id} />
+                            <input
+                              type="hidden"
+                              name="servicioGas"
+                              value={apto.servicio_gas ? "" : "si"}
+                            />
+                            <Button size="small" type="submit" variant="text">
+                              {apto.servicio_gas ? "Quitar gas" : "Dar gas"}
+                            </Button>
+                          </form>
+                        </Stack>
+                      </TableCell>
                       <TableCell>
                         <Chip
                           size="small"

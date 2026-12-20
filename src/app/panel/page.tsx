@@ -80,6 +80,11 @@ export default async function PanelPage() {
     ? "Consulta tus recibos, pagos aplicados y saldo pendiente."
     : "Revisa la relación del periodo, pagos, saldos y deuda acumulada.";
   const cobranzaAction = esVecino ? "Ver mi estado de cuenta" : "Abrir cobranza";
+  const gasTitle = esVecino ? "Mi gas" : "Cuota de gas";
+  const gasDescription = esVecino
+    ? "Consulta tus cuotas de gas y pagos registrados."
+    : "Configura el periodo, genera cuotas y registra pagos de gas.";
+  const gasAction = esVecino ? "Ver mi gas" : "Abrir gas";
 
   return (
     <Box sx={{ minHeight: "100dvh", bgcolor: "background.default" }}>
@@ -224,14 +229,57 @@ export default async function PanelPage() {
                     size="small"
                     sx={{ alignSelf: "flex-start" }}
                   >
-                    {cobranzaAction}
-                  </Button>
-                </Stack>
-              </CardContent>
-            </Card>
-          </Grid>
+                     {cobranzaAction}
+                   </Button>
+                 </Stack>
+               </CardContent>
+             </Card>
+           </Grid>
 
-          {perfil?.rol === "ADMIN" ? (
+           <Grid size={{ xs: 12, md: 4 }}>
+             <Card sx={{ height: "100%" }}>
+               <CardContent sx={{ p: 3 }}>
+                 <Stack
+                   spacing={2}
+                   sx={{ height: "100%", justifyContent: "space-between" }}
+                 >
+                   <Box>
+                     <Stack
+                       direction="row"
+                       sx={{
+                         justifyContent: "space-between",
+                         alignItems: "center",
+                       }}
+                     >
+                       <Typography variant="h6" component="h2">
+                         {gasTitle}
+                       </Typography>
+                       <Chip
+                         size="small"
+                         label="Disponible"
+                         color="success"
+                         variant="outlined"
+                       />
+                     </Stack>
+                     <Typography color="text.secondary" sx={{ mt: 2 }}>
+                       {gasDescription}
+                     </Typography>
+                   </Box>
+                   <Button
+                     component={NextLink}
+                     href="/panel/gas"
+                     variant="contained"
+                     size="small"
+                     sx={{ alignSelf: "flex-start" }}
+                   >
+                     {gasAction}
+                   </Button>
+                 </Stack>
+               </CardContent>
+             </Card>
+           </Grid>
+
+           {perfil?.rol === "ADMIN" ? (
             <Grid size={{ xs: 12, md: 4 }}>
               <Card sx={{ height: "100%" }}>
                 <CardContent sx={{ p: 3 }}>

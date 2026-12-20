@@ -26,6 +26,7 @@ export type AptoRow = {
   alicuota: number;
   estado: string;
   activo: boolean;
+  servicio_gas: boolean;
 };
 
 export type PersonaRow = {
