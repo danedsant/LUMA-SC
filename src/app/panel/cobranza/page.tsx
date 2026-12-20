@@ -9,6 +9,7 @@ import Stack from "@mui/material/Stack";
 import { redirect } from "next/navigation";
 
 import NextLink from "@/components/next-link";
+import { SkipLink } from "@/components/skip-link";
 import { ROLE_LABELS } from "@/lib/auth";
 import {
   type MorosoRow,
@@ -38,7 +39,14 @@ type SearchParams = Promise<{
 function CobranzaFrame({ children }: { children: ReactNode }) {
   return (
     <Box sx={{ minHeight: "100dvh", bgcolor: "background.default" }}>
-      <Container maxWidth="xl" sx={{ py: { xs: 3, md: 6 } }}>
+      <SkipLink />
+      <Container
+        component="main"
+        id="contenido"
+        tabIndex={-1}
+        maxWidth="xl"
+        sx={{ py: { xs: 3, md: 6 } }}
+      >
         <Stack spacing={3}>
           <Button
             component={NextLink}

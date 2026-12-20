@@ -781,6 +781,8 @@ erDiagram
 ### 13.1 Orden de implementación
 
 > El 20/12/2026 quedó aplicada la **Fase 5 MVP completa**: hardening SQL (migración 17), Cobranza solo lectura (migración 18: `v_mi_estado_cuenta`, `/panel/cobranza`), registro/aplicación de pagos (migración 19), Padrón y usuarios (`/panel/padron`), Gas (migración 20), Locales (migración 21), Ingresos/egresos/conciliación (migración 22), Cartelera, Averías (migración 23), Reportes y exportación y Mensajes y notas (migración 24, `/panel/notas` y observación general del periodo en `/panel/cobranza`).
+>
+> Post Fase 5 (20/12/2026): **Fase A** de deuda técnica completada (Vitest 44/44, CI en GitHub Actions, `error/loading/not-found`, accesibilidad y `supabase/tests/rls_mensajes_notas.sql` 14/14 en rollback) y **B1/B2** (script `provision:admin` y runbook [`Siguiente-Paso-Operacion.md`](Siguiente-Paso-Operacion.md)). Quedan la ejecución manual del cierre operativo, B3/B4 y **Fase C** (RF-52, RF-55, RF-56 y RF-57).
 
 1. Autenticación por usuario de apartamento + roles + padrón.
 2. Periodos, recibos y cobranza de condominio.

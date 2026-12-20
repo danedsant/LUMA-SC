@@ -5,7 +5,7 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 20/12/2026 |
-| Estado | Plan propuesto — pendiente de ejecución |
+| Estado | En ejecución — Fase A y B1/B2 ejecutadas (20/12/2026); Fase B manual, B3/B4 y Fase C pendientes |
 | Alcance | Cierre operativo y datos faltantes · Deuda técnica y calidad · RF-52, RF-55, RF-56 y RF-57 |
 | Referencias | [`Pendientes.md`](Pendientes.md) §1.6, §2 y §4 · [`Implementaciones.md`](Implementaciones.md) · [`Checklist.md`](Checklist.md) §1.6 · [`LUMA.md`](LUMA.md) §13 |
 | Regla | Nada de datos personales ni claves en el repo |
@@ -172,3 +172,26 @@ Numeración de migraciones: la última aplicada es `20261221000500_mensajes_nota
 - [`Avance.md`](Avance.md).
 - [`LUMA.md`](LUMA.md) §13.
 - Este documento: pasar el estado a "Ejecutado" con la fecha y los resultados de cada fase.
+
+---
+
+## 10. Registro de ejecución (20/12/2026)
+
+### Fase A — Ejecutada
+
+- **A1:** Vitest + Testing Library (`vitest.config.mts`, `src/test/setup.ts`, scripts `test`/`test:watch`); 44 pruebas (puras de `format`, `cobranza-pagos`, `reportes`, `notas`, `locales` y componente `PeriodFilter`).
+- **A2:** `.github/workflows/ci.yml` (Node 22; `lint`, `typecheck`, `build`, `test`, `validate`; `check:supabase --strict` comentado hasta cargar secrets).
+- **A3:** `src/app/error.tsx`, `loading.tsx`, `not-found.tsx`, `panel/error.tsx` y `panel/loading.tsx` (MUI, mobile-first, `retry` de Next 16).
+- **A4:** `SkipLink` y `<main id="contenido">` en `/`, `/panel` y `/panel/cobranza`; `id` en el campo de observación; `prefers-reduced-motion` en `globals.css`.
+- **A5:** `supabase/tests/rls_mensajes_notas.sql` (14/14 OK en rollback remoto; comprobado que no deja datos ni cambios de esquema).
+- **Verificación:** `npm run test` 44/44; `typecheck` OK; `lint` 0 errores (2 warnings preexistentes); `build` OK (incluye `/_not-found`); `validate` OK.
+
+### Fase B — B1/B2 ejecutadas; manual y B3/B4 pendientes
+
+- **B1:** `scripts/provision-admin.mjs` + `npm run provision:admin` (`--usuario`, `--dry-run`, `--password`); `--dry-run` probado (`aptoadmin2`).
+- **B2:** [`Siguiente-Paso-Operacion.md`](Siguiente-Paso-Operacion.md) con respaldo/restauración, rotación de claves, gestor de contraseñas, segundo admin y recuperación, región/límites Free, traspaso D-18/D-20 y decisión Pro/Leaked Password.
+- **Pendiente (Daniel):** ejecutar respaldo/restauración, crear segundo admin real, mover credenciales y borrar `documentacion/data/personal/`, registrar región/plan y decisión Pro; **B3** (kit de datos) y **B4** (`CONTADOR` real) cuando la Junta entregue los datos.
+
+### Fase C — Pendiente
+
+- **C1** RF-52, **C2** RF-55, **C3** RF-56 y **C4** RF-57 sin iniciar.

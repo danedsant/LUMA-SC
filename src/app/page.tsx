@@ -17,6 +17,7 @@ import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
 
 import NextLink from "@/components/next-link";
+import { SkipLink } from "@/components/skip-link";
 import type { AnuncioRow } from "@/lib/cartelera";
 import type { IncidenciaPublicaRow } from "@/lib/incidencias";
 import {
@@ -110,6 +111,7 @@ export default async function Home() {
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", minHeight: "100dvh" }}>
+      <SkipLink />
       <AppBar
         position="static"
         sx={{ borderBottom: 1, borderColor: "divider", bgcolor: "background.paper" }}
@@ -126,6 +128,7 @@ export default async function Home() {
         </Container>
       </AppBar>
 
+      <Box component="main" id="contenido" tabIndex={-1}>
       <Box
         component="section"
         sx={{
@@ -331,6 +334,7 @@ export default async function Home() {
           </Container>
         </Box>
       ) : null}
+      </Box>
 
       <Box component="footer" sx={{ mt: "auto", borderTop: 1, borderColor: "divider", bgcolor: "background.paper" }}>
         <Container maxWidth="lg" sx={{ py: 4 }}>

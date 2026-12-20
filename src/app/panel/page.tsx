@@ -24,6 +24,7 @@ import Typography from "@mui/material/Typography";
 import { redirect } from "next/navigation";
 
 import NextLink from "@/components/next-link";
+import { SkipLink } from "@/components/skip-link";
 import { ROLE_LABELS } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
@@ -94,6 +95,7 @@ export default async function PanelPage() {
 
   return (
     <Box sx={{ minHeight: "100dvh", bgcolor: "background.default" }}>
+      <SkipLink />
       <AppBar position="static" sx={{ borderBottom: 1, borderColor: "divider", bgcolor: "background.paper" }}>
         <Container maxWidth="lg">
           <Toolbar disableGutters sx={{ gap: 2 }}>
@@ -137,7 +139,13 @@ export default async function PanelPage() {
         </Container>
       </AppBar>
 
-      <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
+      <Container
+        component="main"
+        id="contenido"
+        tabIndex={-1}
+        maxWidth="lg"
+        sx={{ py: { xs: 4, md: 6 } }}
+      >
         <Stack direction="row" spacing={2.5} sx={{ alignItems: "center", mb: 4 }}>
           <Avatar sx={{ bgcolor: "primary.main", width: 52, height: 52 }}>
             {apto?.codigo?.replace(/\D/g, "").slice(0, 2) ?? "LU"}

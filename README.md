@@ -100,9 +100,12 @@ node documentacion/scripts/validate-seed.mjs documentacion/data/base-2026
 | `npm run build` | Build de producción |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Verificación de tipos |
+| `npm run test` | Pruebas unitarias y de componente (Vitest) |
+| `npm run test:watch` | Pruebas en modo vigilancia |
 | `npm run validate` | Valida los CSV de la base 2026 |
 | `npm run seed` | Importa la base 2026 a Supabase (idempotente) |
 | `npm run provision:aptos` | Crea las cuentas de apartamento y su CSV de claves |
+| `npm run provision:admin` | Crea o actualiza un segundo administrador (`--dry-run`, `--usuario`) |
 | `npm run provision:contador` | Crea o elimina (`--cleanup`) una cuenta temporal `CONTADOR` |
 | `npm run check:storage` | Prueba la matriz de Storage RLS por rol (credenciales `E2E_*` en `.env.e2e`) |
 | `npm run verify` | Verifica los cuadres contra `expected-base-2026.json` |
@@ -121,6 +124,7 @@ src/
   theme.ts        Tema MUI
 supabase/
   migrations/     Esquema, vistas, RLS y triggers
+  tests/          Pruebas SQL de RLS en rollback
 scripts/          Importación y verificación de datos
 documentacion/    Docs, datos y validador de la Fase 3
 .agents/skills/   Skills de agentes versionadas (autoskills + MUI)

@@ -35,7 +35,9 @@
 - Reportes y exportación implementado (sin migración; reutiliza `v_relacion_cobranza`, `v_finanzas_reporte` y `pagos`): `/panel/reportes` (`ADMIN`/`CONTADOR`) con relación de cobranza + totales/cierres por clasificación (RF-48), estado de cuenta por apartamento con histórico y movimientos (RF-49) e ingresos/egresos por cuenta (RF-50); endpoints `/api/reportes/cobranza`, `/api/reportes/finanzas` y `/api/reportes/apto` con guard `ADMIN`/`CONTADOR` que exportan `.xlsx` (`write-excel-file`) y `.pdf` (`jspdf` + `jspdf-autotable`); tarjeta en `/panel`. RF-52 (tablero resumen) diferido.
 - Mensajes y notas implementado (migración 24, 20/12/2026): `periodos.observacion`, políticas `notas_apto_contador_select` (solo lectura) y `notas_apto_vecino_insert` (mensaje interno en apto propio); `src/lib/notas.ts`; Server Actions `guardarNota`, `eliminarNota`, `enviarMensajeVecino` y `guardarObservacionPeriodo`; `/panel/notas` (`ADMIN` gestiona, `CONTADOR` solo lectura, `VECINO` lee notas visibles y envía mensajes); bloque "Observación general del periodo" en `/panel/cobranza` (editable por `ADMIN`, visible en el estado de cuenta del `VECINO`) y en la exportación RF-48 (`.xlsx`/`.pdf`); tarjeta en `/panel`. RLS probada en rollback (14/14 OK).
 - **Fase 4 técnica cerrada** (implementación, despliegue y verificación); **Fase 5 MVP completa: hardening SQL (17), Cobranza solo lectura (18), registro/aplicación de pagos de condominio (19), Padrón y usuarios, Gas (20), Locales (21), Ingresos, egresos y conciliación (22), Cartelera, Averías (23), Reportes y exportación y Mensajes y notas (24) implementados**.
-- Siguiente paso: **cierre operativo y datos faltantes**. La cuenta `CONTADOR` real sigue pendiente de los datos de la contadora y la regla de extemporaneidad con `fecha_limite` nula sigue abierta.
+- **Post Fase 5 (20/12/2026):** Fase A de deuda técnica ejecutada (Vitest + Testing Library con 44 pruebas, CI en `.github/workflows/ci.yml`, `error/loading/not-found` globales y de panel, accesibilidad en `/`, `/login`, `/panel` y `/panel/cobranza`, y `supabase/tests/rls_mensajes_notas.sql` 14/14 en rollback remoto) y B1/B2 (script `provision:admin` y runbook [`Siguiente-Paso-Operacion.md`](Siguiente-Paso-Operacion.md)). Pendientes: ejecución manual del cierre operativo, B3/B4 y Fase C (RF-52/55/56/57).
+- Runbook E2E de Fase 5 (M2–M11) listo en [`Siguiente-Paso-E2E-Fase5.md`](Siguiente-Paso-E2E-Fase5.md) — pendiente de ejecución (local + smoke en producción).
+- Siguiente paso: **cierre operativo manual (Daniel), datos faltantes y Fase C (RF-52, RF-55, RF-56, RF-57)**. La cuenta `CONTADOR` real sigue pendiente de los datos de la contadora y la regla de extemporaneidad con `fecha_limite` nula sigue abierta.
 
 ## 1. Ruta crítica (bloquea el piloto)
 
@@ -105,15 +107,15 @@ probada, estados de carga/error y al menos un caso de prueba manual documentado.
 ## 4. Deuda técnica y calidad
 
 - [x] Regenerar `src/types/db.ts` con `npm run db:types` tras `db:push` y eliminar tipos manuales.
-- [ ] Añadir pruebas automatizadas (Vitest + Testing Library) para montos, cuadres y RLS.
-- [ ] Configurar CI en GitHub Actions: `lint`, `typecheck`, `build`, `validate`, `check:supabase --strict`.
-- [ ] Añadir `error.tsx`, `loading.tsx` y `not-found.tsx` por segmento.
-- [ ] Revisar accesibilidad (foco, contraste, teclado) con la skill `accessibility`.
-- [ ] Definir política de respaldo/restauración de Supabase y probarla.
+- [x] Añadir pruebas automatizadas (Vitest + Testing Library) para montos, cuadres y RLS. *(20/12/2026: Vitest + Testing Library; 44 pruebas en `src/lib/__tests__` y `src/app/panel/cobranza/__tests__`.)*
+- [x] Configurar CI en GitHub Actions: `lint`, `typecheck`, `build`, `validate`, `check:supabase --strict`. *(20/12/2026: `.github/workflows/ci.yml` con Node 22; `check:supabase --strict` queda comentado hasta cargar los secrets del repo.)*
+- [x] Añadir `error.tsx`, `loading.tsx` y `not-found.tsx` por segmento. *(20/12/2026: globales y de `/panel`.)*
+- [x] Revisar accesibilidad (foco, contraste, teclado) con la skill `accessibility`. *(20/12/2026: skip link, `<main>`, `id` de campo de observación y reduced-motion en `/`, `/login`, `/panel` y `/panel/cobranza`.)*
+- [ ] Definir política de respaldo/restauración de Supabase y probarla. *(20/12/2026: política y runbook en [`Siguiente-Paso-Operacion.md`](Siguiente-Paso-Operacion.md) §1; restauración de prueba manual pendiente.)*
 - [ ] Evaluar `next/image` y optimización de adjuntos en Storage.
 - [ ] Revisar límites de Vercel Hobby (cron, tiempo de función, ancho de banda).
-- [ ] Rotar claves si alguna se expone y documentar el procedimiento.
-- [ ] Añadir `supabase/tests/` con pruebas SQL de RLS si el plan lo permite.
+- [x] Rotar claves si alguna se expone y documentar el procedimiento. *(20/12/2026: procedimiento en [`Siguiente-Paso-Operacion.md`](Siguiente-Paso-Operacion.md) §2.)*
+- [x] Añadir `supabase/tests/` con pruebas SQL de RLS si el plan lo permite. *(20/12/2026: `supabase/tests/rls_mensajes_notas.sql`, 14/14 OK en rollback remoto.)*
 - [x] **`npm audit` (0 vulnerabilidades):** el módulo de reportes migró de `exceljs@4.4.0` (7 avisos transitivos sin fix válido: `archiver`, `unzipper`, `glob`, `rimraf`, `zip-stream`, `minimatch`) a `write-excel-file@4.1.21` (`fflate` + `archiver-node`), dejando `npm audit` en 0; `.pdf` con `jspdf` + `jspdf-autotable` sin avisos.
 
 ### 4.1 Advisors de Supabase — revisión del 20/12/2026 tras migración 19
@@ -207,4 +209,4 @@ probada, estados de carga/error y al menos un caso de prueba manual documentado.
 - [x] Implementar Mensajes y notas (RF-53/RF-54) con migración 24: `periodos.observacion`, políticas de `CONTADOR` y de inserción del `VECINO`, `/panel/notas`, observación general en `/panel/cobranza` y exportación RF-48, tarjeta en `/panel`; pruebas SQL de RLS en rollback, `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` OK *(20/12/2026)*.
 - [ ] Entregar credenciales por canal privado y trasladarlas a un gestor de contraseñas.
 - [ ] Crear la cuenta `CONTADOR` real cuando la Junta entregue los datos de la contadora. *(La prueba temporal de producción se creó y eliminó en el runbook; no reemplaza esta cuenta.)*
-- [ ] Crear un segundo administrador y documentar la recuperación.
+- [ ] Crear un segundo administrador y documentar la recuperación. *(20/12/2026: script `provision:admin` con `--dry-run` probado y recuperación documentada en [`Siguiente-Paso-Operacion.md`](Siguiente-Paso-Operacion.md) §4; creación manual pendiente.)*

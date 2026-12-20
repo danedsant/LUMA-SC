@@ -102,14 +102,14 @@ Runbook ejecutado: [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md).
 - [x] Revisar Advisors después del despliegue *(17/12/2026: Security 0 ERROR / 14 WARN / 2 INFO; Performance 0 ERROR / 27 WARN / 39 INFO; detalle en §2.3)*.
 
 ### 1.6 Cerrar operación
-- [ ] Programar y restaurar un respaldo de prueba.
-- [ ] Crear un segundo administrador.
-- [ ] Mover credenciales a un gestor de contraseñas y borrar los archivos locales.
+- [ ] Programar y restaurar un respaldo de prueba. *(Política y procedimiento en [`Siguiente-Paso-Operacion.md`](Siguiente-Paso-Operacion.md) §1; restauración de prueba manual pendiente.)*
+- [ ] Crear un segundo administrador. *(Script `provision:admin` con `--dry-run` probado; ejecución manual pendiente.)*
+- [ ] Mover credenciales a un gestor de contraseñas y borrar los archivos locales. *(Procedimiento en [`Siguiente-Paso-Operacion.md`](Siguiente-Paso-Operacion.md) §3.)*
 - [ ] Rotar claves si alguna se compartió por un canal inseguro.
 - [ ] Decidir con la Junta si se pasa a Supabase Pro para activar Leaked Password Protection; en Free (plan actual) no está disponible y queda como advertencia aceptada.
 - [x] Revisar y documentar las advertencias de Advisors *(17/12/2026; ver §2.3 y [`Pendientes.md`](Pendientes.md) §4)*.
 - [x] Aplicar el hardening SQL de bajo riesgo como primera tarea de Fase 5 *(20/12/2026: migración 17 aplicada; Security 0 ERROR, 5 WARN, 2 INFO)*.
-- [ ] Documentar región, límites Free y traspaso final.
+- [ ] Documentar región, límites Free y traspaso final. *(Runbook en [`Siguiente-Paso-Operacion.md`](Siguiente-Paso-Operacion.md) §6; región y decisión manuales pendientes.)*
 
 ### 1.7 Iniciar Fase 5
 - [x] **Primera tarea — hardening SQL (migración 17, aplicada el 20/12/2026):** `search_path` de `fn_set_updated_at` fijado en `''`; `EXECUTE` revocado de `PUBLIC`/`anon` en helpers RLS manteniendo `authenticated`; `EXECUTE` revocado de `PUBLIC`/`anon`/`authenticated` en `fn_auditoria` y `rls_auto_enable`; privilegios, `check:supabase --strict` y Advisors verificados.
@@ -298,9 +298,9 @@ Cargadas en Production, Preview y Development:
 - [x] `CONTADOR` lee `v_estado_cuenta` y no escribe. *(Verificado antes de eliminar la cuenta temporal.)*
 - [x] `/api/health` responde 200 en producción *(`https://luma-sc.vercel.app/api/health`; `db: "ok"`)*.
 - [x] RLS: `VECINO` solo ve su apartamento; `CONTADOR` solo lectura; `ADMIN` total *(`ADMIN`, `apto11` y `CONTADOR` temporal probados en producción; cuenta temporal eliminada)*.
-- [ ] Respaldo restaurado en un proyecto de prueba.
-- [ ] Credenciales en gestor de contraseñas y archivos locales eliminados.
-- [ ] Segundo administrador creado y recuperación documentada.
+- [ ] Respaldo restaurado en un proyecto de prueba. *(Runbook §1; manual pendiente.)*
+- [ ] Credenciales en gestor de contraseñas y archivos locales eliminados. *(Runbook §3; manual pendiente.)*
+- [ ] Segundo administrador creado y recuperación documentada. *(Script y recuperación listos; creación manual pendiente.)*
 
 ---
 
@@ -348,6 +348,7 @@ Cargadas en Production, Preview y Development:
 | 20/12/2026 | Averías (migración 23) | Hecho | RPC `fn_cambiar_estado_incidencia` (estado + responsable + bitácora) y vista pública `v_incidencias_publicas`; reporte con foto; `/panel/averias` (ADMIN/CONTADOR/VECINO); tarjeta en `/panel` y sección en landing `/`; `db:push`, `db:types`, `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` OK; `anon` lee la vista pública y no escribe |
 | 20/12/2026 | Reportes y exportación (sin migración) | Hecho | `/panel/reportes` (ADMIN/CONTADOR) con RF-48/49/50; endpoints `/api/reportes/cobranza|/finanzas|/apto` con guard y exportación `.xlsx`/`.pdf` (`write-excel-file` + jspdf); `npm audit` 0; tarjeta en `/panel`; `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` OK |
 | 20/12/2026 | Mensajes y notas (migración 24) | Hecho | `periodos.observacion`, políticas `notas_apto_contador_select` y `notas_apto_vecino_insert`; `/panel/notas` (ADMIN/CONTADOR/VECINO); observación general en `/panel/cobranza` y en exportación RF-48; tarjeta en `/panel`; RLS SQL en rollback 14/14; `db:push`, `db:types`, `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` OK |
+| 20/12/2026 | Post Fase 5: Fase A + B1/B2 | Hecho | Vitest 44/44, CI `.github/workflows/ci.yml`, `error/loading/not-found` globales y de panel, accesibilidad, `supabase/tests/rls_mensajes_notas.sql` 14/14 en rollback, `provision:admin` (`--dry-run`) y runbook `Siguiente-Paso-Operacion.md`; `typecheck`/`lint`/`build`/`validate` OK |
 | Pendiente | Respaldo restaurado | Pendiente | Antes del piloto |
 | Pendiente | Traspaso firmado | Pendiente | Al cierre |
 
@@ -369,4 +370,4 @@ Cargadas en Production, Preview y Development:
 - [x] Implementar módulos de Gas (migración 20), Locales (migración 21), Ingresos, egresos y conciliación (migración 22), Cartelera (sin migración), Averías (migración 23), Reportes y exportación (sin migración) y Mensajes y notas (migración 24) con RPC/vistas/rutas y verificación completa *(20/12/2026)*.
 - [ ] Entregar credenciales por canal privado y moverlas a un gestor de contraseñas.
 - [ ] Crear la cuenta `CONTADOR` real cuando la Junta entregue los datos de la contadora.
-- [ ] Crear un segundo administrador y documentar la recuperación.
+- [ ] Crear un segundo administrador y documentar la recuperación. *(Script `provision:admin` y runbook §4 listos; ejecución manual pendiente.)*

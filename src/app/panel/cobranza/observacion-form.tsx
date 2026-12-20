@@ -32,6 +32,7 @@ export function ObservacionForm({ periodoId, observacion }: Props) {
       <Stack spacing={1.5}>
         {state.error ? <Alert severity="error">{state.error}</Alert> : null}
         <TextField
+          id="observacion-periodo"
           name="observacion"
           label="Observación general del periodo"
           value={value}
