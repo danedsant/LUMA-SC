@@ -11,7 +11,7 @@
 | Costo | $0 (planes Free/Hobby) |
 | Decisión | D-18 (cuentas a nombre de los estudiantes con traspaso final) |
 | Estado técnico | [`Implementaciones.md`](Implementaciones.md) |
-| Siguiente paso | Fase 5: Cobranza, Padrón, Gas, Locales, Ingresos/egresos/conciliación, Cartelera y Averías implementados · Siguen reportes · Operación pendiente (§1.6) |
+| Siguiente paso | Fase 5: Cobranza, Padrón, Gas, Locales, Ingresos/egresos/conciliación, Cartelera, Averías y Reportes implementados · Siguen mensajes/notas · Operación pendiente (§1.6) |
 
 Datos del proyecto (no son secretos):
 
@@ -40,6 +40,7 @@ Datos del proyecto (no son secretos):
 | Ingresos, egresos y conciliación | Listo | Migración 22: RPC de egresos, otros ingresos, movimientos y conciliación manual (idempotentes solo ADMIN), vistas `v_finanzas_reporte` (RF-47) y `v_locales_saldo` (cierre RF-40), `/panel/egresos` (ADMIN/CONTADOR) y `/panel/egresos/nuevo`, `/panel/egresos/otros-ingresos/nuevo`, `/panel/egresos/movimientos/nuevo` (ADMIN); incluye RF-34 y RF-38; `anon` 401 en vistas y RPC; RF-46 e import CSV diferidos |
 | Cartelera | Listo | Sin migración: Server Actions crear/editar/publicar/archivar (Zod + ADMIN, adjunto opcional), `/panel/cartelera` (ADMIN/CONTADOR/VECINO) y sección en el landing `/` (solo publicados, `force-dynamic`); `anon` lee publicados y no puede escribir; RF-12 y RF-13 diferidos |
 | Averías | Listo | Migración 23: RPC `fn_cambiar_estado_incidencia` (estado + responsable + bitácora atómica) y vista pública `v_incidencias_publicas` (RF-17); `/panel/averias` (VECINO reporta con foto, ADMIN gestiona, CONTADOR lee), tarjeta en `/panel` y sección en el landing `/`; `anon` lee la vista pública y no escribe; RF-18 diferido |
+| Reportes y exportación | Listo | Sin migración: `/panel/reportes` (ADMIN/CONTADOR) con RF-48 (relación + cierres), RF-49 (por apartamento) y RF-50 (ingresos/egresos); endpoints `/api/reportes/cobranza|/finanzas|/apto` con guard ADMIN/CONTADOR que exportan `.xlsx` (`write-excel-file`) y `.pdf` (`jspdf` + `jspdf-autotable`); `npm audit` 0; RF-52 diferido |
 | Advisors de Supabase | Listo con deuda documentada | 20/12/2026 tras migración 19: Security 0 ERROR, 5 WARN, 2 INFO; Performance 0 ERROR, 27 WARN, 39 INFO (sin cambios). Ver §2.3 y [`Pendientes.md`](Pendientes.md) §4.1 |
 | Validación local | Listo | `lint`, `typecheck`, `build`, `validate`, `verify` y `check:supabase --strict` |
 | Variables locales de auth | Listo | `.env` con URL, anon, service, plantilla y `RESET_IP_SALT`; no versionadas |
@@ -49,11 +50,11 @@ Datos del proyecto (no son secretos):
 | Vercel | Listo | `https://luma-sc.vercel.app`, deploy `24b3c2d`; variables en Production, Preview y Development; `/api/health` 200 con `db: "ok"`; cron diario ejecutado; Auth URLs configuradas; accesos `ADMIN`, `apto11` y `CONTADOR` temporal verificados |
 | Respaldo y restauración | Pendiente | Sin probar (operación) |
 | Credenciales | Pendiente | Archivos locales en OneDrive; mover a gestor y borrar (operación) |
-| Fase 5 | En curso | Hardening SQL (17), Cobranza solo lectura (18), registro/aplicación de pagos (19), Padrón y usuarios, Gas (20), Locales (21), Ingresos, egresos y conciliación (22), Cartelera (sin migración) y Averías (23) aplicados el 20/12/2026 (23 migraciones); siguen reportes |
+| Fase 5 | En curso | Hardening SQL (17), Cobranza solo lectura (18), registro/aplicación de pagos (19), Padrón y usuarios, Gas (20), Locales (21), Ingresos, egresos y conciliación (22), Cartelera (sin migración), Averías (23) y Reportes y exportación (sin migración) aplicados el 20/12/2026 (23 migraciones); siguen mensajes/notas |
 
-**Conclusión:** Fase 4 técnica cerrada el 17/12/2026 (implementación, despliegue y verificación); hardening SQL (17), Cobranza (18 y 19), Padrón y usuarios, Gas (20), Locales (21), Ingresos, egresos y conciliación (22), Cartelera y Averías (23) aplicados el 20/12/2026. Quedan pendientes el cierre operativo (§1.6) y la cuenta `CONTADOR` real.
+**Conclusión:** Fase 4 técnica cerrada el 17/12/2026 (implementación, despliegue y verificación); hardening SQL (17), Cobranza (18 y 19), Padrón y usuarios, Gas (20), Locales (21), Ingresos, egresos y conciliación (22), Cartelera, Averías (23) y Reportes y exportación aplicados el 20/12/2026. Quedan pendientes el cierre operativo (§1.6) y la cuenta `CONTADOR` real.
 
-**Siguiente paso:** continuar con reportes y exportación; resolver la regla de extemporaneidad con `fecha_limite` nula y completar la operación pendiente.
+**Siguiente paso:** continuar con mensajes y notas (último módulo de Fase 5); resolver la regla de extemporaneidad con `fecha_limite` nula y completar la operación pendiente.
 
 ---
 
@@ -119,9 +120,10 @@ Runbook ejecutado: [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md).
 - [x] **Ingresos, egresos y conciliación (migración 22, 20/12/2026):** RPC de egresos, otros ingresos, movimientos y conciliación manual, vistas `v_finanzas_reporte` y `v_locales_saldo`, `/panel/egresos` (`ADMIN`/`CONTADOR`) y `/panel/egresos/nuevo`, `/panel/egresos/otros-ingresos/nuevo`, `/panel/egresos/movimientos/nuevo` (`ADMIN`); RF-46 y conciliación por import CSV diferidos.
 - [x] **Cartelera (sin migración, 20/12/2026):** Server Actions crear/editar/publicar/archivar con adjunto opcional, `/panel/cartelera` (`ADMIN`/`CONTADOR`/`VECINO`), tarjeta en `/panel` y sección de anuncios publicados en el landing `/`; RF-12 y RF-13 diferidos.
 - [x] **Averías (migración 23, 20/12/2026):** RPC `fn_cambiar_estado_incidencia` (estado + responsable + bitácora atómica) y vista pública `v_incidencias_publicas` (RF-17); `/panel/averias` (`VECINO` reporta con foto, `ADMIN` gestiona, `CONTADOR` lee), tarjeta en `/panel` y sección en el landing `/`; RF-18 diferido.
+- [x] **Reportes y exportación (sin migración, 20/12/2026):** `/panel/reportes` (`ADMIN`/`CONTADOR`) con RF-48/49/50; endpoints `/api/reportes/cobranza|/finanzas|/apto` con guard y exportación `.xlsx`/`.pdf`; RF-52 diferido.
 - [x] Mantener `v_estado_cuenta` para `ADMIN`/`CONTADOR`.
 - [x] Crear `v_mi_estado_cuenta` para el vecino, filtrada por `current_apto_id()`.
-- [ ] Cada módulo con Server Actions, Zod, RLS probada y caso manual documentado. *(Cobranza, Padrón, Gas, Locales, Ingresos/egresos, Cartelera y Averías cumplen; queda para los módulos siguientes.)*
+- [ ] Cada módulo con Server Actions, Zod, RLS probada y caso manual documentado. *(Cobranza, Padrón, Gas, Locales, Ingresos/egresos, Cartelera, Averías y Reportes cumplen; queda para los módulos siguientes.)*
 
 ---
 
@@ -282,6 +284,7 @@ Cargadas en Production, Preview y Development:
 - [x] Ingresos, egresos y conciliación: RPC idempotentes solo `ADMIN` (egresos, otros ingresos, movimientos, conciliación manual), vistas `v_finanzas_reporte`/`v_locales_saldo` (`security_invoker`), rutas `/panel/egresos`, `/panel/egresos/nuevo`, `/panel/egresos/otros-ingresos/nuevo` y `/panel/egresos/movimientos/nuevo`; `anon` 401 en vistas y RPC.
 - [x] Cartelera: Server Actions con Zod y solo `ADMIN` (crear/editar/publicar/archivar + adjunto), `/panel/cartelera` para `ADMIN`/`CONTADOR`/`VECINO`, tarjeta en `/panel` y sección pública en `/`; `anon` lee solo publicados (RLS) y no puede escribir.
 - [x] Averías: RPC atómica `fn_cambiar_estado_incidencia` (solo `ADMIN`), vista pública `v_incidencias_publicas` (`security_barrier`, sin datos del reportante), reporte del vecino con foto, `/panel/averias`, tarjeta en `/panel` y sección en `/`; `anon` lee la vista pública y no escribe.
+- [x] Reportes y exportación: `/panel/reportes` (`ADMIN`/`CONTADOR`), exportación `.xlsx`/`.pdf` vía `/api/reportes/*` con guard de rol; `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` OK.
 - [x] Seed importado dos veces sin duplicar.
 - [x] 13/13 cuadres del validador y `verify` con 0 fallos; V-01/V-03 toleradas.
 - [x] `v_estado_cuenta`: `anon` denegado, `VECINO` sin filas globales, `ADMIN`/servicio con acceso.
@@ -340,6 +343,7 @@ Cargadas en Production, Preview y Development:
 | 20/12/2026 | Ingresos, egresos y conciliación (migración 22) | Hecho | RPC de egresos, otros ingresos, movimientos y conciliación manual; vistas `v_finanzas_reporte` y `v_locales_saldo`; `/panel/egresos` y subrutas; `db:push`, `db:types`, `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` OK; `anon` 401 en vistas y RPC |
 | 20/12/2026 | Cartelera (sin migración) | Hecho | Server Actions crear/editar/publicar/archivar (solo ADMIN, adjunto opcional); `/panel/cartelera` (ADMIN/CONTADOR/VECINO); tarjeta en `/panel` y sección en landing `/`; `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` OK; `anon` lee solo publicados y no puede escribir |
 | 20/12/2026 | Averías (migración 23) | Hecho | RPC `fn_cambiar_estado_incidencia` (estado + responsable + bitácora) y vista pública `v_incidencias_publicas`; reporte con foto; `/panel/averias` (ADMIN/CONTADOR/VECINO); tarjeta en `/panel` y sección en landing `/`; `db:push`, `db:types`, `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` OK; `anon` lee la vista pública y no escribe |
+| 20/12/2026 | Reportes y exportación (sin migración) | Hecho | `/panel/reportes` (ADMIN/CONTADOR) con RF-48/49/50; endpoints `/api/reportes/cobranza|/finanzas|/apto` con guard y exportación `.xlsx`/`.pdf` (`write-excel-file` + jspdf); `npm audit` 0; tarjeta en `/panel`; `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` OK |
 | Pendiente | Respaldo restaurado | Pendiente | Antes del piloto |
 | Pendiente | Traspaso firmado | Pendiente | Al cierre |
 
@@ -358,7 +362,7 @@ Cargadas en Production, Preview y Development:
 - [x] Probar el flujo completo de auth en navegador y registrar evidencia.
 - [x] Probar el flujo completo en Vercel *(`ADMIN`, `apto11` → `/primer-ingreso` y `CONTADOR` temporal solo lectura; 17/12/2026)*.
 - [x] Implementar registro/aplicación de pagos de condominio con migración 19 y pruebas SQL en rollback *(20/12/2026)*.
-- [x] Implementar módulos de Gas (migración 20), Locales (migración 21), Ingresos, egresos y conciliación (migración 22), Cartelera (sin migración) y Averías (migración 23) con RPC/vistas/rutas y verificación completa *(20/12/2026)*.
+- [x] Implementar módulos de Gas (migración 20), Locales (migración 21), Ingresos, egresos y conciliación (migración 22), Cartelera (sin migración), Averías (migración 23) y Reportes y exportación (sin migración) con RPC/vistas/rutas y verificación completa *(20/12/2026)*.
 - [ ] Entregar credenciales por canal privado y moverlas a un gestor de contraseñas.
 - [ ] Crear la cuenta `CONTADOR` real cuando la Junta entregue los datos de la contadora.
 - [ ] Crear un segundo administrador y documentar la recuperación.

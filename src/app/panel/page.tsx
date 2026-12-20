@@ -5,6 +5,7 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import SecurityIcon from "@mui/icons-material/Security";
 import StorefrontIcon from "@mui/icons-material/Storefront";
 import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
+import AssessmentOutlinedIcon from "@mui/icons-material/AssessmentOutlined";
 import CampaignOutlinedIcon from "@mui/icons-material/CampaignOutlined";
 import BuildOutlinedIcon from "@mui/icons-material/BuildOutlined";
 import AppBar from "@mui/material/AppBar";
@@ -491,6 +492,53 @@ export default async function PanelPage() {
                       sx={{ alignSelf: "flex-start" }}
                     >
                       Abrir finanzas
+                    </Button>
+                  </Stack>
+                </CardContent>
+              </Card>
+            </Grid>
+          ) : null}
+
+          {perfil?.rol === "ADMIN" || perfil?.rol === "CONTADOR" ? (
+            <Grid size={{ xs: 12, md: 4 }}>
+              <Card sx={{ height: "100%" }}>
+                <CardContent sx={{ p: 3 }}>
+                  <Stack
+                    spacing={2}
+                    sx={{ height: "100%", justifyContent: "space-between" }}
+                  >
+                    <Box>
+                      <Stack
+                        direction="row"
+                        sx={{
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                        }}
+                      >
+                        <Typography variant="h6" component="h2">
+                          Reportes y exportación
+                        </Typography>
+                        <Chip
+                          size="small"
+                          label="Disponible"
+                          color="success"
+                          variant="outlined"
+                        />
+                      </Stack>
+                      <Typography color="text.secondary" sx={{ mt: 2 }}>
+                        Relación de cobranza, estado de cuenta por apartamento e
+                        ingresos/egresos en Excel y PDF.
+                      </Typography>
+                    </Box>
+                    <Button
+                      component={NextLink}
+                      href="/panel/reportes"
+                      variant="contained"
+                      size="small"
+                      startIcon={<AssessmentOutlinedIcon />}
+                      sx={{ alignSelf: "flex-start" }}
+                    >
+                      Abrir reportes
                     </Button>
                   </Stack>
                 </CardContent>
