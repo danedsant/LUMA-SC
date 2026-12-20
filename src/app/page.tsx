@@ -9,6 +9,7 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
+import Chip from "@mui/material/Chip";
 import Container from "@mui/material/Container";
 import Grid from "@mui/material/Grid";
 import Stack from "@mui/material/Stack";
@@ -17,6 +18,12 @@ import Typography from "@mui/material/Typography";
 
 import NextLink from "@/components/next-link";
 import type { AnuncioRow } from "@/lib/cartelera";
+import type { IncidenciaPublicaRow } from "@/lib/incidencias";
+import {
+  CATEGORIA_INCIDENCIA_LABELS,
+  ESTADO_INCIDENCIA_LABELS,
+  type EstadoIncidencia,
+} from "@/lib/incidencias";
 import { isSupabaseConfigured } from "@/lib/env";
 import { formatDateTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -56,25 +63,48 @@ const modules = [
   },
 ];
 
+function estadoIncidenciaColor(
+  estado: EstadoIncidencia | null,
+): "default" | "warning" | "info" | "success" {
+  if (estado === "pendiente") return "warning";
+  if (estado === "en_proceso") return "info";
+  if (estado === "resuelto") return "success";
+  return "default";
+}
+
 export default async function Home() {
   let anuncios: Pick<
     AnuncioRow,
     "id" | "titulo" | "cuerpo" | "fecha_publicacion"
   >[] = [];
+  let incidencias: Pick<
+    IncidenciaPublicaRow,
+    "id" | "categoria" | "ubicacion" | "descripcion" | "estado" | "updated_at"
+  >[] = [];
   if (isSupabaseConfigured) {
     try {
       const supabase = await createClient();
-      const { data, error } = await supabase
-        .from("anuncios")
-        .select("id, titulo, cuerpo, fecha_publicacion")
-        .eq("estado", "publicado")
-        .order("fecha_publicacion", { ascending: false, nullsFirst: false })
-        .limit(5);
-      if (!error && data) {
-        anuncios = data;
+      const [anunciosRes, incidenciasRes] = await Promise.all([
+        supabase
+          .from("anuncios")
+          .select("id, titulo, cuerpo, fecha_publicacion")
+          .eq("estado", "publicado")
+          .order("fecha_publicacion", { ascending: false, nullsFirst: false })
+          .limit(5),
+        supabase
+          .from("v_incidencias_publicas")
+          .select("id, categoria, ubicacion, descripcion, estado, updated_at")
+          .order("updated_at", { ascending: false })
+          .limit(5),
+      ]);
+      if (!anunciosRes.error && anunciosRes.data) {
+        anuncios = anunciosRes.data;
+      }
+      if (!incidenciasRes.error && incidenciasRes.data) {
+        incidencias = incidenciasRes.data;
       }
     } catch (error) {
-      console.error("No se pudieron cargar los anuncios públicos:", error);
+      console.error("No se pudo cargar el contenido público:", error);
     }
   }
 
@@ -216,6 +246,83 @@ export default async function Home() {
                     </Stack>
                     <Typography color="text.secondary" sx={{ whiteSpace: "pre-wrap" }}>
                       {anuncio.cuerpo}
+                    </Typography>
+                  </CardContent>
+                </Card>
+              ))}
+            </Stack>
+          </Container>
+        </Box>
+      ) : null}
+
+      {incidencias.length > 0 ? (
+        <Box
+          component="section"
+          id="averias"
+          sx={{ borderTop: 1, borderColor: "divider" }}
+        >
+          <Container maxWidth="lg" sx={{ py: 10 }}>
+            <Stack spacing={1} sx={{ mb: 5 }}>
+              <Typography variant="h3" component="h2">
+                Estado de las incidencias
+              </Typography>
+              <Typography color="text.secondary">
+                Consulta pública de las averías reportadas (sin datos del
+                reportante).
+              </Typography>
+            </Stack>
+            <Stack spacing={2}>
+              {incidencias.map((incidencia) => (
+                <Card key={incidencia.id}>
+                  <CardContent sx={{ p: 3 }}>
+                    <Stack
+                      direction={{ xs: "column", sm: "row" }}
+                      spacing={1}
+                      sx={{
+                        justifyContent: "space-between",
+                        alignItems: { xs: "flex-start", sm: "center" },
+                        mb: 1,
+                      }}
+                    >
+                      <Stack
+                        direction="row"
+                        spacing={1}
+                        sx={{ alignItems: "center", flexWrap: "wrap", gap: 1 }}
+                      >
+                        <Typography variant="h6" component="h3">
+                          {CATEGORIA_INCIDENCIA_LABELS[
+                            incidencia.categoria ?? ""
+                          ] ??
+                            incidencia.categoria ??
+                            "Avería"}
+                        </Typography>
+                        <Chip
+                          size="small"
+                          variant="outlined"
+                          color={estadoIncidenciaColor(incidencia.estado)}
+                          label={
+                            incidencia.estado
+                              ? (ESTADO_INCIDENCIA_LABELS[incidencia.estado] ??
+                                incidencia.estado)
+                              : "—"
+                          }
+                        />
+                      </Stack>
+                      <Typography variant="caption" color="text.secondary">
+                        {formatDateTime(incidencia.updated_at)}
+                      </Typography>
+                    </Stack>
+                    {incidencia.ubicacion ? (
+                      <Typography
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{ mb: 0.5 }}
+                      >
+                        Ubicación: {incidencia.ubicacion}
+                      </Typography>
+                    ) : null}
+                    <Typography color="text.secondary" sx={{ whiteSpace: "pre-wrap" }}>
+                      {incidencia.descripcion}
                     </Typography>
                   </CardContent>
                 </Card>

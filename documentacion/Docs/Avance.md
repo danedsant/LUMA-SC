@@ -15,7 +15,7 @@
 
 ## 1. Estado general
 
-**Fase actual: Fase 4 técnica cerrada y desplegada; operación pendiente · Fase 5 en curso: hardening SQL (migración 17), Cobranza solo lectura (migración 18), registro/aplicación de pagos (migración 19), Padrón y usuarios, Gas (migración 20), Locales (migración 21), Ingresos, egresos y conciliación (migración 22) y Cartelera aplicados el 20/12/2026; siguen averías y reportes** (Fases 0–3 cerradas).
+**Fase actual: Fase 4 técnica cerrada y desplegada; operación pendiente · Fase 5 en curso: hardening SQL (migración 17), Cobranza solo lectura (migración 18), registro/aplicación de pagos (migración 19), Padrón y usuarios, Gas (migración 20), Locales (migración 21), Ingresos, egresos y conciliación (migración 22), Cartelera y Averías (migración 23) aplicados el 20/12/2026; siguen reportes** (Fases 0–3 cerradas).
 
 **Cierre del 16/11/2026:** `node documentacion/scripts/validate-seed.mjs documentacion/data/base-2026` → **0 errores y 13 cuadres**. Se corrigieron los PB a `planta_baja`, se incorporó `activo` al modelo/validador (V-08) y V-01/V-02/V-03/V-07 quedaron como excepciones toleradas y documentadas. `personas.csv` sigue vacío por falta de datos (V-05). Detalle en [`Implementacion-2026-11-16.md`](Implementacion-2026-11-16.md).
 
@@ -44,6 +44,8 @@
 **Ingresos, egresos y conciliación (20/12/2026):** migración 22 aplicada en remoto (RPC `fn_registrar_egreso`, `fn_registrar_otro_ingreso`, `fn_registrar_movimiento_banco` y `fn_conciliar_movimiento`, idempotentes y solo `ADMIN`; vistas `v_finanzas_reporte` para RF-47 y `v_locales_saldo` para cerrar RF-40; `idempotency_key` en egresos/otros ingresos/movimientos y `saldo_banco` para RF-45). `/panel/egresos` (ADMIN/CONTADOR) con estado financiero, saldo de locales, gas proveedor vs recaudado (RF-34), egresos, otros ingresos y conciliación manual (RF-44); `/panel/egresos/nuevo`, `/panel/egresos/otros-ingresos/nuevo` y `/panel/egresos/movimientos/nuevo` (ADMIN); tarjeta en `/panel`. `anon` 401 en vistas y RPC. RF-46 y la conciliación por import CSV quedan diferidos. Verificado con `db:push`, `db:types`, `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict`.
 
 **Cartelera (20/12/2026):** sin migración (reutiliza `anuncios`, su RLS y el bucket `anuncios`). Server Actions `guardarAnuncio`, `publicarAnuncio` y `archivarAnuncio` (Zod + `requireAdmin`, adjunto opcional con verificación de firma); `/panel/cartelera` con gestión (`ADMIN`), solo lectura (`CONTADOR`) y vista del vecino (`VECINO`, RF-11, adjunto por URL firmada); tarjeta funcional en `/panel`; sección "Cartelera" en el landing `/` (`force-dynamic`, últimos 5 publicados, solo texto). `anon` lee solo publicados por RLS y no puede escribir. RF-12 (recibo mensual adjunto) y RF-13 (correo) quedan diferidos. Verificado con `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict`.
+
+**Averías (20/12/2026):** migración 23 aplicada en remoto (RPC `fn_cambiar_estado_incidencia`, `SECURITY INVOKER`/`search_path=''`/solo `ADMIN`, que actualiza estado/responsable e inserta el evento de bitácora en una transacción; y vista pública `v_incidencias_publicas` `security_barrier` sin datos del reportante para RF-17). `src/lib/incidencias.ts` y `actions.ts` (`reportarIncidencia` con foto opcional verificada en `fotos-averias/{auth_uid}/...` y `cambiarEstadoIncidencia`). `/panel/averias` con reporte del `VECINO`, gestión del `ADMIN` (estado libre, responsable e historial) y solo lectura del `CONTADOR`; tarjeta en `/panel` y sección de incidencias en el landing `/`. `anon` lee la vista pública y no obtiene filas de `incidencias` ni puede escribir. RF-18 (notificación) diferido. Verificado con `db:push`, `db:types`, `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict`.
 
 | Documento | Estado | Descripción |
 |---|---|---|
@@ -179,7 +181,7 @@ Una **aplicación web responsive** que reemplaza el manejo manual en Excel y los
 
 1. Replantear el cronograma con los asesores: la ventana 03/07–30/10/2026 ya venció.
 2. ✅ Scaffold técnico (Fase 4): Next.js 16 + TypeScript + Material UI v9 en la raíz.
-3. ✅ Proyecto Supabase vinculado, `npm run db:push` y `db:types` ejecutados; 22 migraciones con RLS, vistas con `security_invoker`, auditoría, hardening de Advisors, `v_mi_estado_cuenta`, registro/aplicación de pagos, gas, locales y egresos/conciliación (20/12/2026).
+3. ✅ Proyecto Supabase vinculado, `npm run db:push` y `db:types` ejecutados; 23 migraciones con RLS, vistas con `security_invoker`, auditoría, hardening de Advisors, `v_mi_estado_cuenta`, registro/aplicación de pagos, gas, locales, egresos/conciliación, cartelera y averías (20/12/2026).
 4. ✅ `npm run seed` idempotente y `npm run verify` OK (V-01/V-03 toleradas). Admin inicial y 101 cuentas vecinales creados.
 5. ✅ E2E de auth 4.1–4.9 completado con `apto11` (onboarding, recuperación, reset, rate limit y limpieza); Storage 32/32.
 6. ✅ Desplegar en Vercel siguiendo [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md); variables en Production/Preview/Development, `/api/health` 200 con `db: "ok"` y cron diario verificado (17/12/2026; Fase 4 técnica cerrada).
@@ -190,6 +192,7 @@ Una **aplicación web responsive** que reemplaza el manejo manual en Excel y los
 11. ✅ **Gas y Locales:** migraciones 20 y 21 aplicadas el 20/12/2026 con RPC, vistas, rutas `/panel/gas`, `/panel/gas/pagos/nuevo`, `/panel/locales` y `/panel/locales/pagos/nuevo`, tarjetas en `/panel` y verificación completa.
 12. ✅ **Ingresos, egresos y conciliación:** migración 22 aplicada el 20/12/2026 con RPC de egresos/otros ingresos/movimientos/conciliación manual, vistas `v_finanzas_reporte` y `v_locales_saldo`, ruta `/panel/egresos` y subrutas, tarjeta en `/panel` y verificación completa; RF-34, RF-38 y saldo de RF-40 resueltos; RF-46 e import CSV diferidos.
 13. ✅ **Cartelera:** `/panel/cartelera` (ADMIN/CONTADOR/VECINO), Server Actions de crear/editar/publicar/archivar con adjunto opcional, tarjeta en `/panel` y sección de anuncios publicados en el landing `/`; RF-12 y RF-13 diferidos.
-14. Cargar `personas.csv`, los 3 aptos de gas y el apto 67 cuando la Junta entregue esos datos (V-02, V-03, V-05).
-15. Implementar por dependencias: averías → reportes (resto de Fase 5).
-16. Ejecutar el mes de operación en paralelo con Excel y el traspaso de cuentas (D-18, D-20); cerrar antes del piloto la operación pendiente (respaldo restaurado, segundo admin, credenciales en gestor) y crear la cuenta `CONTADOR` real cuando la Junta entregue los datos.
+14. ✅ **Averías:** migración 23 aplicada el 20/12/2026 con RPC de cambio de estado + bitácora y vista pública `v_incidencias_publicas` (RF-17), `/panel/averias` (reporte del vecino con foto, gestión del admin, lectura del contador), tarjeta en `/panel` y sección en el landing `/`; RF-18 diferido.
+15. Cargar `personas.csv`, los 3 aptos de gas y el apto 67 cuando la Junta entregue esos datos (V-02, V-03, V-05).
+16. Implementar por dependencias: reportes (resto de Fase 5).
+17. Ejecutar el mes de operación en paralelo con Excel y el traspaso de cuentas (D-18, D-20); cerrar antes del piloto la operación pendiente (respaldo restaurado, segundo admin, credenciales en gestor) y crear la cuenta `CONTADOR` real cuando la Junta entregue los datos.

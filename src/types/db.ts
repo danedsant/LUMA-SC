@@ -643,6 +643,13 @@ export type Database = {
             referencedRelation: "incidencias"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "incidencia_eventos_incidencia_id_fkey"
+            columns: ["incidencia_id"]
+            isOneToOne: false
+            referencedRelation: "v_incidencias_publicas"
+            referencedColumns: ["id"]
+          },
         ]
       }
       incidencias: {
@@ -1971,6 +1978,37 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      v_incidencias_publicas: {
+        Row: {
+          categoria: string | null
+          created_at: string | null
+          descripcion: string | null
+          estado: Database["public"]["Enums"]["estado_incidencia"] | null
+          id: string | null
+          ubicacion: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          categoria?: string | null
+          created_at?: string | null
+          descripcion?: string | null
+          estado?: Database["public"]["Enums"]["estado_incidencia"] | null
+          id?: string | null
+          ubicacion?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          categoria?: string | null
+          created_at?: string | null
+          descripcion?: string | null
+          estado?: Database["public"]["Enums"]["estado_incidencia"] | null
+          id?: string | null
+          ubicacion?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       v_locales_mensual: {
         Row: {
           anio: number | null
@@ -2151,6 +2189,15 @@ export type Database = {
       current_rol: {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["rol"]
+      }
+      fn_cambiar_estado_incidencia: {
+        Args: {
+          p_asignado_a: string
+          p_incidencia_id: string
+          p_nuevo_estado: Database["public"]["Enums"]["estado_incidencia"]
+          p_observacion: string
+        }
+        Returns: Json
       }
       fn_conciliar_movimiento: {
         Args: { p_movimiento_id: string; p_pago_id: string }

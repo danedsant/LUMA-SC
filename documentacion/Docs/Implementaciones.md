@@ -5,8 +5,8 @@
 | Campo | Valor |
 |---|---|
 | Última actualización | 20/12/2026 |
-| Fase actual | Fase 4 técnica cerrada y desplegada; operación pendiente · Fase 5 en curso: hardening SQL (migración 17), Cobranza solo lectura (migración 18), registro/aplicación de pagos (migración 19), Padrón y usuarios, Gas (migración 20), Locales (migración 21), Ingresos, egresos y conciliación (migración 22) y Cartelera (sin migración) aplicados el 20/12/2026; siguen averías y reportes |
-| Estado | App en producción en `https://luma-sc.vercel.app` (commit `24b3c2d`; commit del módulo de locales en `main` con deploy automático); auth por apartamento y 101 cuentas vecinales operativas; `v_estado_cuenta`, `v_mi_estado_cuenta`, Storage RLS, E2E de auth, `/api/health` y cron verificados; Supabase remoto con 22 migraciones; registro/aplicación atómica de pagos de condominio, padrón (`/panel/padron`), gas (`/panel/gas`), locales (`/panel/locales`), ingresos/egresos/conciliación (`/panel/egresos`) y cartelera (`/panel/cartelera` y landing) implementados; Advisors: Security 0 `ERROR` / 5 `WARN` / 2 `INFO` y Performance 0 `ERROR` / 27 `WARN` / 39 `INFO` (sin cambios tras la migración 20; no reconsultados tras la 21/22) |
+| Fase actual | Fase 4 técnica cerrada y desplegada; operación pendiente · Fase 5 en curso: hardening SQL (migración 17), Cobranza solo lectura (migración 18), registro/aplicación de pagos (migración 19), Padrón y usuarios, Gas (migración 20), Locales (migración 21), Ingresos, egresos y conciliación (migración 22), Cartelera (sin migración) y Averías (migración 23) aplicados el 20/12/2026; siguen reportes |
+| Estado | App en producción en `https://luma-sc.vercel.app` (commit `24b3c2d`; commit del módulo de locales en `main` con deploy automático); auth por apartamento y 101 cuentas vecinales operativas; `v_estado_cuenta`, `v_mi_estado_cuenta`, Storage RLS, E2E de auth, `/api/health` y cron verificados; Supabase remoto con 23 migraciones; registro/aplicación atómica de pagos de condominio, padrón (`/panel/padron`), gas (`/panel/gas`), locales (`/panel/locales`), ingresos/egresos/conciliación (`/panel/egresos`), cartelera (`/panel/cartelera` y landing) y averías (`/panel/averias` y landing) implementados; Advisors: Security 0 `ERROR` / 5 `WARN` / 2 `INFO` y Performance 0 `ERROR` / 27 `WARN` / 39 `INFO` (sin cambios tras la migración 20; no reconsultados tras la 21/22/23) |
 | Referencias | [`LUMA.md`](LUMA.md) §3–§13 · [`Pendientes.md`](Pendientes.md) · [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md) |
 | Regla | No versionar claves, contraseñas ni datos personales |
 
@@ -15,7 +15,7 @@
 ## 1. Resumen ejecutivo
 
 - La aplicación usa **Next.js 16.4.6**, React 19.3 y Material UI v9.
-- Supabase remoto `sofxlgfmgosnbggcfbdw` tiene **22 migraciones** aplicadas, RLS, vistas con `security_invoker`, triggers y tres buckets privados.
+- Supabase remoto `sofxlgfmgosnbggcfbdw` tiene **23 migraciones** aplicadas, RLS, vistas con `security_invoker`, triggers y tres buckets privados.
 - La base 2026 está importada de forma idempotente: **101 aptos, 100 recibos, 55 cuotas de gas, 5 locales y 19 egresos**.
 - El acceso es por **usuario de apartamento** (`apto11`, `aptopb2`, etc.) o `admin`; no por cédula.
 - Supabase Auth usa un **alias Gmail oculto** definido por `AUTH_EMAIL_TEMPLATE`; no se envían correos.
@@ -23,8 +23,9 @@
 - El primer ingreso exige cambiar la clave y configurar **2 de 12 preguntas de seguridad**.
 - La recuperación automática requiere las 2 respuestas correctas; el administrador puede emitir una clave temporal desde `/panel/claves`.
 - Fase 4 técnica cerrada el 17/12/2026: app desplegada y verificada en producción. Pendientes operativos: respaldo restaurado, segundo admin, credenciales en gestor y cuenta `CONTADOR` real.
-- Fase 5 en curso: **hardening SQL (migración 17)**, **Cobranza solo lectura (migración 18)**, **registro/aplicación de pagos de condominio (migración 19)**, **módulo de gas (migración 20)**, **módulo de locales (migración 21)**, **ingresos, egresos y conciliación (migración 22)** y **cartelera (sin migración)** aplicados el 20/12/2026; siguen averías y reportes.
+- Fase 5 en curso: **hardening SQL (migración 17)**, **Cobranza solo lectura (migración 18)**, **registro/aplicación de pagos de condominio (migración 19)**, **módulo de gas (migración 20)**, **módulo de locales (migración 21)**, **ingresos, egresos y conciliación (migración 22)**, **cartelera (sin migración)** y **averías (migración 23)** aplicados el 20/12/2026; siguen reportes.
 - La **cartelera** (RF-10, RF-11) reutiliza `anuncios`, su RLS y el bucket `anuncios`: Server Actions `guardarAnuncio`, `publicarAnuncio` y `archivarAnuncio`; `/panel/cartelera` para `ADMIN`/`CONTADOR` y vista de lectura del `VECINO` (con adjunto); y sección de anuncios publicados en el landing `/` (`force-dynamic`, solo texto). RF-12 (recibo mensual como adjunto) y RF-13 (notificación por correo) quedan diferidos.
+- El **módulo de averías** (RF-14, RF-15, RF-16, RF-17) usa las tablas `incidencias` e `incidencia_eventos` (con su RLS y el bucket `fotos-averias`), la RPC `fn_cambiar_estado_incidencia` (estado + responsable + bitácora atómica), la vista pública `v_incidencias_publicas` (sin datos del reportante) y las rutas `/panel/averias` y la sección pública del landing `/`; RF-18 (notificación por correo) queda diferido.
 - El **módulo de locales** (RF-36, RF-37, RF-39 y lado de ingresos de RF-40) usa `locales.cuota_usd`, las RPC `fn_generar_cuotas_locales` y `fn_registrar_pago_local`, la vista `v_locales_reporte` y las rutas `/panel/locales` y `/panel/locales/pagos/nuevo`; RF-38 y el saldo de RF-40 se completaron en la migración 22.
 - El **módulo de gas** (RF-31, RF-32, RF-33, RF-35) usa `aptos.servicio_gas`, las RPC `fn_configurar_periodo_gas`, `fn_generar_cuotas_gas` y `fn_registrar_pago_gas`, la vista `v_gas_reporte` y las rutas `/panel/gas` y `/panel/gas/pagos/nuevo`; RF-34 (pago al proveedor) se resuelve en la migración 22 vía egresos de la cuenta de gas.
 - El **módulo de ingresos, egresos y conciliación** (RF-41, RF-42, RF-43, RF-47, y RF-34/38/40/44/45) usa las RPC `fn_registrar_egreso`, `fn_registrar_otro_ingreso`, `fn_registrar_movimiento_banco` y `fn_conciliar_movimiento`, las vistas `v_finanzas_reporte` y `v_locales_saldo` y las rutas `/panel/egresos`, `/panel/egresos/nuevo`, `/panel/egresos/otros-ingresos/nuevo` y `/panel/egresos/movimientos/nuevo`; RF-46 y la conciliación por import CSV quedan diferidos.
@@ -60,6 +61,7 @@
 | 20/12/2026 | Módulo de locales: migración 21 (RPC `fn_generar_cuotas_locales`, `fn_registrar_pago_local`, vista `v_locales_reporte`), `src/lib/locales.ts`, `/panel/locales` (`ADMIN`/`CONTADOR`), `/panel/locales/pagos/nuevo` (`ADMIN`), tarjeta en `/panel` y validación de contrato (1 año) en Padrón; `typecheck`, `lint`, `build`, `verify` (`Locales Bs` 119790.84) y `check:supabase --strict` correctos |
 | 20/12/2026 | Ingresos, egresos y conciliación: migración 22 (RPC de egresos, otros ingresos, movimientos y conciliación manual; vistas `v_finanzas_reporte` y `v_locales_saldo`; `idempotency_key` y `saldo_banco`), `src/lib/egresos.ts`, `/panel/egresos` (`ADMIN`/`CONTADOR`), `/panel/egresos/nuevo`, `/panel/egresos/otros-ingresos/nuevo`, `/panel/egresos/movimientos/nuevo` (`ADMIN`) y tarjeta en `/panel`; `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` correctos |
 | 20/12/2026 | Cartelera: sin migración (usa `anuncios`, RLS y bucket existentes); `src/lib/cartelera.ts`, `actions.ts` (crear/editar/publicar/archivar + adjunto), `/panel/cartelera` (`ADMIN`/`CONTADOR`/`VECINO`), tarjeta en `/panel` y sección de anuncios publicados en el landing `/`; `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` correctos |
+| 20/12/2026 | Averías: migración 23 (RPC `fn_cambiar_estado_incidencia` y vista pública `v_incidencias_publicas`), `src/lib/incidencias.ts`, `actions.ts` (reportar con foto + cambiar estado), `/panel/averias` (`ADMIN`/`CONTADOR`/`VECINO`), tarjeta en `/panel` y sección de incidencias en el landing `/`; `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` correctos |
 
 ---
 
@@ -131,8 +133,9 @@ supabase/
 | `20261221000100_gas.sql` | `aptos.servicio_gas` + backfill; RPC `fn_configurar_periodo_gas`, `fn_generar_cuotas_gas`, `fn_registrar_pago_gas`; vista `v_gas_reporte` y grants |
 | `20261221000200_locales.sql` | RPC `fn_generar_cuotas_locales`, `fn_registrar_pago_local`; vista `v_locales_reporte` y grants |
 | `20261221000300_egresos.sql` | RPC `fn_registrar_egreso`, `fn_registrar_otro_ingreso`, `fn_registrar_movimiento_banco`, `fn_conciliar_movimiento`; vistas `v_finanzas_reporte` y `v_locales_saldo`; `idempotency_key` y `saldo_banco` y grants |
+| `20261221000400_averias.sql` | RPC `fn_cambiar_estado_incidencia` (estado + responsable + bitácora); vista pública `v_incidencias_publicas` (`security_barrier`) y grants |
 
-Total: **22 migraciones** (8 base + 7 correctivas + 1 fix de trigger + 1 hardening de Advisors + 1 vista de estado de cuenta del vecino + 1 registro/aplicación de pagos + 1 módulo de gas + 1 módulo de locales + 1 módulo de egresos/conciliación).
+Total: **23 migraciones** (8 base + 7 correctivas + 1 fix de trigger + 1 hardening de Advisors + 1 vista de estado de cuenta del vecino + 1 registro/aplicación de pagos + 1 módulo de gas + 1 módulo de locales + 1 módulo de egresos/conciliación + 1 módulo de averías).
 
 ### 4.2 Cambios de autenticación
 
@@ -203,6 +206,14 @@ La migración `20261119000400_auth_apto_seguridad.sql` agrega o modifica:
 - **Server Actions** (`src/app/panel/cartelera/actions.ts`, Zod + `requireAdmin`): `guardarAnuncio` (crear/editar con `publicado_por` y `fecha_publicacion`, adjunto opcional PDF/JPG/PNG/WebP hasta 5 MB con verificación de firma y reemplazo/limpieza), `publicarAnuncio` y `archivarAnuncio`.
 - **UI**: `/panel/cartelera` con gestión para `ADMIN`, solo lectura para `CONTADOR` y vista del vecino (`VECINO`, RF-11) con descarga de adjunto por URL firmada; tarjeta funcional "Cartelera" en `/panel`; sección "Cartelera" en el landing `/` (`force-dynamic`) con los últimos 5 publicados (solo texto; `anon` lee publicados por RLS y no puede escribir).
 - **Diferido:** RF-12 (publicación del recibo mensual como adjunto) depende del PDF de RF-48; RF-13 (notificación por correo) es prioridad "Futuro".
+
+### 4.9 Módulo de averías (migración 23)
+
+- **RF-14:** `reportarIncidencia` (Server Action, VECINO): categoría (ascensor/iluminación/filtración/otro), ubicación opcional, descripción, `es_anonimo` y foto opcional (JPG/PNG/WebP hasta 5 MB con verificación de firma) en `fotos-averias/{auth_uid}/{uuid}-{hash}.ext`. Inserta en `incidencias` con `reportante_id = auth.uid()` y `apto_id` del perfil; RLS `incidencias_vecino_insert` lo permite.
+- **RF-15/RF-16:** `fn_cambiar_estado_incidencia(p_incidencia_id, p_nuevo_estado, p_observacion, p_asignado_a)` (`SECURITY INVOKER`, `search_path=''`, `is_admin`): actualiza `estado` y `asignado_a` e inserta el evento en `incidencia_eventos` (con `autor_id = auth.uid()`) en una sola transacción. Estado libre entre los 4 valores del enum; la UI propone el siguiente (Pendiente → En proceso → Resuelto → Cerrado). La bitácora se muestra en `/panel/averias`.
+- **RF-17:** vista pública `v_incidencias_publicas` (`security_barrier`, `security definer` como excepción documentada a las vistas `security_invoker`): expone solo `id`, `categoria`, `ubicacion`, `descripcion`, `estado`, `created_at`, `updated_at` (sin `apto_id`, `reportante_id`, `es_anonimo`, `asignado_a` ni `foto_path`); `select` a `anon` y `authenticated`. Sección "Estado de las incidencias" en el landing `/` con los últimos 5.
+- **UI:** `/panel/averias` para `VECINO` (sus incidencias + reportar), `ADMIN` (tablero, resumen por estado, cambio de estado/responsable e historial) y `CONTADOR` (solo lectura); tarjeta "Averías" en `/panel`. `VECINO` solo ve las propias por RLS; `anon` no obtiene filas de `incidencias` y no puede insertar ni ejecutar la RPC.
+- **Diferido:** RF-18 (notificación al reportante al cambiar el estado) por no haber envío de correos.
 
 ---
 
@@ -312,6 +323,7 @@ No hay políticas para `anon`; el acceso público queda denegado.
 | `/panel/egresos/otros-ingresos/nuevo` | `page.tsx`, `otro-ingreso-form.tsx`, `actions.ts` | Registro de otros ingresos (solo `ADMIN`) |
 | `/panel/egresos/movimientos/nuevo` | `page.tsx`, `movimiento-form.tsx`, `actions.ts` | Registro de movimientos bancarios y vínculo con pagos (solo `ADMIN`) |
 | `/panel/cartelera` | `page.tsx`, `cartelera-admin.tsx`, `cartelera-vecino.tsx`, `anuncio-form.tsx`, `actions.ts` | Cartelera: gestión (`ADMIN`), solo lectura (`CONTADOR`) y vista del vecino (`VECINO`); adjunto opcional |
+| `/panel/averias` | `page.tsx`, `averias-admin.tsx`, `averias-vecino.tsx`, `incidencia-form.tsx`, `cambiar-estado-form.tsx`, `actions.ts` | Averías: reporte (`VECINO` con foto), gestión (`ADMIN`: estado, responsable, bitácora) y lectura (`CONTADOR`) |
 
 ### 7.3 Scripts
 
@@ -368,11 +380,11 @@ npm run build
 | Comprobación | Resultado |
 |---|---|
 | `npm run typecheck` | Sin errores |
-| `npm run build` | Correcto; incluye `/` dinámico, login, panel, `/panel/cobranza`, `/panel/cobranza/pagos/nuevo`, `/panel/gas`, `/panel/gas/pagos/nuevo`, `/panel/locales`, `/panel/locales/pagos/nuevo`, `/panel/egresos`, `/panel/egresos/nuevo`, `/panel/egresos/otros-ingresos/nuevo`, `/panel/egresos/movimientos/nuevo`, `/panel/cartelera` y `/api/health` |
+| `npm run build` | Correcto; incluye `/` dinámico, login, panel, `/panel/cobranza`, `/panel/cobranza/pagos/nuevo`, `/panel/gas`, `/panel/gas/pagos/nuevo`, `/panel/locales`, `/panel/locales/pagos/nuevo`, `/panel/egresos`, `/panel/egresos/nuevo`, `/panel/egresos/otros-ingresos/nuevo`, `/panel/egresos/movimientos/nuevo`, `/panel/cartelera`, `/panel/averias` y `/api/health` |
 | `npm run lint` | 0 errores; 2 warnings preexistentes en `documentacion/scripts/validate-seed.mjs` |
 | `npm run verify` | 0 fallos; V-01 y V-03 toleradas |
 | `npm run check:supabase -- --strict` | 0 errores y 0 advertencias |
-| Migraciones remotas | 22 aplicadas; incluye hardening de Advisors (17), vista `v_mi_estado_cuenta` (18), registro/aplicación de pagos de condominio (19), módulo de gas (20), módulo de locales (21) y módulo de egresos/conciliación (22) del 20/12/2026 |
+| Migraciones remotas | 23 aplicadas; incluye hardening de Advisors (17), vista `v_mi_estado_cuenta` (18), registro/aplicación de pagos de condominio (19), módulo de gas (20), módulo de locales (21), módulo de egresos/conciliación (22) y módulo de averías (23) del 20/12/2026 |
 | Conteos | 102 perfiles, 101 vecinos, 102 usuarios Auth |
 | Alias | 0 incorrectos; 0 usuarios `@luma.local` |
 | Gate RLS | `current_rol()` null antes del onboarding; `VECINO` después |
@@ -390,6 +402,7 @@ npm run build
 | Módulo de locales | Migración 21 aplicada; RPC `fn_generar_cuotas_locales` y `fn_registrar_pago_local` (`SECURITY INVOKER`, `search_path=''`, solo `ADMIN`, `EXECUTE` solo `authenticated`) y vista `v_locales_reporte` (`security_invoker`, con `cuota_local_id`, `fecha_limite_pago` y desglose banco/efectivo); `/panel/locales` (`ADMIN`/`CONTADOR`) y `/panel/locales/pagos/nuevo` (`ADMIN`) compiladas y protegidas por rol; tarjeta en `/panel` y validación de contrato (1 año) en Padrón; `db:push`, `db:types`, `typecheck`, `lint`, `build`, `verify` (`Locales Bs` 119790.84) y `check:supabase --strict` OK; `anon` 401 en la vista y las RPC; `locales`/`cuotas_locales` con RLS solo `ADMIN`/`CONTADOR` |
 | Ingresos, egresos y conciliación | Migración 22 aplicada; RPC `fn_registrar_egreso`, `fn_registrar_otro_ingreso`, `fn_registrar_movimiento_banco` y `fn_conciliar_movimiento` (`SECURITY INVOKER`, `search_path=''`, solo `ADMIN`, `EXECUTE` solo `authenticated`) con `idempotency_key` y `saldo_banco`; vistas `v_finanzas_reporte` y `v_locales_saldo` (`security_invoker`); `/panel/egresos` (`ADMIN`/`CONTADOR`), `/panel/egresos/nuevo`, `/panel/egresos/otros-ingresos/nuevo` y `/panel/egresos/movimientos/nuevo` (`ADMIN`) compiladas y protegidas por rol; `db:push`, `db:types`, `typecheck`, `lint`, `build`, `verify` (0 fallos; `Locales Bs` 119790.84; egresos intactos) y `check:supabase --strict` OK; `anon` 401 en las vistas y RPC; `v_finanzas_reporte` 2026-07 (egresos totales Bs 995.391,42; ingresos gas 219.122,82; locales 119.790,84) y `v_locales_saldo` (ingresos 119.790,84, egresos 67.108,00, saldo final 52.682,84) verificados |
 | Cartelera | Sin migración; Server Actions `guardarAnuncio`/`publicarAnuncio`/`archivarAnuncio` (Zod + `requireAdmin`, adjunto con verificación de firma); `/panel/cartelera` (`ADMIN`/`CONTADOR`/`VECINO`) y landing `/` dinámico con últimos 5 publicados; `anon` lee solo publicados (RLS) y no puede escribir (401 en insert); `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` OK |
+| Averías | Migración 23 aplicada; RPC `fn_cambiar_estado_incidencia` (`SECURITY INVOKER`, `search_path=''`, solo `ADMIN`, `EXECUTE` solo `authenticated`) y vista pública `v_incidencias_publicas` (`security_barrier`, sin datos del reportante); `src/lib/incidencias.ts`, `actions.ts` (reportar con foto + cambiar estado), `/panel/averias` (`ADMIN`/`CONTADOR`/`VECINO`), tarjeta en `/panel` y sección en landing `/`; `db:push`, `db:types`, `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` OK; `anon` lee la vista pública, no obtiene filas de `incidencias` y no inserta (401) ni ejecuta la RPC (401) |
 | Storage RLS | `check:storage` 32/32 con `anon`, `VECINO`, `CONTADOR` y `ADMIN`; borrado de vecino denegado |
 | Limpieza E2E | `apto11` en primer ingreso con clave temporal y CSV actualizado; 1 solicitud, 6 intentos y 4 logs borrados; `aptocontador` y `.env.e2e` eliminados |
 | Vercel | Proyecto `luma-sc`; `https://luma-sc.vercel.app`; commit `24b3c2d`; build Ready; variables en Production, Preview y Development |
@@ -402,7 +415,7 @@ npm run build
 | Advisor de seguridad | 20/12/2026 tras migración 19: 0 `ERROR`, 5 `WARN`, 2 `INFO` (sin cambios frente a 17/18; 4 helpers RLS para `authenticated` y Leaked Password Protection; detalle en [`Pendientes.md`](Pendientes.md) §4.1) |
 | Performance Advisor | 20/12/2026 tras migración 19: 0 `ERROR`, 27 `WARN`, 39 `INFO` (sin cambios; no bloquea el piloto; optimizaciones diferidas a Fase 5 con datos reales, ver [`Pendientes.md`](Pendientes.md) §4.1) |
 | Fase 4 | Técnica cerrada el 17/12/2026 (implementación, despliegue y verificación) |
-| Fase 5 | Hardening SQL (migración 17), Cobranza solo lectura (migración 18), registro/aplicación de pagos de condominio (migración 19), Padrón y usuarios, módulo de Gas (migración 20), módulo de Locales (migración 21), módulo de Ingresos, egresos y conciliación (migración 22) y Cartelera (sin migración) aplicados el 20/12/2026; siguen averías y reportes |
+| Fase 5 | Hardening SQL (migración 17), Cobranza solo lectura (migración 18), registro/aplicación de pagos de condominio (migración 19), Padrón y usuarios, módulo de Gas (migración 20), módulo de Locales (migración 21), módulo de Ingresos, egresos y conciliación (migración 22), Cartelera (sin migración) y módulo de Averías (migración 23) aplicados el 20/12/2026; siguen reportes |
 
 Nota: `check:storage` no se reejecutó el 20/12/2026 porque `E2E_VECINO_PASSWORD` ya no está disponible; Storage no fue modificado y la matriz 32/32 del 14/12/2026 sigue vigente.
 
@@ -482,6 +495,13 @@ La **cartelera (sin migración)** quedó implementada el 20/12/2026:
 2. ✅ `/panel/cartelera` para `ADMIN`/`CONTADOR` (gestión/solo lectura) y `VECINO` (RF-11, con adjunto por URL firmada), tarjeta en `/panel` y sección "Cartelera" en el landing `/` (`force-dynamic`, solo texto).
 3. ✅ `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` verificados; `anon` lee solo publicados (RLS) y no puede insertar. RF-12 y RF-13 quedan diferidos.
 
-Siguen los módulos de Fase 5: averías y reportes, según la decisión del 19/11/2026 y del 17/12/2026. Queda además definir la regla de extemporaneidad cuando `fecha_limite` es nula y P-07 (reportes de egresos).
+El **módulo de averías (migración 23)** quedó implementado y aplicado en remoto el 20/12/2026:
+
+1. ✅ RPC `fn_cambiar_estado_incidencia` (`SECURITY INVOKER`, `search_path=''`, solo `ADMIN`) con actualización de estado/responsable y bitácora atómica; vista pública `v_incidencias_publicas` (`security_barrier`, sin datos del reportante).
+2. ✅ `src/lib/incidencias.ts`, `actions.ts` (`reportarIncidencia` con foto opcional verificada + `cambiarEstadoIncidencia`).
+3. ✅ `/panel/averias` (`VECINO` reporta/sigue, `ADMIN` gestiona con estado libre y responsable, `CONTADOR` solo lectura), tarjeta en `/panel` y sección de incidencias en el landing `/`.
+4. ✅ `db:push`, `db:types`, `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` verificados; `anon` lee la vista pública y no escribe. RF-18 queda diferido.
+
+Siguen los módulos de Fase 5: reportes y exportación, según la decisión del 19/11/2026 y del 17/12/2026. Queda además definir la regla de extemporaneidad cuando `fecha_limite` es nula y P-07 (reportes de egresos).
 
 En paralelo queda el cierre operativo (respaldo restaurado, segundo administrador, credenciales en gestor) y la cuenta `CONTADOR` real pendiente de los datos de la contadora.
