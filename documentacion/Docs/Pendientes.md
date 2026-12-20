@@ -76,7 +76,7 @@ Verificación rápida: `npm run check:supabase` (usa `--strict` cuando las tabla
 | 1 | Cobranza de condominio | RF-19–RF-30 | Implementado (migraciones 18 y 19): periodos, recibos, pagos, aplicaciones atómicas, estado de cuenta global/propio y registro desde panel `ADMIN`; pendiente regla de extemporaneidad con `fecha_limite` nula y reportes/exportación |
 | 2 | Padrón y usuarios | RF-06–RF-09 | Implementado (20/12/2026): `/panel/padron` para `ADMIN` con CRUD de apartamentos, personas, vínculos y locales, y activación/desactivación de cuentas; creación de cuentas vecinales vía `provision:aptos` |
 | 3 | Gas | RF-31–RF-35 | Implementado (migración 20, 20/12/2026): `aptos.servicio_gas` (55 de 58; 3 pendientes de V-03), configuración del periodo (fija USD / prorrateado / manual), generación idempotente de cuotas, pago por cuota única (banco/efectivo), `/panel/gas`, `/panel/gas/pagos/nuevo` y reporte `v_gas_reporte`. RF-34 (pago al proveedor) diferido a egresos/conciliación |
-| 4 | Locales | RF-36–RF-40 | Cuenta por local, cuotas y pagos |
+| 4 | Locales | RF-36–RF-40 | Cuenta por local, cuotas y pagos. Plan detallado en [`Siguiente-Paso-Locales.md`](Siguiente-Paso-Locales.md): RF-36/37/39 y lado de ingresos de RF-40; RF-38 y egresos de RF-40 diferidos a egresos/conciliación |
 | 5 | Ingresos, egresos y conciliación | RF-41–RF-47 | Movimientos, egresos, otros ingresos y conciliación bancaria |
 | 6 | Cartelera | RF-10–RF-13 | Anuncios con vigencia, adjuntos y publicación |
 | 7 | Averías | RF-14–RF-18 | Reporte, estados, eventos y fotos |
