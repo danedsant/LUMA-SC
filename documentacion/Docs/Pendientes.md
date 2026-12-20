@@ -4,7 +4,7 @@
 |---|---|
 | Fecha | 20/12/2026 |
 | Fase | Fase 4 técnica cerrada y desplegada; operación pendiente · Fase 5 MVP completa: hardening SQL (17), Cobranza solo lectura (18), registro/aplicación de pagos de condominio (19), Padrón y usuarios, Gas (20), Locales (21), Ingresos, egresos y conciliación (22), Cartelera (sin migración), Averías (23), Reportes y exportación (sin migración) y Mensajes y notas (24) aplicados el 20/12/2026 |
-| Referencia | [`Implementaciones.md`](Implementaciones.md) · [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md) · [`LUMA.md`](LUMA.md) §13 |
+| Referencia | [`Implementaciones.md`](Implementaciones.md) · [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md) · [`Siguiente-Paso-Post-Fase-5.md`](Siguiente-Paso-Post-Fase-5.md) · [`LUMA.md`](LUMA.md) §13 |
 | Regla | Nada de datos personales ni claves en el repo |
 
 ## 0. Estado verificado (actualizado 20/12/2026)
@@ -97,7 +97,7 @@ Decisión del 17/12/2026: la **primera tarea de Fase 5** es el **hardening SQL**
 (migración 17) de los warnings de Advisors. Ejecutado el 20/12/2026; el primer
 módulo funcional sigue siendo **Cobranza**.
 
-Estado del 20/12/2026: **Cobranza de condominio** (migraciones 18 y 19), **Padrón y usuarios** (`/panel/padron`), **Gas** (migración 20, `/panel/gas`), **Locales** (migración 21, `/panel/locales`), **Ingresos, egresos y conciliación** (migración 22, `/panel/egresos`), **Cartelera** (`/panel/cartelera` y landing `/`), **Averías** (migración 23, `/panel/averias` y landing `/`), **Reportes y exportación** (`/panel/reportes` y `/api/reportes/*`) y **Mensajes y notas** (migración 24, `/panel/notas`, observación general del periodo en `/panel/cobranza` y exportación) implementados. **Fase 5 MVP completa**; siguiente foco: cierre operativo y datos faltantes.
+Estado del 20/12/2026: **Cobranza de condominio** (migraciones 18 y 19), **Padrón y usuarios** (`/panel/padron`), **Gas** (migración 20, `/panel/gas`), **Locales** (migración 21, `/panel/locales`), **Ingresos, egresos y conciliación** (migración 22, `/panel/egresos`), **Cartelera** (`/panel/cartelera` y landing `/`), **Averías** (migración 23, `/panel/averias` y landing `/`), **Reportes y exportación** (`/panel/reportes` y `/api/reportes/*`) y **Mensajes y notas** (migración 24, `/panel/notas`, observación general del periodo en `/panel/cobranza` y exportación) implementados. **Fase 5 MVP completa**; siguiente foco: cierre operativo, datos faltantes, deuda técnica y RF diferidos. Plan en [`Siguiente-Paso-Post-Fase-5.md`](Siguiente-Paso-Post-Fase-5.md).
 
 Cada módulo debe incluir: Server Actions/route handlers, validación Zod, RLS
 probada, estados de carga/error y al menos un caso de prueba manual documentado.
