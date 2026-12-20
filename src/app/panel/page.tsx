@@ -73,6 +73,12 @@ export default async function PanelPage() {
   }
 
   const rolLabel = perfil?.rol ? (ROLE_LABELS[perfil.rol] ?? perfil.rol) : "Sin perfil";
+  const esVecino = perfil?.rol === "VECINO";
+  const cobranzaTitle = esVecino ? "Mi estado de cuenta" : "Cobranza";
+  const cobranzaDescription = esVecino
+    ? "Consulta tus recibos, pagos aplicados y saldo pendiente."
+    : "Revisa la relación del periodo, pagos, saldos y deuda acumulada.";
+  const cobranzaAction = esVecino ? "Ver mi estado de cuenta" : "Abrir cobranza";
 
   return (
     <Box sx={{ minHeight: "100dvh", bgcolor: "background.default" }}>
@@ -184,15 +190,42 @@ export default async function PanelPage() {
           <Grid size={{ xs: 12, md: 4 }}>
             <Card sx={{ height: "100%" }}>
               <CardContent sx={{ p: 3 }}>
-                <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}>
-                  <Typography variant="h6" component="h2">
-                    Estado de cuenta
-                  </Typography>
-                  <Chip size="small" label="Fase 5" />
+                <Stack
+                  spacing={2}
+                  sx={{ height: "100%", justifyContent: "space-between" }}
+                >
+                  <Box>
+                    <Stack
+                      direction="row"
+                      sx={{
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                      }}
+                    >
+                      <Typography variant="h6" component="h2">
+                        {cobranzaTitle}
+                      </Typography>
+                      <Chip
+                        size="small"
+                        label="Disponible"
+                        color="success"
+                        variant="outlined"
+                      />
+                    </Stack>
+                    <Typography color="text.secondary" sx={{ mt: 2 }}>
+                      {cobranzaDescription}
+                    </Typography>
+                  </Box>
+                  <Button
+                    component={NextLink}
+                    href="/panel/cobranza"
+                    variant="contained"
+                    size="small"
+                    sx={{ alignSelf: "flex-start" }}
+                  >
+                    {cobranzaAction}
+                  </Button>
                 </Stack>
-                <Typography color="text.secondary" sx={{ mt: 2 }}>
-                  Recibos, pagos, gas y saldo pendiente.
-                </Typography>
               </CardContent>
             </Card>
           </Grid>

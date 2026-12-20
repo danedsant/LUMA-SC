@@ -15,7 +15,7 @@
 
 ## 1. Estado general
 
-**Fase actual: Fase 4 técnica cerrada y desplegada; operación pendiente · Fase 5 en curso: hardening SQL aplicado (20/12/2026), siguiente Cobranza** (Fases 0–3 cerradas).
+**Fase actual: Fase 4 técnica cerrada y desplegada; operación pendiente · Fase 5 en curso: hardening SQL (migración 17) y Cobranza solo lectura (migración 18) aplicados el 20/12/2026; siguiente registro/aplicación de pagos** (Fases 0–3 cerradas).
 
 **Cierre del 16/11/2026:** `node documentacion/scripts/validate-seed.mjs documentacion/data/base-2026` → **0 errores y 13 cuadres**. Se corrigieron los PB a `planta_baja`, se incorporó `activo` al modelo/validador (V-08) y V-01/V-02/V-03/V-07 quedaron como excepciones toleradas y documentadas. `personas.csv` sigue vacío por falta de datos (V-05). Detalle en [`Implementacion-2026-11-16.md`](Implementacion-2026-11-16.md).
 
@@ -29,7 +29,9 @@
 
 **Cierre técnico de Fase 4 (17/12/2026):** app desplegada en Vercel (`https://luma-sc.vercel.app`, commit `24b3c2d`, variables en Production/Preview/Development); `/api/health` 200 con `db: "ok"` y cron diario `0 12 * * *` visible y ejecutado; Auth URLs configuradas; accesos `ADMIN`, `apto11` (→ `/primer-ingreso`) y `CONTADOR` temporal verificados y este último eliminado (0 perfiles `CONTADOR`). Advisors revisados: Security **0 `ERROR`, 14 `WARN`, 2 `INFO`**; Performance **0 `ERROR`, 27 `WARN`, 39 `INFO`**. Quedan operación pendiente (respaldo restaurado, segundo admin, credenciales en gestor) y cuenta `CONTADOR` real. El **hardening SQL (migración 17)** quedó como **primera tarea de Fase 5**.
 
-**Hardening SQL de Advisors (20/12/2026):** migración 17 aplicada en remoto; `fn_set_updated_at` con `search_path = ''`; `EXECUTE` revocado según mínimo privilegio en helpers RLS y funciones de trigger/event trigger; `anon` sin acceso; `authenticated` conserva los 4 helpers RLS. Advisors: Security **0 `ERROR`, 5 `WARN`, 2 `INFO`**; Performance **0 `ERROR`, 27 `WARN`, 39 `INFO`**; `check:supabase --strict` 0/0, `verify` 0 fallos/2 toleradas y `typecheck` OK. Siguiente paso: **Cobranza**.
+**Hardening SQL de Advisors (20/12/2026):** migración 17 aplicada en remoto; `fn_set_updated_at` con `search_path = ''`; `EXECUTE` revocado según mínimo privilegio en helpers RLS y funciones de trigger/event trigger; `anon` sin acceso; `authenticated` conserva los 4 helpers RLS. Advisors: Security **0 `ERROR`, 5 `WARN`, 2 `INFO`**; Performance **0 `ERROR`, 27 `WARN`, 39 `INFO`**; `check:supabase --strict` 0/0, `verify` 0 fallos/2 toleradas y `typecheck` OK.
+
+**Cobranza solo lectura (20/12/2026):** migración 18 aplicada en remoto con `v_mi_estado_cuenta` (`security_invoker`, filtro `current_apto_id()`, `SELECT` solo `authenticated`, `anon` 401). `/panel/cobranza` muestra a `ADMIN`/`CONTADOR` el selector de periodo, la relación de cobranza, pagos y deuda acumulada; `VECINO` ve solo su estado de cuenta, recibos y pagos propios (guardas de onboarding y rol). Verificado con `typecheck`, `lint` (0 errores, 2 warnings preexistentes), `build` (incluye `/panel/cobranza`), `verify`, `check:supabase --strict` y pruebas SQL de RLS (`VECINO` 1 fila propia y 0 ajenas; Admin 2 periodos, 100 recibos en relación, 127 pagos, 35 morosos y 101 aptos). Security Advisor sin cambios (0/5/2); Performance no se reconsultó tras la vista nueva. Siguiente iteración: **registro/aplicación de pagos**.
 
 | Documento | Estado | Descripción |
 |---|---|---|
@@ -165,11 +167,12 @@ Una **aplicación web responsive** que reemplaza el manejo manual en Excel y los
 
 1. Replantear el cronograma con los asesores: la ventana 03/07–30/10/2026 ya venció.
 2. ✅ Scaffold técnico (Fase 4): Next.js 16 + TypeScript + Material UI v9 en la raíz.
-3. ✅ Proyecto Supabase vinculado, `npm run db:push` y `db:types` ejecutados; 17 migraciones con RLS, vistas con `security_invoker`, auditoría y hardening de Advisors (20/12/2026).
+3. ✅ Proyecto Supabase vinculado, `npm run db:push` y `db:types` ejecutados; 18 migraciones con RLS, vistas con `security_invoker`, auditoría, hardening de Advisors y `v_mi_estado_cuenta` (20/12/2026).
 4. ✅ `npm run seed` idempotente y `npm run verify` OK (V-01/V-03 toleradas). Admin inicial y 101 cuentas vecinales creados.
 5. ✅ E2E de auth 4.1–4.9 completado con `apto11` (onboarding, recuperación, reset, rate limit y limpieza); Storage 32/32.
 6. ✅ Desplegar en Vercel siguiendo [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md); variables en Production/Preview/Development, `/api/health` 200 con `db: "ok"` y cron diario verificado (17/12/2026; Fase 4 técnica cerrada).
 7. ✅ **Primera tarea de Fase 5:** hardening SQL (migración 17) aplicado el 20/12/2026 — `search_path` de `fn_set_updated_at` y revocación de `EXECUTE` según mínimo privilegio; privilegios, `check:supabase --strict` y Advisors verificados (Security 0 ERROR, 5 WARN, 2 INFO).
-8. Cargar `personas.csv`, los 3 aptos de gas y el apto 67 cuando la Junta entregue esos datos (V-02, V-03, V-05).
-9. Implementar por dependencias: Cobranza → padrón → gas → locales → egresos → cartelera/averías → reportes (Fase 5, hardening SQL ya aplicado).
-10. Ejecutar el mes de operación en paralelo con Excel y el traspaso de cuentas (D-18, D-20); cerrar antes del piloto la operación pendiente (respaldo restaurado, segundo admin, credenciales en gestor) y crear la cuenta `CONTADOR` real cuando la Junta entregue los datos.
+8. ✅ **Cobranza solo lectura:** migración 18 y `/panel/cobranza` para `ADMIN`/`CONTADOR`/`VECINO`; privacidad de `v_mi_estado_cuenta`, build y RLS verificados. Siguiente iteración: registro/aplicación de pagos.
+9. Cargar `personas.csv`, los 3 aptos de gas y el apto 67 cuando la Junta entregue esos datos (V-02, V-03, V-05).
+10. Implementar por dependencias: registro/aplicación de pagos → padrón → gas → locales → egresos → cartelera/averías → reportes (Fase 5, hardening SQL y Cobranza read-only ya aplicados).
+11. Ejecutar el mes de operación en paralelo con Excel y el traspaso de cuentas (D-18, D-20); cerrar antes del piloto la operación pendiente (respaldo restaurado, segundo admin, credenciales en gestor) y crear la cuenta `CONTADOR` real cuando la Junta entregue los datos.

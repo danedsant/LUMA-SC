@@ -226,6 +226,22 @@ async function checkEstadoCuentaAnon() {
   }
 }
 
+async function checkMiEstadoCuentaAnon() {
+  if (!anonKey || !baseUrl) return;
+  const { response } = await request(
+    "/rest/v1/v_mi_estado_cuenta?select=recibo_id&limit=1",
+    anonKey,
+  );
+
+  if (response.status === 200) {
+    fail("v_mi_estado_cuenta es accesible para anon; debe ser privada.");
+  } else if (response.status === 404) {
+    fail("v_mi_estado_cuenta no existe o no está expuesta en la API.");
+  } else {
+    pass(`v_mi_estado_cuenta no accesible para anon (${response.status}).`);
+  }
+}
+
 async function main() {
   await checkAuthSettings();
   await checkServiceAuth();
@@ -233,6 +249,7 @@ async function main() {
   await checkBuckets();
   await checkPublicMorosos();
   await checkEstadoCuentaAnon();
+  await checkMiEstadoCuentaAnon();
 
   console.log("LUMA · chequeo de Supabase");
   console.log(lines.join("\n"));

@@ -106,7 +106,7 @@ node documentacion/scripts/validate-seed.mjs documentacion/data/base-2026
 | `npm run provision:contador` | Crea o elimina (`--cleanup`) una cuenta temporal `CONTADOR` |
 | `npm run check:storage` | Prueba la matriz de Storage RLS por rol (credenciales `E2E_*` en `.env.e2e`) |
 | `npm run verify` | Verifica los cuadres contra `expected-base-2026.json` |
-| `npm run check:supabase` | Verifica URL, claves, Auth, tablas, buckets y que `v_estado_cuenta` no sea pública (sin escribir) |
+| `npm run check:supabase` | Verifica URL, claves, Auth, tablas, buckets y que `v_estado_cuenta` y `v_mi_estado_cuenta` no sean públicas (sin escribir) |
 | `npm run db:push` | Aplica migraciones al proyecto vinculado |
 | `npm run db:types` | Genera tipos TypeScript desde la base vinculada |
 
@@ -130,6 +130,7 @@ documentacion/    Docs, datos y validador de la Fase 3
 
 - RLS activo en todas las tablas; los vecinos solo ven su apartamento.
 - Todas las vistas usan `security_invoker`; `v_estado_cuenta` solo devuelve filas a `ADMIN`/`CONTADOR` y `anon` no tiene acceso.
+- `v_mi_estado_cuenta` filtra por `current_apto_id()`: cada `VECINO` solo ve su propio estado de cuenta, recibos y pagos; `anon` no tiene acceso.
 - Hasta completar el primer ingreso, `current_rol()` y `current_apto_id()` devuelven `null` y bloquean el acceso a datos y Storage.
 - Las respuestas de seguridad se guardan con `scrypt`; la recuperación tiene rate limit y auditoría.
 - La `service_role` key solo se usa en scripts y en el servidor.
@@ -143,6 +144,6 @@ La app está desplegada en producción en **https://luma-sc.vercel.app** (proyec
 
 - `/api/health` responde 200 con `ok: true`, `service: "luma"` y `db: "ok"`.
 - El cron diario `/api/health` (`0 12 * * *`) está configurado en `vercel.json` y se ejecutó en producción.
-- La Fase 4 técnica está cerrada; el **hardening SQL (migración 17)** ya está aplicado en remoto y los Advisors de seguridad quedaron en 0 `ERROR`, 5 `WARN` y 2 `INFO`. El siguiente paso es **Cobranza**. Detalle en [`documentacion/Docs/Pendientes.md`](documentacion/Docs/Pendientes.md) §4.1 y §3.
+- La Fase 4 técnica está cerrada; el **hardening SQL (migración 17)** y la **Cobranza solo lectura (migración 18)** ya están aplicados en remoto. Advisors de seguridad: 0 `ERROR`, 5 `WARN` y 2 `INFO` (sin cambios tras la vista nueva). El siguiente paso es el **registro/aplicación de pagos**. Detalle en [`documentacion/Docs/Pendientes.md`](documentacion/Docs/Pendientes.md) §4.1 y §3.
 
 Variables requeridas en Vercel (Production, Preview y Development): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `AUTH_EMAIL_TEMPLATE` y `RESET_IP_SALT`. Los valores nunca se versionan.

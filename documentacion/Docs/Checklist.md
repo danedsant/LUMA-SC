@@ -11,7 +11,7 @@
 | Costo | $0 (planes Free/Hobby) |
 | Decisión | D-18 (cuentas a nombre de los estudiantes con traspaso final) |
 | Estado técnico | [`Implementaciones.md`](Implementaciones.md) |
-| Siguiente paso | Fase 5 (§1.7): Cobranza · Operación pendiente (§1.6) |
+| Siguiente paso | Fase 5: Cobranza (registro/aplicación de pagos) · Operación pendiente (§1.6) |
 
 Datos del proyecto (no son secretos):
 
@@ -29,9 +29,10 @@ Datos del proyecto (no son secretos):
 | Área | Estado | Evidencia |
 |---|---|---|
 | Proyecto Supabase | Listo | `project-ref` y URL verificados |
-| Migraciones | Listo | 17 aplicadas en remoto (incluye hardening 17 del 20/12/2026) |
+| Migraciones | Listo | 18 aplicadas en remoto (incluye hardening 17 y vista `v_mi_estado_cuenta` 18 del 20/12/2026) |
 | Auth por apartamento | Listo | Admin + 101 cuentas vecinales; 102 perfiles |
 | Seguridad de `v_estado_cuenta` | Listo | `security_invoker`, solo ADMIN/CONTADOR/servicio; `anon` 401; `CONTADOR` verificado con 2 filas |
+| Cobranza solo lectura | Listo | Migración 18: `v_mi_estado_cuenta` con `security_invoker` y filtro `current_apto_id()`; `/panel/cobranza` para `ADMIN`/`CONTADOR` y vista propia para `VECINO`; RLS probada (`VECINO` 1 fila propia, 0 ajenas) |
 | Advisors de Supabase | Listo con deuda documentada | 20/12/2026 tras migración 17: Security 0 ERROR, 5 WARN, 2 INFO; Performance 0 ERROR, 27 WARN, 39 INFO. Ver §2.3 y [`Pendientes.md`](Pendientes.md) §4.1 |
 | Validación local | Listo | `lint`, `typecheck`, `build`, `validate`, `verify` y `check:supabase --strict` |
 | Variables locales de auth | Listo | `.env` con URL, anon, service, plantilla y `RESET_IP_SALT`; no versionadas |
@@ -41,11 +42,11 @@ Datos del proyecto (no son secretos):
 | Vercel | Listo | `https://luma-sc.vercel.app`, deploy `24b3c2d`; variables en Production, Preview y Development; `/api/health` 200 con `db: "ok"`; cron diario ejecutado; Auth URLs configuradas; accesos `ADMIN`, `apto11` y `CONTADOR` temporal verificados |
 | Respaldo y restauración | Pendiente | Sin probar (operación) |
 | Credenciales | Pendiente | Archivos locales en OneDrive; mover a gestor y borrar (operación) |
-| Fase 5 | En curso | Hardening SQL aplicado el 20/12/2026 (17 migraciones); siguiente Cobranza |
+| Fase 5 | En curso | Hardening SQL (migración 17) y Cobranza solo lectura (migración 18) aplicados el 20/12/2026 (18 migraciones); siguiente registro/aplicación de pagos |
 
-**Conclusión:** Fase 4 técnica cerrada el 17/12/2026 (implementación, despliegue y verificación) y hardening SQL (migración 17) aplicado el 20/12/2026. Quedan pendientes el cierre operativo (§1.6) y la cuenta `CONTADOR` real.
+**Conclusión:** Fase 4 técnica cerrada el 17/12/2026 (implementación, despliegue y verificación); hardening SQL (migración 17) y primera iteración read-only de Cobranza (migración 18) aplicados el 20/12/2026. Quedan pendientes el cierre operativo (§1.6) y la cuenta `CONTADOR` real.
 
-**Siguiente paso:** iniciar Cobranza como primer módulo funcional de Fase 5 y completar la operación pendiente.
+**Siguiente paso:** implementar el registro/aplicación de pagos de condominio y completar la operación pendiente.
 
 ---
 
@@ -131,12 +132,14 @@ Runbook ejecutado: [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md).
 - [ ] Leaked Password Protection: requiere Supabase Pro; no disponible en Free. Decisión pendiente de la Junta; en Free queda como advertencia aceptada.
 
 ### 2.3 Base de datos
-- [x] 17 migraciones aplicadas en remoto: 8 base + 7 correctivas + fix de trigger `perfil_seguridad` + hardening de Advisors.
+- [x] 18 migraciones aplicadas en remoto: 8 base + 7 correctivas + fix de trigger `perfil_seguridad` + hardening de Advisors + vista `v_mi_estado_cuenta`.
 - [x] RLS, triggers, vistas y buckets versionados.
 - [x] `v_estado_cuenta` con `security_invoker=true`.
 - [x] `v_estado_cuenta` solo devuelve filas a `ADMIN`, `CONTADOR`, `service_role` y `postgres`.
 - [x] `authenticated` solo tiene `SELECT` sobre `v_estado_cuenta`; `anon` no tiene acceso.
-- [x] Advisor de seguridad revisado el 20/12/2026 tras la migración 17: 0 `ERROR`, 5 `WARN`, 2 `INFO`.
+- [x] `v_mi_estado_cuenta` (migración 18) con `security_invoker=true` y filtro por `current_apto_id()`; `SELECT` solo `authenticated`, `anon` 401.
+- [x] RLS de `v_mi_estado_cuenta` probada con `VECINO` (1 fila propia, 0 ajenas) y `ADMIN` (lectura del resumen global: 2 periodos, 100 recibos en relación, 127 pagos, 35 morosos y 101 aptos).
+- [x] Advisor de seguridad revisado el 20/12/2026 tras la migración 17: 0 `ERROR`, 5 `WARN`, 2 `INFO`; sin cambios tras la migración 18.
 - [x] Performance Advisor reconsultado el 20/12/2026: 0 `ERROR`, 27 `WARN`, 39 `INFO`; sin cambios, no bloquea el piloto y optimizaciones diferidas a Fase 5 con datos reales (decisión en [`Pendientes.md`](Pendientes.md) §4.1).
 - [x] Fijar `search_path` de `fn_set_updated_at` en `''` *(migración 17, 20/12/2026)*.
 - [x] Revisar y revocar `EXECUTE` de las funciones `SECURITY DEFINER` según mínimo privilegio *(migración 17, 20/12/2026)*: `anon` sin acceso; `authenticated` conserva los 4 helpers RLS y pierde `fn_auditoria` y `rls_auto_enable`.
@@ -254,10 +257,11 @@ Cargadas en Production, Preview y Development:
 
 - [x] `npm run build`, `npm run lint`, `npm run typecheck` y `npm run validate` sin errores.
 - [x] `npm run check:supabase -- --strict` con 0 errores y 0 advertencias.
-- [x] 17 migraciones aplicadas en Supabase remoto.
+- [x] 18 migraciones aplicadas en Supabase remoto.
 - [x] Seed importado dos veces sin duplicar.
 - [x] 13/13 cuadres del validador y `verify` con 0 fallos; V-01/V-03 toleradas.
 - [x] `v_estado_cuenta`: `anon` denegado, `VECINO` sin filas globales, `ADMIN`/servicio con acceso.
+- [x] `v_mi_estado_cuenta`: `anon` denegado; `VECINO` solo ve su apartamento; RLS verificada con `ADMIN` y vecino autenticado.
 - [x] E2E de auth: primer ingreso, recuperación, solicitud y reset administrativo.
 - [x] Rate limit: bloqueo después de 5 fallos.
 - [x] Storage: políticas probadas con `anon`, `VECINO`, `CONTADOR` y `ADMIN`.
@@ -302,6 +306,8 @@ Cargadas en Production, Preview y Development:
 | 17/12/2026 | Fase 4 técnica cerrada | Hecho | Implementación, despliegue y verificación cerrados; operación pendiente (§1.6) y cuenta `CONTADOR` real pendiente |
 | 20/12/2026 | Hardening SQL (migración 17) | Hecho | `fn_set_updated_at` con `search_path=''`; `EXECUTE` revocado según mínimo privilegio; 17/17 migraciones en remoto |
 | 20/12/2026 | Advisors tras hardening | Hecho | Security 0 ERROR / 5 WARN / 2 INFO; Performance 0 ERROR / 27 WARN / 39 INFO; `check:supabase --strict` 0/0 |
+| 20/12/2026 | Cobranza solo lectura (migración 18) | Hecho | `v_mi_estado_cuenta` privada (`security_invoker`, filtro por apto); `/panel/cobranza` para ADMIN/CONTADOR/VECINO; `typecheck`, `lint`, `build`, `verify`, `check:supabase --strict` y RLS SQL OK |
+| 20/12/2026 | Advisors tras migración 18 | Hecho | Security 0 ERROR / 5 WARN / 2 INFO sin cambios; Performance no reconsultado tras la vista |
 | Pendiente | Respaldo restaurado | Pendiente | Antes del piloto |
 | Pendiente | Traspaso firmado | Pendiente | Al cierre |
 

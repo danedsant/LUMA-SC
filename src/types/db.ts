@@ -51,6 +51,7 @@ export type Database = {
           titulo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           adjunto_path?: string | null
           created_at?: string
@@ -94,6 +95,7 @@ export type Database = {
           vigente_desde: string
           vigente_hasta: string | null
         }
+        ComputedFields: never
         Insert: {
           apto_id: string
           cedula: string
@@ -151,6 +153,7 @@ export type Database = {
           tipo: Database["public"]["Enums"]["tipo_apto"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           alicuota: number
@@ -188,6 +191,7 @@ export type Database = {
           registro_id: string | null
           tabla: string
         }
+        ComputedFields: never
         Insert: {
           accion: string
           autor_id?: string | null
@@ -223,6 +227,7 @@ export type Database = {
           periodo_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           aprobado_por?: string | null
           apto_id: string
@@ -276,6 +281,13 @@ export type Database = {
             referencedRelation: "v_estado_cuenta"
             referencedColumns: ["periodo_id"]
           },
+          {
+            foreignKeyName: "cuotas_especiales_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
+            referencedRelation: "v_mi_estado_cuenta"
+            referencedColumns: ["periodo_id"]
+          },
         ]
       }
       cuotas_gas: {
@@ -292,6 +304,7 @@ export type Database = {
           periodo_gas_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           apto_id: string
           clasificacion?: string | null
@@ -354,6 +367,7 @@ export type Database = {
           periodo_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           estado?: Database["public"]["Enums"]["estado_cuota"]
@@ -398,6 +412,13 @@ export type Database = {
             referencedRelation: "v_estado_cuenta"
             referencedColumns: ["periodo_id"]
           },
+          {
+            foreignKeyName: "cuotas_locales_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
+            referencedRelation: "v_mi_estado_cuenta"
+            referencedColumns: ["periodo_id"]
+          },
         ]
       }
       egresos: {
@@ -418,6 +439,7 @@ export type Database = {
           tipo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           cuenta_origen: Database["public"]["Enums"]["cuenta"]
@@ -467,6 +489,13 @@ export type Database = {
             referencedRelation: "v_estado_cuenta"
             referencedColumns: ["periodo_id"]
           },
+          {
+            foreignKeyName: "egresos_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
+            referencedRelation: "v_mi_estado_cuenta"
+            referencedColumns: ["periodo_id"]
+          },
         ]
       }
       incidencia_eventos: {
@@ -478,6 +507,7 @@ export type Database = {
           incidencia_id: string
           observacion: string | null
         }
+        ComputedFields: never
         Insert: {
           autor_id?: string | null
           created_at?: string
@@ -526,6 +556,7 @@ export type Database = {
           ubicacion: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           apto_id?: string | null
           asignado_a?: string | null
@@ -586,6 +617,7 @@ export type Database = {
           ip_hash: string | null
           usuario: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           exitoso?: boolean
@@ -615,6 +647,7 @@ export type Database = {
           telefono: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           contrato_fin?: string | null
@@ -657,6 +690,7 @@ export type Database = {
           tasa: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           conciliado?: boolean
           created_at?: string
@@ -707,6 +741,7 @@ export type Database = {
           periodo_id: string | null
           visible_vecino: boolean
         }
+        ComputedFields: never
         Insert: {
           apto_id: string
           autor_id?: string | null
@@ -761,6 +796,13 @@ export type Database = {
             referencedRelation: "v_estado_cuenta"
             referencedColumns: ["periodo_id"]
           },
+          {
+            foreignKeyName: "notas_apto_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
+            referencedRelation: "v_mi_estado_cuenta"
+            referencedColumns: ["periodo_id"]
+          },
         ]
       }
       otros_ingresos: {
@@ -777,6 +819,7 @@ export type Database = {
           tasa: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           concepto: string
           created_at?: string
@@ -818,6 +861,13 @@ export type Database = {
             referencedRelation: "v_estado_cuenta"
             referencedColumns: ["periodo_id"]
           },
+          {
+            foreignKeyName: "otros_ingresos_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
+            referencedRelation: "v_mi_estado_cuenta"
+            referencedColumns: ["periodo_id"]
+          },
         ]
       }
       pago_aplicaciones: {
@@ -831,6 +881,7 @@ export type Database = {
           pago_id: string
           recibo_condominio_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           cuota_especial_id?: string | null
@@ -887,6 +938,13 @@ export type Database = {
             referencedRelation: "recibos_condominio"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "pago_aplicaciones_recibo_condominio_id_fkey"
+            columns: ["recibo_condominio_id"]
+            isOneToOne: false
+            referencedRelation: "v_mi_estado_cuenta"
+            referencedColumns: ["recibo_id"]
+          },
         ]
       }
       pagos: {
@@ -898,7 +956,7 @@ export type Database = {
           concepto: Database["public"]["Enums"]["concepto_pago"]
           created_at: string
           created_by: string | null
-          detalles: Json
+          detalles: NonNullable<Json>
           estado: Database["public"]["Enums"]["estado_pago"]
           fecha_pago: string
           id: string
@@ -912,6 +970,7 @@ export type Database = {
           tasa_bcv: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           anula_pago_id?: string | null
           apto_id?: string | null
@@ -920,7 +979,7 @@ export type Database = {
           concepto: Database["public"]["Enums"]["concepto_pago"]
           created_at?: string
           created_by?: string | null
-          detalles?: Json
+          detalles?: NonNullable<Json>
           estado?: Database["public"]["Enums"]["estado_pago"]
           fecha_pago: string
           id?: string
@@ -928,7 +987,7 @@ export type Database = {
           local_id?: string | null
           metodo?: Database["public"]["Enums"]["metodo_pago"]
           monto_bs: number
-          monto_usd?: number | null
+          monto_usd?: never
           periodo_id?: string | null
           referencia?: string | null
           tasa_bcv: number
@@ -942,7 +1001,7 @@ export type Database = {
           concepto?: Database["public"]["Enums"]["concepto_pago"]
           created_at?: string
           created_by?: string | null
-          detalles?: Json
+          detalles?: NonNullable<Json>
           estado?: Database["public"]["Enums"]["estado_pago"]
           fecha_pago?: string
           id?: string
@@ -950,7 +1009,7 @@ export type Database = {
           local_id?: string | null
           metodo?: Database["public"]["Enums"]["metodo_pago"]
           monto_bs?: number
-          monto_usd?: number | null
+          monto_usd?: never
           periodo_id?: string | null
           referencia?: string | null
           tasa_bcv?: number
@@ -999,6 +1058,13 @@ export type Database = {
             referencedRelation: "v_estado_cuenta"
             referencedColumns: ["periodo_id"]
           },
+          {
+            foreignKeyName: "pagos_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
+            referencedRelation: "v_mi_estado_cuenta"
+            referencedColumns: ["periodo_id"]
+          },
         ]
       }
       password_reset_log: {
@@ -1011,6 +1077,7 @@ export type Database = {
           ip_hash: string | null
           metodo: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           apto_id?: string | null
@@ -1069,6 +1136,7 @@ export type Database = {
           respuesta_1_hash: string
           respuesta_2_hash: string
         }
+        ComputedFields: never
         Insert: {
           actualizado_en?: string
           auth_uid: string
@@ -1108,6 +1176,7 @@ export type Database = {
           updated_at: string
           usuario: string | null
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           apto_id?: string | null
@@ -1163,6 +1232,7 @@ export type Database = {
           tasa_promedio: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           anio: number
           created_at?: string
@@ -1204,6 +1274,7 @@ export type Database = {
           total_factura_bs: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           cuota_usd?: number | null
@@ -1243,6 +1314,13 @@ export type Database = {
             referencedRelation: "v_estado_cuenta"
             referencedColumns: ["periodo_id"]
           },
+          {
+            foreignKeyName: "periodos_gas_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: true
+            referencedRelation: "v_mi_estado_cuenta"
+            referencedColumns: ["periodo_id"]
+          },
         ]
       }
       personas: {
@@ -1254,6 +1332,7 @@ export type Database = {
           telefono: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cedula: string
           created_at?: string
@@ -1288,6 +1367,7 @@ export type Database = {
           saldo_anterior_usd: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           apto_id: string
           created_at?: string
@@ -1347,6 +1427,13 @@ export type Database = {
             referencedRelation: "v_estado_cuenta"
             referencedColumns: ["periodo_id"]
           },
+          {
+            foreignKeyName: "recibos_condominio_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
+            referencedRelation: "v_mi_estado_cuenta"
+            referencedColumns: ["periodo_id"]
+          },
         ]
       }
       solicitudes_reset: {
@@ -1363,6 +1450,7 @@ export type Database = {
           usuario: string | null
           verificada: boolean
         }
+        ComputedFields: never
         Insert: {
           apto_id?: string | null
           auth_uid?: string | null
@@ -1430,6 +1518,7 @@ export type Database = {
           movimientos_sin_pago: number | null
           pagos_sin_movimiento: number | null
         }
+        ComputedFields: never
         Insert: {
           anio?: number | null
           mes?: number | null
@@ -1458,6 +1547,7 @@ export type Database = {
           periodo_id: string | null
           tasa_promedio: number | null
         }
+        ComputedFields: never
         Insert: {
           anio?: number | null
           egresos_bs_banco?: number | null
@@ -1491,6 +1581,7 @@ export type Database = {
           total_bs: number | null
           total_usd: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_locales_mensual: {
@@ -1502,7 +1593,45 @@ export type Database = {
           total_bs: number | null
           total_usd: number | null
         }
+        ComputedFields: never
         Relationships: []
+      }
+      v_mi_estado_cuenta: {
+        Row: {
+          anio: number | null
+          apto_codigo: string | null
+          apto_id: string | null
+          cuota_usd: number | null
+          estado_periodo: Database["public"]["Enums"]["estado_periodo"] | null
+          fecha_emision: string | null
+          fecha_limite: string | null
+          mes: number | null
+          monto_ajustado_usd: number | null
+          motivo_ajuste: string | null
+          pagos_usd: number | null
+          periodo_id: string | null
+          provisional: boolean | null
+          recibo_id: string | null
+          saldo_actual_usd: number | null
+          saldo_anterior_usd: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "recibos_condominio_apto_id_fkey"
+            columns: ["apto_id"]
+            isOneToOne: false
+            referencedRelation: "aptos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recibos_condominio_apto_id_fkey"
+            columns: ["apto_id"]
+            isOneToOne: false
+            referencedRelation: "v_morosos"
+            referencedColumns: ["apto_id"]
+          },
+        ]
       }
       v_morosos: {
         Row: {
@@ -1510,6 +1639,7 @@ export type Database = {
           codigo: string | null
           deuda_condominio_usd: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_morosos_publico: {
@@ -1517,6 +1647,7 @@ export type Database = {
           codigo: string | null
           deuda_condominio_usd: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_relacion_cobranza: {
@@ -1531,14 +1662,18 @@ export type Database = {
           saldo_actual_usd: number | null
           saldo_anterior_usd: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
     Functions: {
-      current_apto_id: { Args: never; Returns: string }
-      current_rol: { Args: never; Returns: Database["public"]["Enums"]["rol"] }
-      is_admin: { Args: never; Returns: boolean }
-      is_contador: { Args: never; Returns: boolean }
+      current_apto_id: { Args: Record<PropertyKey, never>; Returns: string }
+      current_rol: {
+        Args: Record<PropertyKey, never>
+        Returns: Database["public"]["Enums"]["rol"]
+      }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_contador: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       concepto_pago: "condominio" | "gas" | "local" | "especial"
