@@ -14,7 +14,7 @@
 | Documento | `documentacion/Docs/LUMA.md` |
 | Versión | **1.5** |
 | Fecha | 20/12/2026 |
-| Estado | **Fase 4 técnica cerrada y desplegada** (`https://luma-sc.vercel.app`, commit `24b3c2d`); operación pendiente · Fase 5 en curso: hardening SQL (migración 17), Cobranza solo lectura (migración 18) y registro/aplicación de pagos de condominio (migración 19) aplicados el 20/12/2026; siguientes módulos de Fase 5 |
+| Estado | **Fase 4 técnica cerrada y desplegada** (`https://luma-sc.vercel.app`, commit `24b3c2d`); operación pendiente · Fase 5 en curso: hardening SQL (17), Cobranza (18 y 19) y Padrón y usuarios aplicados el 20/12/2026; siguen gas, locales, egresos/conciliación, cartelera/averías y reportes |
 
 ## Historial de versiones
 
@@ -26,7 +26,8 @@
 | 1.3 | 17/12/2026 | Fase 4 técnica cerrada y desplegada en Vercel (`https://luma-sc.vercel.app`, commit `24b3c2d`); Advisors revisados (0 `ERROR`); hardening SQL como primera tarea de Fase 5 y luego Cobranza |
 | 1.4 | 20/12/2026 | Migración 17 de hardening SQL aplicada; Advisors Security 0 `ERROR` / 5 `WARN` / 2 `INFO` (Performance 27 `WARN` / 39 `INFO`); siguiente Cobranza |
 | 1.5 | 20/12/2026 | Migración 18: `v_mi_estado_cuenta` y Cobranza solo lectura para `ADMIN`/`CONTADOR`/`VECINO` |
-| 1.6 | 20/12/2026 | Migración 19: registro/aplicación atómica de pagos de condominio, RPC idempotente solo `ADMIN`, triggers de validación/sincronización y `/panel/cobranza/pagos/nuevo`; siguen los demás módulos de Fase 5 |
+| 1.6 | 20/12/2026 | Migración 19: registro/aplicación atómica de pagos de condominio, RPC idempotente solo `ADMIN`, triggers de validación/sincronización y `/panel/cobranza/pagos/nuevo` |
+| 1.7 | 20/12/2026 | Padrón y usuarios: `/panel/padron` solo `ADMIN` con CRUD de apartamentos, personas, vínculos y locales, y activación de cuentas; siguen gas, locales, egresos/conciliación, cartelera/averías y reportes |
 
 ---
 
@@ -39,7 +40,7 @@ LUMA es una aplicación web responsive (PWA) que sustituye el manejo manual en E
 
 **Datos maestros:** 101 apartamentos (96 de 12 pisos + 5 en planta baja), 5 locales comerciales, 58 apartamentos con servicio de gas, dos alícuotas fijas y base histórica de julio 2026.
 
-**Estado real:** documentación consolidada y decisiones de negocio cerradas en su mayoría; **Fase 4 técnica cerrada y desplegada; operación pendiente y Fase 5 en curso: hardening SQL (migración 17), Cobranza solo lectura (migración 18) y registro/aplicación de pagos de condominio (migración 19) aplicados el 20/12/2026, siguientes módulos de Fase 5**. El stack está definido y el modelo de datos está especificado en este documento.
+**Estado real:** documentación consolidada y decisiones de negocio cerradas en su mayoría; **Fase 4 técnica cerrada y desplegada; operación pendiente y Fase 5 en curso: hardening SQL (17), Cobranza (18 y 19) y Padrón y usuarios aplicados el 20/12/2026; siguen gas, locales, egresos/conciliación, cartelera/averías y reportes**. El stack está definido y el modelo de datos está especificado en este documento.
 
 **Stack:** Next.js (App Router) + TypeScript + Tailwind CSS + shadcn/ui + Supabase (PostgreSQL, RLS, Storage) + Vercel, con exportación a Excel/PDF mediante `xlsx`.
 
@@ -772,13 +773,13 @@ erDiagram
 | 2 | Modelo de datos implementable | ER, diccionario, RLS y reglas monetarias aprobadas | ✅ (en este documento) |
 | 3 | CSV base 2026 + script de validación | Reproduce los cuadres de la sección 12.3 | ✅ Validador con 0 errores y 13 cuadres (16/11/2026); diferencias V-01/V-02/V-03/V-07 toleradas y documentadas; `personas.csv` pendiente por falta de datos |
 | 4 | Scaffold y migraciones | Next.js + Supabase + RLS + Storage | ✅ Fase 4 técnica cerrada (17/12/2026): Next.js 16 con MUI v9, 19 migraciones remotas al 20/12/2026 (incluye hardening 17, `v_mi_estado_cuenta` 18 y pagos de condominio 19), RLS, vistas con `security_invoker`, auditoría, Storage y verificador; Supabase remoto migrado, admin y 101 cuentas vecinales, seed idempotente y `verify` OK; `v_estado_cuenta` corregida; E2E de auth 4.1–4.9 y Storage RLS 32/32; app en `https://luma-sc.vercel.app` (commit `24b3c2d`), `/api/health` 200 y cron diario ejecutado; Advisors 0 `ERROR` (Security 5 WARN/2 INFO; Performance 27 WARN/39 INFO). Detalle en [`Implementaciones.md`](Implementaciones.md) |
-| 5 | Módulos MVP | Cobranza, gas, locales, cartelera, averías, reportes | 🔄 En curso: Cobranza de condominio implementada con lectura (migración 18) y registro/aplicación de pagos (migración 19) el 20/12/2026; siguen padrón, gas, locales y reportes |
+| 5 | Módulos MVP | Cobranza, gas, locales, cartelera, averías, reportes | 🔄 En curso: Cobranza de condominio (lectura y registro de pagos, migraciones 18 y 19) y Padrón y usuarios (`/panel/padron`) implementados el 20/12/2026; siguen gas, locales, egresos/conciliación, cartelera/averías y reportes |
 | 6 | Piloto en paralelo | Un mes con Excel y sistema; acta de validación | ⬜ |
 | 7 | Despliegue y traspaso | Keep-alive, respaldo probado, manual y cuentas transferidas | ⬜ |
 
 ### 13.1 Orden de implementación
 
-> El **hardening SQL (migración 17)** quedó aplicado el 20/12/2026 (`search_path` de `fn_set_updated_at` y revocación de `EXECUTE` según mínimo privilegio), la **Cobranza solo lectura (migración 18)** el mismo día (`v_mi_estado_cuenta`, `/panel/cobranza`) y el **registro/aplicación de pagos de condominio (migración 19)** con RPC atómica, triggers y `/panel/cobranza/pagos/nuevo`. Siguen los demás módulos de Fase 5: padrón, gas, locales, egresos/conciliación, cartelera/averías y reportes.
+> El **hardening SQL (migración 17)** quedó aplicado el 20/12/2026 (`search_path` de `fn_set_updated_at` y revocación de `EXECUTE` según mínimo privilegio), la **Cobranza solo lectura (migración 18)** el mismo día (`v_mi_estado_cuenta`, `/panel/cobranza`), el **registro/aplicación de pagos de condominio (migración 19)** con RPC atómica, triggers y `/panel/cobranza/pagos/nuevo`, y el **Padrón y usuarios** con `/panel/padron`. Siguen los demás módulos de Fase 5: gas, locales, egresos/conciliación, cartelera/averías y reportes.
 
 1. Autenticación por usuario de apartamento + roles + padrón.
 2. Periodos, recibos y cobranza de condominio.

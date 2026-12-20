@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 20/12/2026 |
-| Fase | Fase 4 técnica cerrada y desplegada; operación pendiente · Fase 5 en curso: hardening SQL (migración 17), Cobranza solo lectura (migración 18) y registro/aplicación de pagos de condominio (migración 19) aplicados el 20/12/2026 |
+| Fase | Fase 4 técnica cerrada y desplegada; operación pendiente · Fase 5 en curso: hardening SQL (17), Cobranza solo lectura (18), registro/aplicación de pagos de condominio (19) y Padrón y usuarios aplicados el 20/12/2026 |
 | Referencia | [`Implementaciones.md`](Implementaciones.md) · [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md) · [`LUMA.md`](LUMA.md) §13 |
 | Regla | Nada de datos personales ni claves en el repo |
 
@@ -27,8 +27,8 @@
 - `/api/health` responde 200 con `{"ok":true,"service":"luma","db":"ok"}`; rutas públicas `/`, `/login`, `/olvide-clave` y `/solicitar-reset` responden 200; cron diario `/api/health` (`0 12 * * *`) visible y ejecutado.
 - Accesos de producción verificados: `ADMIN`, `apto11` (→ `/primer-ingreso`) y `CONTADOR` temporal solo lectura; cuenta temporal eliminada con `--cleanup` (0 perfiles `CONTADOR`).
 - Advisors reconsultados el 20/12/2026 tras la migración 19: Security 0 `ERROR`, 5 `WARN`, 2 `INFO`; Performance 0 `ERROR`, 27 `WARN`, 39 `INFO` (sin cambios frente a las migraciones 17/18). Detalle en §4.1.
-- **Fase 4 técnica cerrada** (implementación, despliegue y verificación); **hardening SQL (17), Cobranza solo lectura (18) y registro/aplicación de pagos de condominio (19) aplicados**.
-- Siguiente paso: **demás módulos de Fase 5** (padrón, gas, locales, egresos/conciliación, cartelera/averías y reportes). La cuenta `CONTADOR` real sigue pendiente de los datos de la contadora y la regla de extemporaneidad con `fecha_limite` nula sigue abierta.
+- **Fase 4 técnica cerrada** (implementación, despliegue y verificación); **hardening SQL (17), Cobranza solo lectura (18), registro/aplicación de pagos de condominio (19) y Padrón y usuarios aplicados**.
+- Siguiente paso: **gas, locales, egresos/conciliación, cartelera/averías y reportes**. La cuenta `CONTADOR` real sigue pendiente de los datos de la contadora y la regla de extemporaneidad con `fecha_limite` nula sigue abierta.
 
 ## 1. Ruta crítica (bloquea el piloto)
 
@@ -73,7 +73,7 @@ Verificación rápida: `npm run check:supabase` (usa `--strict` cuando las tabla
 |---|---|---|---|
 | 0 | **Hardening SQL (hecho)** | Seguridad de base | Migración 17 aplicada el 20/12/2026: `search_path` de `fn_set_updated_at`; revocación de `EXECUTE` según mínimo privilegio; verificación de privilegios y Advisors (ver §4.1) |
 | 1 | Cobranza de condominio | RF-19–RF-30 | Implementado (migraciones 18 y 19): periodos, recibos, pagos, aplicaciones atómicas, estado de cuenta global/propio y registro desde panel `ADMIN`; pendiente regla de extemporaneidad con `fecha_limite` nula y reportes/exportación |
-| 2 | Padrón y usuarios | RF-06–RF-09 | CRUD de aptos/personas, roles, activar/desactivar (soporte para altas, contacto y cuentas) |
+| 2 | Padrón y usuarios | RF-06–RF-09 | Implementado (20/12/2026): `/panel/padron` para `ADMIN` con CRUD de apartamentos, personas, vínculos y locales, y activación/desactivación de cuentas; creación de cuentas vecinales vía `provision:aptos` |
 | 3 | Gas | RF-31–RF-35 | Periodo mensual, cuota USD, pagos y reporte |
 | 4 | Locales | RF-36–RF-40 | Cuenta por local, cuotas y pagos |
 | 5 | Ingresos, egresos y conciliación | RF-41–RF-47 | Movimientos, egresos, otros ingresos y conciliación bancaria |
@@ -90,7 +90,7 @@ Decisión del 17/12/2026: la **primera tarea de Fase 5** es el **hardening SQL**
 (migración 17) de los warnings de Advisors. Ejecutado el 20/12/2026; el primer
 módulo funcional sigue siendo **Cobranza**.
 
-Estado del 20/12/2026: **Cobranza de condominio implementada** con la migración 18 (`v_mi_estado_cuenta`, `/panel/cobranza`) y la migración 19 (registro/aplicación atómica de pagos, `/panel/cobranza/pagos/nuevo`). Siguiente iteración: **padrón, gas, locales y reportes** (resto de Fase 5).
+Estado del 20/12/2026: **Cobranza de condominio** (migraciones 18 y 19) y **Padrón y usuarios** (`/panel/padron`) implementados. Siguiente iteración: **gas, locales y reportes** (resto de Fase 5).
 
 Cada módulo debe incluir: Server Actions/route handlers, validación Zod, RLS
 probada, estados de carga/error y al menos un caso de prueba manual documentado.
