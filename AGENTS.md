@@ -1,3 +1,5 @@
+Usar DeepSeek Pro solo para SQL/RLS/RPC/bugs complejos; Flash para UI/rutas/consultas.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
