@@ -3,6 +3,7 @@ import ApartmentIcon from "@mui/icons-material/Apartment";
 import KeyIcon from "@mui/icons-material/Key";
 import LogoutIcon from "@mui/icons-material/Logout";
 import SecurityIcon from "@mui/icons-material/Security";
+import StorefrontIcon from "@mui/icons-material/Storefront";
 import AppBar from "@mui/material/AppBar";
 import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
@@ -319,6 +320,53 @@ export default async function PanelPage() {
                       sx={{ alignSelf: "flex-start" }}
                     >
                       Abrir padrón
+                    </Button>
+                  </Stack>
+                </CardContent>
+              </Card>
+            </Grid>
+          ) : null}
+
+          {perfil?.rol === "ADMIN" || perfil?.rol === "CONTADOR" ? (
+            <Grid size={{ xs: 12, md: 4 }}>
+              <Card sx={{ height: "100%" }}>
+                <CardContent sx={{ p: 3 }}>
+                  <Stack
+                    spacing={2}
+                    sx={{ height: "100%", justifyContent: "space-between" }}
+                  >
+                    <Box>
+                      <Stack
+                        direction="row"
+                        sx={{
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                        }}
+                      >
+                        <Typography variant="h6" component="h2">
+                          Locales comerciales
+                        </Typography>
+                        <Chip
+                          size="small"
+                          label="Disponible"
+                          color="success"
+                          variant="outlined"
+                        />
+                      </Stack>
+                      <Typography color="text.secondary" sx={{ mt: 2 }}>
+                        Cuotas de alquiler por local, contratos y registro de
+                        pagos en su cuenta propia.
+                      </Typography>
+                    </Box>
+                    <Button
+                      component={NextLink}
+                      href="/panel/locales"
+                      variant="contained"
+                      size="small"
+                      startIcon={<StorefrontIcon />}
+                      sx={{ alignSelf: "flex-start" }}
+                    >
+                      Abrir locales
                     </Button>
                   </Stack>
                 </CardContent>

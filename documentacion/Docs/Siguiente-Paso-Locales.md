@@ -5,9 +5,9 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 20/12/2026 |
-| Estado | Plan propuesto — pendiente de ejecución |
+| Estado | Ejecutado — RF-36/37/39 e ingresos de RF-40 implementados y verificados |
 | Módulo | Locales comerciales (RF-36–RF-40) |
-| Migración prevista | 21 · `20261221000200_locales.sql` |
+| Migración aplicada | 21 · `20261221000200_locales.sql` |
 | Referencias | [`Pendientes.md`](Pendientes.md) §3 · [`LUMA.md`](LUMA.md) §6 · [`Implementaciones.md`](Implementaciones.md) §4.5 · [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md) |
 | Regla | Nada de datos personales ni claves en el repo |
 
@@ -147,3 +147,11 @@ Implementar la gestión de **locales comerciales** con cuenta propia (eventos), 
 - [`Checklist.md`](Checklist.md) §3/§4.
 - [`Avance.md`](Avance.md).
 - Este documento: pasar el estado a "Ejecutado" con la fecha y los resultados.
+
+## 9. Resultado de la ejecución (20/12/2026)
+
+- **Migración 21 aplicada en remoto** (`20261221000200_locales.sql`): RPC `fn_generar_cuotas_locales` y `fn_registrar_pago_local` (`SECURITY INVOKER`, `search_path=''`, solo `ADMIN`, `EXECUTE` solo `authenticated`), vista `v_locales_reporte` (`security_invoker`, con `cuota_local_id`, `fecha_limite_pago` y desglose `pagado_banco_bs`/`pagado_efectivo_bs`) y grants acotados. `db:types` regenerado con la vista y las RPC.
+- **Código**: `src/lib/locales.ts` (tipos, etiquetas, `resumenLocales`, `estadoContrato`, `pagoVencido`, `contratoExcedeUnAnio`), `src/app/panel/locales/actions.ts` (`generarCuotasLocales`, `registrarPagoLocal`), rutas `/panel/locales` (ADMIN/CONTADOR) y `/panel/locales/pagos/nuevo` (ADMIN), tarjeta "Locales comerciales" en `/panel`, y aviso/validación de contrato en `saveLocal` de `/panel/padron`.
+- **Verificación**: `npm run typecheck` OK; `npm run lint` 0 errores (2 warnings preexistentes); `npm run build` OK incluyendo `/panel/locales` y `/panel/locales/pagos/nuevo`; `npm run verify` 0 fallos y 2 advertencias toleradas (V-01/V-03) con `Locales (Bs): 119790.84`; `npm run check:supabase -- --strict` 0 errores/0 advertencias.
+- **RLS**: prueba de API con `anon` → 401 en `v_locales_reporte`, `fn_generar_cuotas_locales` y `fn_registrar_pago_local`. `locales` y `cuotas_locales` solo tienen políticas `admin_all` y `contador_select` (sin `VECINO`); `CONTADOR` solo lectura y `ADMIN` gestiona. Advisors no reconsultados tras esta migración; las funciones nuevas son `SECURITY INVOKER` con privilegios acotados y la vista es `security_invoker`.
+- **Pendiente diferido**: RF-38 (egresos de locales) y la parte de egresos/saldo de RF-40 para el módulo de egresos/conciliación (junto con RF-34). Prueba manual de pago de prueba sobre DEPOSITO no realizada en producción para no alterar el cuadre esperado; la generación idempotente se validó por `on conflict do nothing` y el reporte coincide con `expected-base-2026.json`.

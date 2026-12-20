@@ -23,6 +23,8 @@ import {
   type LocalRow,
   type PersonaRow,
 } from "@/lib/padron";
+import { fechaHoyCaracas } from "@/lib/cobranza-pagos";
+import { contratoExcedeUnAnio, estadoContrato } from "@/lib/locales";
 
 import {
   saveApto,
@@ -350,6 +352,12 @@ export function LocalFormDialog({
   const [telefono, setTelefono] = useState(initial?.telefono ?? "");
   const [contratoInicio, setContratoInicio] = useState(initial?.contrato_inicio ?? "");
   const [contratoFin, setContratoFin] = useState(initial?.contrato_fin ?? "");
+  const contratoEstado = estadoContrato(contratoFin || null, fechaHoyCaracas());
+  const excedeAnio = Boolean(
+    contratoInicio &&
+      contratoFin &&
+      contratoExcedeUnAnio(contratoInicio, contratoFin),
+  );
 
   return (
     <Dialog open={open} onClose={pending ? undefined : onClose} maxWidth="sm" fullWidth>
@@ -358,6 +366,19 @@ export function LocalFormDialog({
         <DialogContent>
           <Stack spacing={2} sx={{ mt: 1 }}>
             {state.error ? <Alert severity="error">{state.error}</Alert> : null}
+            {excedeAnio ? (
+              <Alert severity="warning">
+                El contrato supera un año desde la fecha de inicio.
+              </Alert>
+            ) : contratoEstado === "vencido" ? (
+              <Alert severity="warning">
+                El contrato está vencido (fin {contratoFin}).
+              </Alert>
+            ) : contratoEstado === "por_vencer" ? (
+              <Alert severity="info">
+                El contrato vence pronto (fin {contratoFin}).
+              </Alert>
+            ) : null}
             {initial ? <input type="hidden" name="id" value={initial.id} /> : null}
             <TextField
               name="nombre"

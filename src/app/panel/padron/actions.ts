@@ -11,6 +11,7 @@ import {
   parseFechaOpcional,
   parseMoney2,
 } from "@/lib/padron";
+import { contratoExcedeUnAnio } from "@/lib/locales";
 import { createClient } from "@/lib/supabase/server";
 
 export type PadronState = { error?: string };
@@ -316,6 +317,9 @@ export async function saveLocal(
   const fin = parseFechaOpcional(parsed.data.contratoFin);
   if (inicio && fin && fin < inicio) {
     return { error: "La fecha de fin del contrato no puede ser anterior a la de inicio." };
+  }
+  if (inicio && fin && contratoExcedeUnAnio(inicio, fin)) {
+    return { error: "La fecha de fin del contrato no puede superar un año desde el inicio." };
   }
 
   const payload = {

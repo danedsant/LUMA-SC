@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 20/12/2026 |
-| Fase | Fase 4 técnica cerrada y desplegada; operación pendiente · Fase 5 en curso: hardening SQL (17), Cobranza solo lectura (18), registro/aplicación de pagos de condominio (19), Padrón y usuarios y Gas (20) aplicados el 20/12/2026; siguen locales, egresos/conciliación, cartelera/averías y reportes |
+| Fase | Fase 4 técnica cerrada y desplegada; operación pendiente · Fase 5 en curso: hardening SQL (17), Cobranza solo lectura (18), registro/aplicación de pagos de condominio (19), Padrón y usuarios, Gas y Locales (migraciones 20 y 21) aplicados el 20/12/2026; siguen egresos/conciliación, cartelera/averías y reportes |
 | Referencia | [`Implementaciones.md`](Implementaciones.md) · [`Siguiente-Paso-Vercel.md`](Siguiente-Paso-Vercel.md) · [`LUMA.md`](LUMA.md) §13 |
 | Regla | Nada de datos personales ni claves en el repo |
 
@@ -13,7 +13,7 @@
 - Claves anon y service válidas; `npm run check:supabase -- --strict` con 0 errores y 0 advertencias.
 - Auth: Email activo, registro público desactivado y autoconfirmación activa; Site URL `https://luma-sc.vercel.app` y Redirect URLs `https://luma-sc.vercel.app/**` + `http://localhost:3000/**`.
 - Buckets privados `comprobantes`, `fotos-averias` y `anuncios` presentes.
-- Migraciones aplicadas en remoto: 20 (8 base + 7 correctivas + fix de trigger `perfil_seguridad` + hardening de Advisors + vista `v_mi_estado_cuenta` + registro/aplicación de pagos de condominio + módulo de gas); tablas, vistas, RLS y triggers activos.
+- Migraciones aplicadas en remoto: 21 (8 base + 7 correctivas + fix de trigger `perfil_seguridad` + hardening de Advisors + vista `v_mi_estado_cuenta` + registro/aplicación de pagos de condominio + módulo de gas + módulo de locales); tablas, vistas, RLS y triggers activos.
 - Seed idempotente ejecutado dos veces: 101 aptos, 100 recibos, 55 cuotas de gas, 5 locales y 19 egresos.
 - `npm run verify` en OK: 0 fallos y 2 advertencias toleradas (V-01 y V-03).
 - Auth por apartamento: admin y 101 cuentas creados; gate RLS probado a nivel de base.
@@ -21,6 +21,7 @@
 - `v_mi_estado_cuenta` creada (migración 18): `security_invoker`, `SELECT` solo `authenticated`, filtrada por `current_apto_id()`; `anon` 401. `/panel/cobranza` implementada para `ADMIN`/`CONTADOR`/`VECINO`.
 - Registro/aplicación de pagos de condominio implementado (migración 19): RPC `fn_registrar_pago_condominio` atómica e idempotente solo para `ADMIN`, triggers de validación y sincronización de saldos, ruta `/panel/cobranza/pagos/nuevo` con distribución FIFO editable y comprobante opcional privado; `VECINO` sin inserción directa en `pagos`.
 - Gas implementado (migración 20): `aptos.servicio_gas` con backfill de 55 aptos (V-03: 3 sin identificar) y toggle en `/panel/padron`, RPC `fn_configurar_periodo_gas`, `fn_generar_cuotas_gas` y `fn_registrar_pago_gas` (atómica/idempotente, solo `ADMIN`), vista `v_gas_reporte`, rutas `/panel/gas` (ADMIN/CONTADOR y vista del VECINO) y `/panel/gas/pagos/nuevo`; RF-34 (pago al proveedor) diferido a egresos/conciliación.
+- Locales implementado (migración 21): RPC `fn_generar_cuotas_locales` y `fn_registrar_pago_local` (`SECURITY INVOKER`, `search_path=''`, solo `ADMIN`), vista `v_locales_reporte` (`security_invoker`, con `fecha_limite_pago` y desglose banco/efectivo), rutas `/panel/locales` (`ADMIN`/`CONTADOR`) y `/panel/locales/pagos/nuevo` (`ADMIN`), tarjeta en `/panel` y validación de contrato (1 año) en `saveLocal` de `/panel/padron`; RF-38 (egresos de locales) y egresos/saldo de RF-40 diferidos a egresos/conciliación. `anon` 401 en la vista y las RPC; `verify` con `Locales (Bs): 119790.84`.
 - Seed adaptado al trigger de aplicaciones; pruebas SQL en rollback, `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` correctos. No se ejecutó `npm run seed` en producción en esta iteración.
 - E2E de auth completado (4.1–4.9): onboarding, recuperación, reset admin, rate limit y limpieza; `apto11` en primer ingreso con clave temporal y CSV actualizado.
 - Storage RLS 32/32; cuenta `CONTADOR` temporal verificada y eliminada (0 perfiles `CONTADOR`).
@@ -28,8 +29,8 @@
 - `/api/health` responde 200 con `{"ok":true,"service":"luma","db":"ok"}`; rutas públicas `/`, `/login`, `/olvide-clave` y `/solicitar-reset` responden 200; cron diario `/api/health` (`0 12 * * *`) visible y ejecutado.
 - Accesos de producción verificados: `ADMIN`, `apto11` (→ `/primer-ingreso`) y `CONTADOR` temporal solo lectura; cuenta temporal eliminada con `--cleanup` (0 perfiles `CONTADOR`).
 - Advisors reconsultados el 20/12/2026 tras la migración 19: Security 0 `ERROR`, 5 `WARN`, 2 `INFO`; Performance 0 `ERROR`, 27 `WARN`, 39 `INFO` (sin cambios frente a las migraciones 17/18). Detalle en §4.1.
-- **Fase 4 técnica cerrada** (implementación, despliegue y verificación); **hardening SQL (17), Cobranza solo lectura (18), registro/aplicación de pagos de condominio (19), Padrón y usuarios y Gas (20) aplicados**.
-- Siguiente paso: **locales, egresos/conciliación, cartelera/averías y reportes**. La cuenta `CONTADOR` real sigue pendiente de los datos de la contadora y la regla de extemporaneidad con `fecha_limite` nula sigue abierta.
+- **Fase 4 técnica cerrada** (implementación, despliegue y verificación); **hardening SQL (17), Cobranza solo lectura (18), registro/aplicación de pagos de condominio (19), Padrón y usuarios, Gas (20) y Locales (21) aplicados**.
+- Siguiente paso: **egresos/conciliación, cartelera/averías y reportes**. La cuenta `CONTADOR` real sigue pendiente de los datos de la contadora y la regla de extemporaneidad con `fecha_limite` nula sigue abierta.
 
 ## 1. Ruta crítica (bloquea el piloto)
 
@@ -38,7 +39,7 @@
 | 1 | Crear proyecto Supabase | Daniel | Hecho | Proyecto activo y `project-ref` anotado |
 | 2 | Cargar claves y corregir URL base en `.env.local`/`.env` | Daniel | Hecho | `npm run check:supabase` sin errores |
 | 3 | `npx supabase login` + `link --project-ref sofxlgfmgosnbggcfbdw` | Daniel | Hecho | `supabase/.temp/project-ref` creado |
-| 4 | `npm run db:push` | Daniel | Hecho | 19 migraciones aplicadas sin error (incluye hardening 17, vista `v_mi_estado_cuenta` 18 y registro/aplicación de pagos 19 del 20/12/2026) |
+| 4 | `npm run db:push` | Daniel | Hecho | 21 migraciones aplicadas sin error (incluye hardening 17, vista `v_mi_estado_cuenta` 18, registro/aplicación de pagos 19, gas 20 y locales 21 del 20/12/2026) |
 | 5 | `npm run seed -- --admin-user=admin --admin-password=<clave>` | Daniel | Hecho | Admin `admin` creado y login verificado |
 | 6 | `npm run verify` | Daniel | Hecho | 0 fallos; V-01 y V-03 toleradas |
 | 7 | Políticas de Storage por rol | Daniel | Hecho | 3 buckets privados; `check:storage` 32/32 con `anon`, `VECINO`, `CONTADOR` y `ADMIN` |
@@ -76,7 +77,7 @@ Verificación rápida: `npm run check:supabase` (usa `--strict` cuando las tabla
 | 1 | Cobranza de condominio | RF-19–RF-30 | Implementado (migraciones 18 y 19): periodos, recibos, pagos, aplicaciones atómicas, estado de cuenta global/propio y registro desde panel `ADMIN`; pendiente regla de extemporaneidad con `fecha_limite` nula y reportes/exportación |
 | 2 | Padrón y usuarios | RF-06–RF-09 | Implementado (20/12/2026): `/panel/padron` para `ADMIN` con CRUD de apartamentos, personas, vínculos y locales, y activación/desactivación de cuentas; creación de cuentas vecinales vía `provision:aptos` |
 | 3 | Gas | RF-31–RF-35 | Implementado (migración 20, 20/12/2026): `aptos.servicio_gas` (55 de 58; 3 pendientes de V-03), configuración del periodo (fija USD / prorrateado / manual), generación idempotente de cuotas, pago por cuota única (banco/efectivo), `/panel/gas`, `/panel/gas/pagos/nuevo` y reporte `v_gas_reporte`. RF-34 (pago al proveedor) diferido a egresos/conciliación |
-| 4 | Locales | RF-36–RF-40 | Cuenta por local, cuotas y pagos. Plan detallado en [`Siguiente-Paso-Locales.md`](Siguiente-Paso-Locales.md): RF-36/37/39 y lado de ingresos de RF-40; RF-38 y egresos de RF-40 diferidos a egresos/conciliación |
+| 4 | Locales | RF-36–RF-40 | Implementado (migración 21, 20/12/2026): RPC `fn_generar_cuotas_locales` y `fn_registrar_pago_local`, vista `v_locales_reporte`, `/panel/locales` (ADMIN/CONTADOR) y `/panel/locales/pagos/nuevo` (ADMIN), validación de contrato (1 año) en Padrón. RF-36/37/39 y lado de ingresos de RF-40; RF-38 y egresos de RF-40 diferidos a egresos/conciliación. Detalle en [`Siguiente-Paso-Locales.md`](Siguiente-Paso-Locales.md) §9 |
 | 5 | Ingresos, egresos y conciliación | RF-41–RF-47 | Movimientos, egresos, otros ingresos y conciliación bancaria |
 | 6 | Cartelera | RF-10–RF-13 | Anuncios con vigencia, adjuntos y publicación |
 | 7 | Averías | RF-14–RF-18 | Reporte, estados, eventos y fotos |
@@ -91,7 +92,7 @@ Decisión del 17/12/2026: la **primera tarea de Fase 5** es el **hardening SQL**
 (migración 17) de los warnings de Advisors. Ejecutado el 20/12/2026; el primer
 módulo funcional sigue siendo **Cobranza**.
 
-Estado del 20/12/2026: **Cobranza de condominio** (migraciones 18 y 19), **Padrón y usuarios** (`/panel/padron`) y **Gas** (migración 20, `/panel/gas`) implementados. Siguiente iteración: **locales, egresos/conciliación, cartelera/averías y reportes** (resto de Fase 5).
+Estado del 20/12/2026: **Cobranza de condominio** (migraciones 18 y 19), **Padrón y usuarios** (`/panel/padron`), **Gas** (migración 20, `/panel/gas`) y **Locales** (migración 21, `/panel/locales`) implementados. Siguiente iteración: **egresos/conciliación, cartelera/averías y reportes** (resto de Fase 5).
 
 Cada módulo debe incluir: Server Actions/route handlers, validación Zod, RLS
 probada, estados de carga/error y al menos un caso de prueba manual documentado.
@@ -123,6 +124,7 @@ probada, estados de carga/error y al menos un caso de prueba manual documentado.
 - [x] **Migración 18 (Cobranza solo lectura) aplicada el 20/12/2026:** `v_mi_estado_cuenta` con `security_invoker=true`, filtro `current_apto_id()`, `SELECT` solo `authenticated` y `anon` 401; `check:supabase --strict` 0/0. Security Advisor sin cambios (0 `ERROR`, 5 `WARN`, 2 `INFO`); Performance no se reconsultó tras la vista.
 - [x] **Migración 19 (registro/aplicación de pagos) aplicada el 20/12/2026:** RPC `fn_registrar_pago_condominio` (`SECURITY INVOKER`, `search_path=''`, solo `ADMIN`), triggers de validación/sincronización, índice antiduplicados y sin `INSERT` directo de `VECINO` en `pagos`; pruebas SQL en rollback, `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` OK. Advisors reconsultados sin cambios: Security 0 `ERROR`, 5 `WARN`, 2 `INFO`; Performance 0 `ERROR`, 27 `WARN`, 39 `INFO`.
 - [x] **Migración 20 (módulo de gas) aplicada el 20/12/2026:** `aptos.servicio_gas` con backfill de 55 aptos (V-03: 3 sin identificar); RPC `fn_configurar_periodo_gas`, `fn_generar_cuotas_gas` y `fn_registrar_pago_gas` (`SECURITY INVOKER`, `search_path=''`, solo `ADMIN`, `EXECUTE` restringido a `authenticated`); vista `v_gas_reporte` (`security_invoker`) y `/panel/gas` + `/panel/gas/pagos/nuevo`; `db:push`, `db:types`, `typecheck`, `lint`, `build`, `verify` y `check:supabase --strict` OK. Advisors no reconsultados tras esta migración; las funciones nuevas son `SECURITY INVOKER` con privilegios acotados y la vista es `security_invoker`.
+- [x] **Migración 21 (módulo de locales) aplicada el 20/12/2026:** RPC `fn_generar_cuotas_locales` y `fn_registrar_pago_local` (`SECURITY INVOKER`, `search_path=''`, solo `ADMIN`, `EXECUTE` restringido a `authenticated`); vista `v_locales_reporte` (`security_invoker`) y `/panel/locales` + `/panel/locales/pagos/nuevo`; `db:push`, `db:types`, `typecheck`, `lint`, `build`, `verify` (Locales Bs 119790.84) y `check:supabase --strict` OK; `anon` 401 en la vista y las RPC. Advisors no reconsultados tras esta migración; las funciones nuevas son `SECURITY INVOKER` con privilegios acotados y la vista es `security_invoker`.
 - [ ] **Leaked Password Protection:** requiere Supabase Pro o superior; no disponible en Free. Decisión pendiente de la Junta; mientras siga Free queda como advertencia aceptada y documentada. Si se cambia a Pro, activar en Auth sin cambios de código.
 - [ ] **Performance Advisor (0 `ERROR`, 27 `WARN`, 39 `INFO`) — diferido a Fase 5:** `multiple_permissive_policies` (22 WARN; revisar consolidación con volumen real), `auth_rls_initplan` (5 WARN; optimizar políticas con `(select ...)`), `unindexed_foreign_keys` (18 INFO) y `unused_index` (21 INFO; no borrar aún, el tráfico es bajo). Reconsultado el 20/12/2026 sin cambios.
   - **Decisión del 20/12/2026:** no optimizar antes del piloto. No hay cuellos de velocidad medidos y el volumen es bajo (101 aptos, 102 perfiles); el objetivo no es llevar el contador de Advisors a cero.
@@ -188,6 +190,7 @@ probada, estados de carga/error y al menos un caso de prueba manual documentado.
 - [x] Aplicar la migración 18 y verificar `v_mi_estado_cuenta`, `/panel/cobranza`, RLS, build y `check:supabase --strict` *(20/12/2026)*.
 - [x] Aplicar la migración 19 y verificar RPC atómica, triggers, `/panel/cobranza/pagos/nuevo`, pruebas SQL, build y `check:supabase --strict` *(20/12/2026)*.
 - [x] Aplicar la migración 20 (gas), regenerar tipos y verificar `/panel/gas`, `/panel/gas/pagos/nuevo`, vista `v_gas_reporte`, `build` y `check:supabase --strict` *(20/12/2026)*.
+- [x] Aplicar la migración 21 (locales), regenerar tipos y verificar `/panel/locales`, `/panel/locales/pagos/nuevo`, vista `v_locales_reporte`, RPC (anon 401), `build`, `verify` y `check:supabase --strict` *(20/12/2026)*.
 - [ ] Entregar credenciales por canal privado y trasladarlas a un gestor de contraseñas.
 - [ ] Crear la cuenta `CONTADOR` real cuando la Junta entregue los datos de la contadora. *(La prueba temporal de producción se creó y eliminó en el runbook; no reemplaza esta cuenta.)*
 - [ ] Crear un segundo administrador y documentar la recuperación.

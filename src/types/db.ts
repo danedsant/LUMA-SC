@@ -437,6 +437,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "cuotas_locales_local_id_fkey"
+            columns: ["local_id"]
+            isOneToOne: false
+            referencedRelation: "v_locales_reporte"
+            referencedColumns: ["local_id"]
+          },
+          {
             foreignKeyName: "cuotas_locales_periodo_id_fkey"
             columns: ["periodo_id"]
             isOneToOne: false
@@ -1012,6 +1019,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "pago_aplicaciones_cuota_local_id_fkey"
+            columns: ["cuota_local_id"]
+            isOneToOne: false
+            referencedRelation: "v_locales_reporte"
+            referencedColumns: ["cuota_local_id"]
+          },
+          {
             foreignKeyName: "pago_aplicaciones_pago_id_fkey"
             columns: ["pago_id"]
             isOneToOne: false
@@ -1137,6 +1151,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "locales"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pagos_local_id_fkey"
+            columns: ["local_id"]
+            isOneToOne: false
+            referencedRelation: "v_locales_reporte"
+            referencedColumns: ["local_id"]
           },
           {
             foreignKeyName: "pagos_periodo_id_fkey"
@@ -1759,6 +1780,59 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      v_locales_reporte: {
+        Row: {
+          anio: number | null
+          contrato_fin: string | null
+          contrato_inicio: string | null
+          cuota_local_id: string | null
+          cuota_usd: number | null
+          encargado: string | null
+          estado: Database["public"]["Enums"]["estado_cuota"] | null
+          fecha_limite_pago: string | null
+          local_id: string | null
+          local_nombre: string | null
+          mes: number | null
+          monto_bs: number | null
+          pagado_banco_bs: number | null
+          pagado_efectivo_bs: number | null
+          pagado_usd: number | null
+          pendiente_usd: number | null
+          periodo_id: string | null
+          telefono: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "cuotas_locales_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
+            referencedRelation: "periodos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cuotas_locales_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
+            referencedRelation: "v_estado_cuenta"
+            referencedColumns: ["periodo_id"]
+          },
+          {
+            foreignKeyName: "cuotas_locales_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
+            referencedRelation: "v_gas_reporte"
+            referencedColumns: ["periodo_id"]
+          },
+          {
+            foreignKeyName: "cuotas_locales_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
+            referencedRelation: "v_mi_estado_cuenta"
+            referencedColumns: ["periodo_id"]
+          },
+        ]
+      }
       v_mi_estado_cuenta: {
         Row: {
           anio: number | null
@@ -1858,6 +1932,10 @@ export type Database = {
         Args: { p_periodo_gas_id: string }
         Returns: number
       }
+      fn_generar_cuotas_locales: {
+        Args: { p_periodo_id: string }
+        Returns: number
+      }
       fn_registrar_pago_condominio: {
         Args: {
           p_aplicaciones: Json
@@ -1886,6 +1964,22 @@ export type Database = {
           p_monto_bs: number
           p_observacion: string
           p_periodo_gas_id: string
+          p_referencia: string
+          p_tasa_bcv: number
+        }
+        Returns: Json
+      }
+      fn_registrar_pago_local: {
+        Args: {
+          p_comprobante_path: string
+          p_confirmo_manual: boolean
+          p_fecha_pago: string
+          p_idempotency_key: string
+          p_local_id: string
+          p_metodo: Database["public"]["Enums"]["metodo_pago"]
+          p_monto_bs: number
+          p_observacion: string
+          p_periodo_id: string
           p_referencia: string
           p_tasa_bcv: number
         }
